@@ -1,0 +1,240 @@
+; hashweb_module — HashWeb hub replica: persistence + p2p sync for local peer
+; replicas (editor UIs, tools). Contract consumed by UIs to generate their
+; typed client.
+;
+; Peers exchange the tagged wire frames defined in ENCODING_SPEC.md:
+;   0xDE = delta (authored ops), 0xAF = artifact (content-addressed bytes),
+;   anything else = a full ops snapshot (merge/quiesce, the hello/resync path).
+; Applying a frame twice is a no-op (CRDT union), so consumers may replay
+; freely — including hearing their own apply_frame back as a `frame` event.
+;
+; A space is a shared store: one HashWeb replica in the hub, one delivery
+; content topic (/hashweb/1/<space_id>/proto), one state file under
+; <instance_path>/spaces/. Space ids are [A-Za-z0-9._-], max 64 chars.
+module hashweb_module {
+  version "0.1.0"
+  description "HashWeb document store: local hub replica syncing over delivery_module."
+  category "documents"
+  depends [delivery_module]
+
+  ; --- data shapes ---
+  type SpaceStatus {
+    space_id: tstr
+    object_count: int
+    snapshot_bytes: int
+  }
+  type Status {
+    delivery_state: tstr
+    detail: tstr
+    space_count: int
+  }
+
+  ; --- lifecycle ---
+  ; instance_path: writable data dir (the host's instance persistence path).
+  ; delivery_preset: "logos.test" | "logos.dev" ("" -> logos.dev).
+  ; tcp_port: delivery node port, 0 -> OS-assigned.
+  method init(instance_path: tstr, delivery_preset: tstr, tcp_port: int) -> result
+  method shutdown() -> result
+
+  ; --- spaces ---
+  ; Idempotent: loads (or creates) the space's persisted replica, subscribes
+  ; its content topic once delivery is online, and relays frames both ways.
+  method join_space(space_id: tstr) -> result
+  method leave_space(space_id: tstr) -> result
+  ; Every KNOWN space: joined this run or persisted on disk (leave_space
+  ; keeps the state file). The landing page's rejoin list.
+  method list_spaces() -> [tstr]
+  method space_status(space_id: tstr) -> SpaceStatus
+
+  ; --- sync surface (what peer replicas drive) ---
+  ; Merge one tagged frame into the hub replica; the hub persists (debounced),
+  ; rebroadcasts to the space's topic, and re-emits to local peers as `frame`.
+  method apply_frame(space_id: tstr, frame: bstr) -> result
+  ; Text-transport variant of apply_frame: the frame as unpadded base64url.
+  ; For callers whose transport can't carry tagged bytes (logoscore CLI args
+  ; coerce to plain strings); module peers should prefer apply_frame.
+  method apply_frame_b64(space_id: tstr, frame_b64: tstr) -> result
+  ; Ops-only snapshot of the space (bootstrap; artifacts fetch lazily).
+  method snapshot(space_id: tstr) -> bstr
+  ; Text-transport twin (unpadded base64url in the result value): bstr
+  ; returns cross the CLI lossily, so text transports must use this.
+  method snapshot_b64(space_id: tstr) -> result
+  ; Content-addressed artifact bytes by 64-hex id; empty on miss.
+  method resolve_artifact(space_id: tstr, artifact_id: tstr) -> bstr
+
+  ; --- document API (single-object v1) ---
+  ; Thin-client editing surface: the hub is the UI's replica, one local
+  ; socket away. Grows toward the full WasmHashWeb surface (src/wasm.rs) as
+  ; the QML editor grows; ids cross as 64-hex strings throughout.
+  ;
+  ; Open (idempotently derive) the text sequence seeded by origin_hex in the
+  ; space; result value = the derived object id. Opening authors no ops —
+  ; peers derive the same id from the same seed, and inbound deltas open
+  ; objects from their (kind, origin) envelope.
+  method create_seq(space_id: tstr, origin_hex: tstr) -> result
+  ; result value = the object's current text / length.
+  method text(space_id: tstr, object_hex: tstr) -> result
+  method text_len(space_id: tstr, object_hex: tstr) -> result
+  ; Author edits on the hub replica. The authored ops drain into one 0xDE
+  ; delta frame, re-emitted to local peers as `frame` and published to the
+  ; space's topic — so a consumer's re-render trigger is the existing
+  ; `frame` event, same as for remote edits.
+  method text_insert(space_id: tstr, object_hex: tstr, idx: int, text: tstr) -> result
+  method text_remove(space_id: tstr, object_hex: tstr, idx: int, len: int) -> result
+
+  ; --- structural document API (block/tree editor) ---
+  ; The full WasmHashWeb surface (src/wasm.rs) the kb editor needs, ported
+  ; 1:1. All ids cross as 64-hex; absent ids come back as the empty string,
+  ; missing positions as -1. EVERY mutator returns the authored op's id in
+  ; its result value — the editor uses these ids as placement anchors,
+  ; children-list atoms, and kv put heads (the load-bearing convention).
+  ; Mutators drain+broadcast their ops through the same `frame` path as
+  ; text_insert, so remote and local re-renders share one trigger.
+
+  ; Pure derivation (no space state; usable before anything is open).
+  method seq_id(origin_hex: tstr) -> result
+  method kv_id(origin_hex: tstr) -> result
+  ; Open (idempotently) the kv at origin; result value = the object id.
+  ; (create_seq above is the seq twin.) is_seq/is_kv answer which map an
+  ; opened id lives in.
+  method create_kv(space_id: tstr, origin_hex: tstr) -> result
+  method is_seq(space_id: tstr, object_hex: tstr) -> result
+  method is_kv(space_id: tstr, object_hex: tstr) -> result
+
+  ; Seq element refs (atoms): embed another object's id at a position. The
+  ; returned atom id is the placement target for the embedded child.
+  method seq_insert_ref(space_id: tstr, object_hex: tstr, idx: int, ref_hex: tstr) -> result
+  ; Payload id of the atom at idx, or "" for a plain char / out of range.
+  method payload_at(space_id: tstr, object_hex: tstr, idx: int) -> result
+  ; Element id at visible idx / visible position of an element id (-1 if
+  ; absent) — the anchors the editor uses to survive caret across merges.
+  method seq_id_at(space_id: tstr, object_hex: tstr, idx: int) -> result
+  method seq_position_of(space_id: tstr, object_hex: tstr, id_hex: tstr) -> result
+  ; Move the element at visible `from` to visible slot `to_slot` (0..=len):
+  ; one Move op, never a delete.
+  method seq_move(space_id: tstr, object_hex: tstr, from: int, to_slot: int) -> result
+
+  ; Placement register (PLACEMENT_SPEC.md): claim `placed_at` (a link atom
+  ; id, or tombstone_id() to detach) as this object's containment.
+  ; result value = the place op id.
+  method place_at(space_id: tstr, object_hex: tstr, placed_at_hex: tstr) -> result
+  ; JSON {empty,conflicted,heads:[hex],chain:[hex]}.
+  method placement_of(space_id: tstr, object_hex: tstr) -> result
+  ; The derived tombstone id (detach placement / delete key value).
+  method tombstone_id() -> result
+
+  ; KV registers (string keys; string or raw-id values). put_* return the
+  ; put op id.
+  method put_string(space_id: tstr, object_hex: tstr, key: tstr, value: tstr) -> result
+  method put_ref(space_id: tstr, object_hex: tstr, key: tstr, ref_hex: tstr) -> result
+  method del_key(space_id: tstr, object_hex: tstr, key: tstr) -> result
+  ; JSON {kind:absent|one|conflict, values:[{type,value|id}]} (MVR-aware).
+  method read_key(space_id: tstr, object_hex: tstr, key: tstr) -> result
+  ; JSON array of live string keys.
+  method keys(space_id: tstr, object_hex: tstr) -> result
+  ; JSON [{obj,origin}] of every kv in the space (the page/orphan scan).
+  method kv_objects(space_id: tstr) -> result
+
+  ; --- marks (formatting as ops, not markup; MARKS.md) ---
+  ; Mark visible range [start, end) with kind/value. mark_range uses
+  ; expanding-end anchors (typing at the edges grows the region);
+  ; mark_range_closed uses a closed end (typed-markup conversions: text
+  ; typed right after the region lands OUTSIDE it). unmark_range writes a
+  ; tombstone-valued mark (partial unmark works). All return the op id.
+  method mark_range(space_id: tstr, object_hex: tstr, start: int, end: int, kind: tstr, value: tstr) -> result
+  method mark_range_closed(space_id: tstr, object_hex: tstr, start: int, end: int, kind: tstr, value: tstr) -> result
+  method unmark_range(space_id: tstr, object_hex: tstr, start: int, end: int, kind: tstr) -> result
+  ; The rendered document as coalesced marked spans, JSON:
+  ; [{"text":s,"marks":[{"kind":s,"values":[s...]}]}] — fully-unmarked kinds
+  ; omitted; >1 value on a kind = an MVR conflict, surfaced whole.
+  method marked_spans(space_id: tstr, object_hex: tstr) -> result
+
+  ; --- artifacts (authoring; resolve_artifact above is the GET) ---
+  ; Store bytes as a content-addressed Bytes value artifact AND broadcast
+  ; its 0xAF frame (local peers + network; oversize frames stay local until
+  ; the storage-module phase). result value = the artifact id (64-hex).
+  ; Identical bytes dedupe to the same id.
+  method provide_bytes(space_id: tstr, bytes: bstr) -> result
+  ; Text-transport variant (unpadded base64url), for callers whose transport
+  ; can't carry raw bytes (CLI argv) — the apply_frame_b64 of artifacts.
+  method provide_bytes_b64(space_id: tstr, bytes_b64: tstr) -> result
+  ; The DECODED payload of a Bytes value artifact (image bytes etc.);
+  ; empty on miss or non-Bytes. (resolve_artifact returns the canonical
+  ; encoded artifact — the wire/storage form.)
+  method resolve_bytes(space_id: tstr, artifact_id: tstr) -> bstr
+  ; Text-transport read twin: result value = unpadded base64url of the
+  ; decoded payload ("" on miss). bstr returns cross the CLI lossily
+  ; (utf-8 replacement), so text transports must use this.
+  method resolve_bytes_b64(space_id: tstr, artifact_id: tstr) -> result
+
+  ; --- kb composed reads (the kb editor's render pass, one call each) ---
+  ; kb.js's render walks (childNodes2 / allLeaves / openPagesUnder / bodyOf)
+  ; done hub-side: membership-filtered, deduped, conflict-surfaced. Reads
+  ; only — mutations stay primitive so authoring conventions have one home.
+  ; The full page graph, JSON {"pages":[{obj,origin,title,conflict,parent,
+  ; depth,orphan,conflicted,atom,list_obj,raw_idx}]} flattened pre-order,
+  ; orphaned-but-registered pages appended (the unplaced strip).
+  method kb_page_tree(space_id: tstr) -> result
+  ; One page's render state, JSON {title,title_conflict,body_origin,
+  ; body_obj,leaves:[{origin,obj,atom,parent_origin,parent_obj,raw_idx,
+  ; depth,conflicted,kind,text,spans}]} — leaves flattened in document
+  ; order with text, marked spans, and blockKind registers folded in.
+  method kb_page_blocks(space_id: tstr, page_obj: tstr) -> result
+  ; The container-mark artifact id (kb.js CONTAINER_MARK) — pure constant.
+  method kb_container_mark() -> result
+  ; Every comment thread on a page, JSON [{tag,thread_obj,fragments:
+  ; [{obj,start,end,quote}],messages:[tstr]}] — comment:<tag> marks
+  ; coalesced across leaves; the tag IS the thread seq's origin.
+  method kb_comments(space_id: tstr, page_obj: tstr) -> result
+
+  ; --- cursors (caret stability under concurrency) ---
+  ; A cursor is hub-held editing state anchored in the CRDT — the id of the
+  ; character left of the caret — NOT an index: concurrent remote edits move
+  ; the caret with its neighborhood instead of leaving it at a stale offset,
+  ; and consecutive cursor_inserts chain as a typing run after the cursor's
+  ; own last character. Cursor ids are replica-local handles (create's
+  ; result value); cursors die with leave_space/shutdown. If the anchor
+  ; character is deleted remotely, the cursor re-anchors best-effort at its
+  ; last known position (clamped to the document).
+  method cursor_create(space_id: tstr, object_hex: tstr, idx: int) -> result
+  ; result value = current visible caret position, re-derived at call time.
+  method cursor_pos(space_id: tstr, cursor_id: int) -> result
+  method cursor_move(space_id: tstr, cursor_id: int, idx: int) -> result
+  ; Insert at the cursor and advance it past the inserted text.
+  method cursor_insert(space_id: tstr, cursor_id: int, text: tstr) -> result
+  ; Remove n characters left of the cursor (backspace shrinks toward 0) /
+  ; right of the cursor (delete); both clamp at the document edge.
+  method cursor_backspace(space_id: tstr, cursor_id: int, n: int) -> result
+  method cursor_delete(space_id: tstr, cursor_id: int, n: int) -> result
+  method cursor_drop(space_id: tstr, cursor_id: int) -> result
+
+  ; --- presence (ephemeral; delivery-layer only, never touches the CRDT) ---
+  ; Publish this editor's presence state on the space's presence topic. The
+  ; state is an opaque JSON object string the UI defines; the hub only
+  ; requires a "sid" string field (the session id peers key each other by).
+  ; Announcements are fire-and-forget: no persistence, no CRDT ops.
+  method announce_presence(space_id: tstr, state: tstr) -> result
+  ; result value = JSON array of peer states heard on the presence topic in
+  ; the last ~12 seconds (stale peers pruned on read). Includes every sid
+  ; heard — callers filter their own echo.
+  method presence_json(space_id: tstr) -> result
+
+  ; --- network toggle (testing / travel mode) ---
+  ; While offline the hub keeps editing locally (persistence included) but
+  ; neither publishes to nor applies frames from the delivery network; local
+  ; peers still get `frame` events for their own edits. Going back online
+  ; re-broadcasts every joined space's snapshot hello, and the anti-entropy
+  ; cycle heals both directions. status()/delivery_state_changed report the
+  ; masked state as "offline". result value = the new offline flag.
+  method set_offline(offline: bool) -> result
+
+  ; --- status ---
+  method status() -> Status
+
+  ; --- events ---
+  ; A frame merged into the hub (from the network or another local peer):
+  ; apply it to your replica. Same tagged encoding as apply_frame.
+  event frame(space_id: tstr, data: bstr)
+  event space_joined(space_id: tstr)
+  event delivery_state_changed(delivery_state: tstr, detail: tstr)
+}

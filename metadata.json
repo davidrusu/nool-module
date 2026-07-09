@@ -1,0 +1,44 @@
+{
+  "name": "hashweb_module",
+  "display_name": "HashWeb Module",
+  "version": "0.1.0",
+  "description": "HashWeb document store: local hub replica syncing over delivery_module",
+  "author": "David Rusu",
+  "type": "core",
+  "interface": "cdylib",
+  "category": "documents",
+  "main": "hashweb_module_plugin",
+  "dependencies": ["delivery_module"],
+  "include": [],
+  "capabilities": [],
+
+  "codegen": {
+    "lidl": "rust-lib/hashweb_module.lidl",
+    "rust": { "crate": "rust-lib" }
+  },
+
+  "dependency_overrides": {
+    "delivery_module": {
+      "file": "rust-lib/deps/delivery_module.lidl"
+    }
+  },
+
+  "nix": {
+    "external_libraries": [],
+    "packages": {
+      "build": [],
+      "runtime": []
+    },
+    "cmake": {
+      "find_packages": [],
+      "extra_include_dirs": []
+    },
+    "rust": {
+      "toolchain": "1.95.0",
+      "packages": {
+        "build": [],
+        "runtime": []
+      }
+    }
+  }
+}
