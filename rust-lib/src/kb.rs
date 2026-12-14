@@ -1,14 +1,19 @@
-//! The kb editor's composed reads: kb.js's render-pass walks (childNodes2 /
-//! allLeaves / openPagesUnder / bodyOf) done hub-side, one JSON per render.
-//! Ported 1:1 from web/kb.js so a Qt peer and the web editor agree on
-//! membership, dedup, and conflict surfacing. Reads only — mutations stay
-//! primitive (seq_insert_ref / place_at / put_* …) so authoring semantics
-//! have exactly one home, kb.js's conventions.
+//! The kb editor's composed reads: kb.js's render-pass walks (childNodes2 / allLeaves /
+//! openPagesUnder / bodyOf) done hub-side, one response per render. Ported 1:1 from web/kb.js
+//! so a Qt peer and the web editor agree on membership, dedup, and conflict surfacing. The
+//! gestures that author against these walks live in `kb_edit`. Text positions in what this
+//! module answers are UTF-16 code units, the kb editors' unit.
 
-use hashseq::value::{object_id, Value, KIND_KV, KIND_SEQ, TOMBSTONE};
+use std::collections::{BTreeMap, HashMap, HashSet};
+
+use hashseq::value::{KIND_KV, KIND_SEQ, TOMBSTONE, Value, object_id};
 use hashseq::{HashKv, HashWeb, Id};
 
-use crate::doc::{id_hex, marked_spans_json};
+use crate::doc::marked_spans;
+use crate::error::{HubError, HubResult, wire_id, wire_idx};
+use crate::generated::nool_module_types::nool as t;
+
+type EmbedKind = t::KbEmbed_MapIndexKindPayload_Kind;
 
 /// kb.js CONTAINER_MARK: the Bytes value `[0x1a,0x63,0x74,0x72]`. A layout
 /// node whose first atom carries this payload is a container; the rest of
@@ -112,18 +117,18 @@ struct LayoutChild {
 fn effective_atoms(
     web: &HashWeb,
     body_origin: &Id,
-) -> std::collections::HashMap<Id, Id> {
+) -> HashMap<Id, Id> {
     let mark = container_mark_id();
-    let mut eff: std::collections::HashMap<Id, Id> = Default::default();
+    let mut eff: HashMap<Id, Id> = Default::default();
     for _pass in 0..6 {
         // Live atoms of every container rendered under the CURRENT eff map.
-        let mut atom_ids = std::collections::HashSet::new();
-        let mut rendered = std::collections::HashSet::new();
+        let mut atom_ids = HashSet::new();
+        let mut rendered = HashSet::new();
         collect_rendered(web, body_origin, body_origin, &eff, &mut rendered, &mut atom_ids);
 
-        let mut next: std::collections::HashMap<Id, Id> = Default::default();
+        let mut next: HashMap<Id, Id> = Default::default();
         // Candidates: every payload seen in a rendered container.
-        let mut candidates = std::collections::HashSet::new();
+        let mut candidates = HashSet::new();
         for cont in &rendered {
             let obj = object_id(KIND_SEQ, cont);
             let Some(seq) = web.seq(&obj) else { continue };
@@ -172,9 +177,9 @@ fn collect_rendered(
     web: &HashWeb,
     node_origin: &Id,
     body_origin: &Id,
-    eff: &std::collections::HashMap<Id, Id>,
-    rendered: &mut std::collections::HashSet<Id>,
-    atom_ids: &mut std::collections::HashSet<Id>,
+    eff: &HashMap<Id, Id>,
+    rendered: &mut HashSet<Id>,
+    atom_ids: &mut HashSet<Id>,
 ) {
     if !rendered.insert(*node_origin) {
         return;
@@ -182,7 +187,7 @@ fn collect_rendered(
     let obj = object_id(KIND_SEQ, node_origin);
     let Some(seq) = web.seq(&obj) else { return };
     let mark = container_mark_id();
-    let mut seen = std::collections::HashSet::new();
+    let mut seen = HashSet::new();
     for i in 0..seq.len() {
         let Some(atom) = seq.id_at(i) else { continue };
         let Some(payload) = seq.payload_of(&atom) else { continue };
@@ -212,7 +217,7 @@ fn child_live_at(
     web: &HashWeb,
     origin: &Id,
     atom: &Id,
-    eff: &std::collections::HashMap<Id, Id>,
+    eff: &HashMap<Id, Id>,
 ) -> bool {
     let obj = object_id(KIND_SEQ, origin);
     let Some(seq) = web.seq(&obj) else {
@@ -233,7 +238,7 @@ fn layout_children_eff(
     web: &HashWeb,
     node_origin: &Id,
     is_body: bool,
-    eff: &std::collections::HashMap<Id, Id>,
+    eff: &HashMap<Id, Id>,
 ) -> Vec<LayoutChild> {
     let obj = object_id(KIND_SEQ, node_origin);
     let Some(seq) = web.seq(&obj) else {
@@ -242,7 +247,7 @@ fn layout_children_eff(
     let mark = container_mark_id();
     let off = if is_body || !node_is_container(web, node_origin) { 0 } else { 1 };
     let mut out = Vec::new();
-    let mut seen = std::collections::HashSet::new();
+    let mut seen = HashSet::new();
     for i in off..seq.len() {
         let Some(atom) = seq.id_at(i) else { continue };
         let Some(payload) = seq.payload_of(&atom) else { continue };
@@ -268,7 +273,7 @@ pub(crate) fn node_is_container(web: &HashWeb, origin: &Id) -> bool {
     let Some(seq) = web.seq(&obj) else {
         return false;
     };
-    seq.len() > 0
+    !seq.is_empty()
         && seq
             .id_at(0)
             .and_then(|id| seq.payload_of(&id))
@@ -284,8 +289,8 @@ fn all_leaves(
     node_origin: &Id,
     body_origin: &Id,
     depth: usize,
-    eff: &std::collections::HashMap<Id, Id>,
-    seen: &mut std::collections::HashSet<Id>,
+    eff: &HashMap<Id, Id>,
+    seen: &mut HashSet<Id>,
     out: &mut Vec<(LayoutChild, Id, usize)>,
 ) {
     for c in layout_children_eff(web, node_origin, node_origin == body_origin, eff) {
@@ -303,7 +308,7 @@ fn all_leaves(
 }
 
 /// kb.js sniffImage: magic-number probe of decoded artifact bytes.
-fn sniff_image(b: &[u8]) -> Option<&'static str> {
+pub(crate) fn sniff_image(b: &[u8]) -> Option<&'static str> {
     if b.len() < 12 {
         return None;
     }
@@ -322,303 +327,310 @@ fn sniff_image(b: &[u8]) -> Option<&'static str> {
     None
 }
 
-/// kb.js renderEmbed's classification, hub-side (placeholder-first for
-/// unresolved values): page link / table / image / inert chip / pending.
-fn classify_embed(web: &HashWeb, payload: &Id) -> &'static str {
-    // A known kv OBJECT id is a page link (pure name, navigates).
-    if web.kv(payload).is_some() {
-        return "page";
-    }
-    // A table travels as ops: if its seq exists non-empty, it IS a table
-    // now (empty seqs at the derived id are #13 debris, not tables).
-    let table_obj = object_id(KIND_SEQ, payload);
-    if web.seq(&table_obj).map(|s| s.len() > 0).unwrap_or(false) {
-        return "table";
-    }
-    match web.resolve(payload) {
-        Some(Value::Bytes(b)) => {
-            if sniff_image(&b).is_some() {
-                "image"
-            } else {
-                "chip"
-            }
-        }
-        Some(_) => "chip",
-        // Unresolved: PLACEHOLDER until the artifact frame arrives —
-        // structural probes during the pending window lie (kb #13).
-        None => "pending",
-    }
-}
-
-/// kb.js objTableNode's read: rows of cells, each cell a text seq.
-/// `table_origin` is the embed payload (the table seq's origin).
-fn table_rows(web: &HashWeb, table_origin: &Id) -> Vec<serde_json::Value> {
+/// kb.js objTableNode's read: rows of cells, each cell a text seq. `table_origin` is the embed
+/// payload (the table seq's origin).
+fn table_rows(web: &HashWeb, table_origin: &Id) -> Vec<Vec<t::KbCell>> {
     let table_obj = object_id(KIND_SEQ, table_origin);
     let Some(table) = web.seq(&table_obj) else {
         return Vec::new();
     };
-    let mut rows = Vec::new();
-    for r in 0..table.len() {
-        let Some(row_origin) = table.id_at(r).and_then(|id| table.payload_of(&id)) else {
-            continue;
-        };
-        let row_obj = object_id(KIND_SEQ, &row_origin);
-        let Some(row) = web.seq(&row_obj) else { continue };
-        let mut cells = Vec::new();
-        for c in 0..row.len() {
-            let Some(cell_origin) = row.id_at(c).and_then(|id| row.payload_of(&id)) else {
-                continue;
-            };
-            let cell_obj = object_id(KIND_SEQ, &cell_origin);
-            let text: String = web
-                .seq(&cell_obj)
-                .map(|s| s.iter().collect())
-                .unwrap_or_default();
-            cells.push(serde_json::json!({
-                "obj": id_hex(&cell_obj),
-                "text": text,
-            }));
-        }
-        rows.push(serde_json::Value::Array(cells));
-    }
-    rows
+    let payloads = |seq: &hashseq::HashSeq| -> Vec<Id> {
+        (0..seq.len())
+            .filter_map(|i| seq.id_at(i).and_then(|id| seq.payload_of(&id)))
+            .collect()
+    };
+    payloads(table)
+        .into_iter()
+        .filter_map(|row_origin| web.seq(&object_id(KIND_SEQ, &row_origin)))
+        .map(|row| {
+            payloads(row)
+                .into_iter()
+                .map(|cell_origin| {
+                    let cell_obj = object_id(KIND_SEQ, &cell_origin);
+                    t::KbCell { obj: wire_id(&cell_obj), text: text_of(web, &cell_obj) }
+                })
+                .collect()
+        })
+        .collect()
 }
 
-/// Embedded atoms of a leaf: visible position, payload id, classification —
-/// plus the render payload the face needs (page title / table rows; tables
-/// are tiny, so their content rides the read rather than a fetch path).
-fn embeds_of(web: &HashWeb, obj: &Id) -> Vec<serde_json::Value> {
+fn text_of(web: &HashWeb, obj: &Id) -> String {
+    web.seq(obj).map(|s| s.iter().collect()).unwrap_or_default()
+}
+
+/// kb.js renderEmbed's classification, hub-side, with what each face renders: a page link (a
+/// known kv object id) with its title, a table (a non-empty seq at the derived id; an empty one
+/// there is #13 debris) with its rows, an image, an inert chip, or pending: an unresolved value
+/// stays a placeholder until its artifact arrives, since structural probes during that window
+/// lie (kb #13).
+fn embed(web: &HashWeb, index: usize, payload: Id) -> t::KbEmbed {
+    let index = wire_idx(index);
+    if let Some(kv) = web.kv(&payload) {
+        let title = strings_of(web, kv, "title")
+            .into_iter()
+            .next()
+            .unwrap_or_else(|| "Untitled".into());
+        return t::KbEmbed::Page(t::KbEmbed_Page { index, payload: wire_id(&payload), title });
+    }
+    let table_obj = object_id(KIND_SEQ, &payload);
+    if web.seq(&table_obj).is_some_and(|s| !s.is_empty()) {
+        return t::KbEmbed::Table(t::KbEmbed_Table {
+            index,
+            payload: wire_id(&payload),
+            rows: table_rows(web, &payload),
+        });
+    }
+    let kind = match web.resolve(&payload) {
+        Some(Value::Bytes(b)) if sniff_image(&b).is_some() => EmbedKind::Image,
+        Some(_) => EmbedKind::Chip,
+        None => EmbedKind::Pending,
+    };
+    t::KbEmbed::MapIndexKindPayload(t::KbEmbed_MapIndexKindPayload {
+        index,
+        payload: wire_id(&payload),
+        kind,
+    })
+}
+
+/// The embedded atoms of a block, by UTF-16 position.
+fn embeds_of(web: &HashWeb, obj: &Id) -> Vec<t::KbEmbed> {
     let Some(seq) = web.seq(obj) else {
         return Vec::new();
     };
     let mut out = Vec::new();
-    for i in 0..seq.len() {
-        let Some(id) = seq.id_at(i) else { continue };
-        let Some(payload) = seq.payload_of(&id) else { continue };
-        let kind = classify_embed(web, &payload);
-        let mut entry = serde_json::json!({
-            "idx": i,
-            "payload": id_hex(&payload),
-            "kind": kind,
-        });
-        if kind == "page" {
-            let title = web
-                .kv(&payload)
-                .map(|kv| strings_of(web, kv, "title"))
-                .unwrap_or_default()
-                .into_iter()
-                .next()
-                .unwrap_or_else(|| "Untitled".into());
-            entry["title"] = serde_json::Value::String(title);
-        } else if kind == "table" {
-            entry["rows"] = serde_json::Value::Array(table_rows(web, &payload));
+    let mut at16 = 0;
+    for (i, c) in seq.iter().enumerate() {
+        if let Some(payload) = seq.id_at(i).and_then(|id| seq.payload_of(&id)) {
+            out.push(embed(web, at16, payload));
         }
-        out.push(entry);
+        at16 += c.len_utf16();
     }
     out
 }
 
-/// The leaf payload every render face needs.
-fn leaf_json(
+fn block(c: &LayoutChild, parent_origin: &Id, depth: usize) -> t::KbBlock {
+    t::KbBlock {
+        origin: wire_id(&c.origin),
+        obj: wire_id(&object_id(KIND_SEQ, &c.origin)),
+        atom: wire_id(&c.atom),
+        parent_origin: wire_id(parent_origin),
+        parent_obj: wire_id(&object_id(KIND_SEQ, parent_origin)),
+        raw_idx: wire_idx(c.raw_idx),
+        depth: wire_idx(depth),
+        conflicted: c.conflicted,
+    }
+}
+
+/// What every render face needs of a text block.
+fn leaf(
     web: &HashWeb,
     kv: &HashKv,
     c: &LayoutChild,
     parent_origin: &Id,
     depth: usize,
-    num: i64,
-) -> serde_json::Value {
+    number: u32,
+) -> t::KbLeaf {
     let obj = object_id(KIND_SEQ, &c.origin);
-    let text: String = web.seq(&obj).map(|s| s.iter().collect()).unwrap_or_default();
-    let spans_json = marked_spans_json(web, &obj).unwrap_or_else(|_| "[]".into());
-    let kind = leaf_kind(web, kv, &c.origin);
-    serde_json::json!({
-        "t": "leaf",
-        "origin": id_hex(&c.origin),
-        "obj": id_hex(&obj),
-        "atom": id_hex(&c.atom),
-        "parent_origin": id_hex(parent_origin),
-        "parent_obj": id_hex(&object_id(KIND_SEQ, parent_origin)),
-        "raw_idx": c.raw_idx,
-        "depth": depth,
-        "conflicted": c.conflicted,
-        "kind": kind,
-        "num": num, // ordinal within a run of numbered siblings (kb renumberLists)
-        "text": text,
-        "spans": serde_json::from_str::<serde_json::Value>(&spans_json)
-            .unwrap_or(serde_json::Value::Array(vec![])),
-        "embeds": embeds_of(web, &obj),
-    })
+    t::KbLeaf {
+        block: block(c, parent_origin, depth),
+        kind: leaf_kind(web, kv, &c.origin),
+        number,
+        text: text_of(web, &obj),
+        spans: web.seq(&obj).map(|s| marked_spans(web, s)).unwrap_or_default(),
+        embeds: embeds_of(web, &obj),
+    }
 }
 
 fn leaf_kind(web: &HashWeb, kv: &HashKv, origin: &Id) -> String {
-    strings_of(web, kv, &format!("blockKind:{}", id_hex(origin)))
+    strings_of(web, kv, &format!("blockKind:{}", hex::encode(origin.0)))
         .into_iter()
         .next()
         .unwrap_or_default()
 }
 
-/// kb.js renderNodeInto: the layout SUBTREE under `node_origin`, recursive.
-/// Containers carry children; orientation is depth parity (render-side).
-/// Numbered-list ordinals count consecutive numbered siblings within one
-/// container (kb renumberLists: any other block or boundary resets).
+/// kb.js renderNodeInto: the layout subtree under `node_origin`. Numbered-list ordinals count
+/// consecutive numbered siblings within one container (kb renumberLists: any other block or
+/// boundary resets).
 fn layout_tree(
     web: &HashWeb,
     kv: &HashKv,
     node_origin: &Id,
     body_origin: &Id,
     depth: usize,
-    eff: &std::collections::HashMap<Id, Id>,
-    seen: &mut std::collections::HashSet<Id>,
-) -> Vec<serde_json::Value> {
+    eff: &HashMap<Id, Id>,
+    seen: &mut HashSet<Id>,
+) -> Vec<t::KbNode> {
     let mut out = Vec::new();
-    let mut num = 0i64;
+    let mut number = 0u32;
     for c in layout_children_eff(web, node_origin, node_origin == body_origin, eff) {
-        if seen.contains(&c.origin) {
+        if !seen.insert(c.origin) {
             continue;
         }
-        seen.insert(c.origin);
         if node_is_container(web, &c.origin) {
-            num = 0;
+            number = 0;
             let children = layout_tree(web, kv, &c.origin, body_origin, depth + 1, eff, seen);
-            out.push(serde_json::json!({
-                "t": "cont",
-                "origin": id_hex(&c.origin),
-                "obj": id_hex(&object_id(KIND_SEQ, &c.origin)),
-                "atom": id_hex(&c.atom),
-                "parent_origin": id_hex(node_origin),
-                "parent_obj": id_hex(&object_id(KIND_SEQ, node_origin)),
-                "raw_idx": c.raw_idx,
-                "depth": depth,
-                "conflicted": c.conflicted,
-                "children": children,
+            out.push(t::KbNode::MapChildrenContainer(t::KbNode_MapChildrenContainer {
+                container: block(&c, node_origin, depth),
+                children,
             }));
         } else {
-            if leaf_kind(web, kv, &c.origin) == "number" {
-                num += 1;
-            } else {
-                num = 0;
-            }
-            out.push(leaf_json(web, kv, &c, node_origin, depth, num));
+            number = if leaf_kind(web, kv, &c.origin) == "number" { number + 1 } else { 0 };
+            out.push(t::KbNode::MapLeaf(t::KbNode_MapLeaf {
+                leaf: leaf(web, kv, &c, node_origin, depth, number),
+            }));
         }
     }
     out
 }
 
-/// One page's full render state: title (+MVR conflict), body ids, the
-/// recursive layout TREE (split layouts), and the flattened leaf list
-/// (structural-op anchors + text-sync bookkeeping).
-pub(crate) fn page_blocks_json(web: &HashWeb, page_obj: &Id) -> Result<String, String> {
-    let kv = web.kv(page_obj).ok_or("no such page kv")?;
+/// One page's render state: its title (all of them on a conflict), its body ids, the flattened
+/// leaves (the structural ops' anchors) and the nested layout tree.
+pub(crate) fn page_blocks(web: &HashWeb, page_obj: &Id) -> HubResult<t::KbPageRender> {
+    let kv = web.kv(page_obj).ok_or_else(|| HubError::not_found("no such page"))?;
     let titles = strings_of(web, kv, "title");
     let body_origin = body_origin_of(web, page_obj);
 
-    let mut leaves: Vec<serde_json::Value> = Vec::new();
-    let mut tree: Vec<serde_json::Value> = Vec::new();
+    let mut leaves = Vec::new();
+    let mut tree = Vec::new();
     if let Some(body_origin) = body_origin {
         let eff = effective_atoms(web, &body_origin);
-        let mut seen = std::collections::HashSet::new();
         let mut flat = Vec::new();
-        all_leaves(web, &body_origin, &body_origin, 0, &eff, &mut seen, &mut flat);
-        for (c, parent_origin, depth) in flat {
-            leaves.push(leaf_json(web, kv, &c, &parent_origin, depth, 0));
-        }
-        let mut seen_tree = std::collections::HashSet::new();
-        tree = layout_tree(web, kv, &body_origin, &body_origin, 1, &eff, &mut seen_tree);
+        all_leaves(web, &body_origin, &body_origin, 0, &eff, &mut HashSet::new(), &mut flat);
+        leaves = flat
+            .iter()
+            .map(|(c, parent_origin, depth)| leaf(web, kv, c, parent_origin, *depth, 0))
+            .collect();
+        tree = layout_tree(web, kv, &body_origin, &body_origin, 1, &eff, &mut HashSet::new());
     }
 
-    Ok(serde_json::json!({
-        "title": titles.first().cloned().unwrap_or_else(|| "Untitled".into()),
-        "title_conflict": if titles.len() > 1 { titles.clone() } else { Vec::new() },
-        "body_origin": body_origin.map(|o| id_hex(&o)).unwrap_or_default(),
-        "body_obj": body_origin.map(|o| id_hex(&object_id(KIND_SEQ, &o))).unwrap_or_default(),
-        "leaves": leaves,
-        "tree": tree,
+    Ok(t::KbPageRender {
+        title: titles.first().cloned().unwrap_or_else(|| "Untitled".into()),
+        title_conflict: if titles.len() > 1 { titles } else { Vec::new() },
+        body_origin: body_origin.map(|o| wire_id(&o)),
+        body_obj: body_origin.map(|o| wire_id(&object_id(KIND_SEQ, &o))),
+        leaves,
+        tree,
     })
-    .to_string())
 }
 
-/// kb.js collectComments, hub-side: every comment:<tag> mark across the
-/// page's leaves, coalesced into contiguous fragments, with the thread's
-/// messages (the tag IS the thread seq's origin; messages are the
-/// non-empty newline-delimited lines).
-pub(crate) fn comments_json(web: &HashWeb, page_obj: &Id) -> Result<String, String> {
+/// A comment fragment: a contiguous run of one thread's mark within a block, in chars and in
+/// UTF-16 code units.
+struct Frag {
+    obj: Id,
+    start: usize,
+    end: usize,
+    start16: usize,
+    end16: usize,
+    quote: String,
+}
+
+/// kb.js collectComments, hub-side: every `comment:<tag>` mark across the page's blocks,
+/// coalesced into contiguous fragments, by thread tag.
+fn comment_frags(web: &HashWeb, page_obj: &Id) -> HubResult<BTreeMap<Id, Vec<Frag>>> {
+    if web.kv(page_obj).is_none() {
+        return Err(HubError::not_found("no such page"));
+    }
+    let mut by_tag: BTreeMap<Id, Vec<Frag>> = BTreeMap::new();
     let Some(body_origin) = body_origin_of(web, page_obj) else {
-        return Ok("[]".into());
+        return Ok(by_tag);
     };
     let eff = effective_atoms(web, &body_origin);
-    let mut seen = std::collections::HashSet::new();
     let mut flat = Vec::new();
-    all_leaves(web, &body_origin, &body_origin, 0, &eff, &mut seen, &mut flat);
-
-    struct Frag {
-        obj: Id,
-        start: usize,
-        end: usize,
-        quote: String,
-    }
-    let mut by_tag: std::collections::BTreeMap<String, Vec<Frag>> = Default::default();
+    all_leaves(web, &body_origin, &body_origin, 0, &eff, &mut HashSet::new(), &mut flat);
 
     for (c, _, _) in &flat {
         let obj = object_id(KIND_SEQ, &c.origin);
         let Some(seq) = web.seq(&obj) else { continue };
-        let mut pos = 0usize;
+        let (mut pos, mut pos16) = (0usize, 0usize);
         for (text, set) in seq.marked_spans().iter() {
-            let n = text.chars().count();
+            let (n, n16) = (text.chars().count(), text.encode_utf16().count());
             for (kind_id, lives) in set.iter() {
                 if !lives.iter().any(|(_, v)| *v != *TOMBSTONE) {
                     continue; // fully unmarked
                 }
-                let Some(Value::String(kind)) = web.resolve(kind_id) else {
-                    continue;
-                };
-                let Some(tag) = kind.strip_prefix("comment:") else {
-                    continue;
-                };
-                if tag.len() != 64 || !tag.bytes().all(|b| b.is_ascii_hexdigit()) {
+                let Some(Value::String(kind)) = web.resolve(kind_id) else { continue };
+                let Some(tag) = kind.strip_prefix("comment:").and_then(parse_tag) else {
                     continue; // not a thread-tagged comment
-                }
-                let frags = by_tag.entry(tag.to_string()).or_default();
+                };
+                let frags = by_tag.entry(tag).or_default();
                 match frags.last_mut() {
                     Some(last) if last.obj == obj && last.end == pos => {
                         last.quote.push_str(text);
                         last.end = pos + n;
+                        last.end16 = pos16 + n16;
                     }
                     _ => frags.push(Frag {
                         obj,
                         start: pos,
                         end: pos + n,
+                        start16: pos16,
+                        end16: pos16 + n16,
                         quote: text.clone(),
                     }),
                 }
             }
             pos += n;
+            pos16 += n16;
         }
     }
+    Ok(by_tag)
+}
 
-    let mut out = Vec::new();
-    for (tag, frags) in by_tag {
-        let Some(tag_id) = crate::space::parse_id(&tag) else {
-            continue;
-        };
-        let thread_obj = object_id(KIND_SEQ, &tag_id);
-        let thread_text: String = web
-            .seq(&thread_obj)
-            .map(|s| s.iter().collect())
-            .unwrap_or_default();
-        let messages: Vec<&str> = thread_text.split('\n').filter(|l| !l.is_empty()).collect();
-        out.push(serde_json::json!({
-            "tag": tag,
-            "thread_obj": id_hex(&thread_obj),
-            "fragments": frags.iter().map(|f| serde_json::json!({
-                "obj": id_hex(&f.obj),
-                "start": f.start,
-                "end": f.end,
-                "quote": f.quote,
-            })).collect::<Vec<_>>(),
-            "messages": messages,
-        }));
+/// Splits a thread line's author from its text (see `kb_edit::reply_comment`).
+pub(crate) const AUTHOR_SEP: char = '\u{1F}';
+
+/// A thread line as a message: `<author> U+001F <text>`, or unattributed text.
+pub(crate) fn message_of(line: &str) -> t::KbMessage {
+    match line.split_once(AUTHOR_SEP) {
+        Some((author, text)) => t::KbMessage { author: author.to_string(), text: text.to_string() },
+        None => t::KbMessage { author: String::new(), text: line.to_string() },
     }
-    Ok(serde_json::Value::Array(out).to_string())
+}
+
+/// The page's comment threads, with each thread's messages (the tag is the thread seq's
+/// origin; messages are its non-empty lines).
+pub(crate) fn comments(web: &HashWeb, page_obj: &Id) -> HubResult<Vec<t::KbThread>> {
+    Ok(comment_frags(web, page_obj)?
+        .into_iter()
+        .map(|(tag, frags)| {
+            let thread_obj = object_id(KIND_SEQ, &tag);
+            t::KbThread {
+                tag: wire_id(&tag),
+                thread_obj: wire_id(&thread_obj),
+                fragments: frags
+                    .into_iter()
+                    .map(|f| t::KbFragment {
+                        obj: wire_id(&f.obj),
+                        start: wire_idx(f.start16),
+                        end: wire_idx(f.end16),
+                        quote: f.quote,
+                    })
+                    .collect(),
+                messages: text_of(web, &thread_obj)
+                    .split('\n')
+                    .filter(|l| !l.is_empty())
+                    .map(message_of)
+                    .collect(),
+            }
+        })
+        .collect())
+}
+
+/// Thread `tag`'s fragments on the page as (block, start, end) in chars: what resolving it
+/// unmarks.
+pub(crate) fn comment_ranges(web: &HashWeb, page_obj: &Id, tag: &Id) -> HubResult<Vec<(Id, usize, usize)>> {
+    Ok(comment_frags(web, page_obj)?
+        .remove(tag)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|f| (f.obj, f.start, f.end))
+        .collect())
+}
+
+/// A thread tag: 64 hex digits.
+pub(crate) fn parse_tag(tag: &str) -> Option<Id> {
+    let raw: [u8; 32] = hex::decode(tag).ok()?.try_into().ok()?;
+    Some(Id(raw))
 }
 
 struct PageChild {
@@ -629,16 +641,15 @@ struct PageChild {
     conflicted: bool,
 }
 
-/// kb.js childrenOf: child PAGES of a parent object, membership-filtered
-/// like the layout tree but against the page KV's placement register.
+/// kb.js childrenOf: the child pages of a parent object, membership-filtered like the layout
+/// tree but against each page kv's placement register.
 fn page_children(web: &HashWeb, parent_obj: &Id) -> Vec<PageChild> {
-    let list_origin = children_list_origin(parent_obj);
-    let list_obj = object_id(KIND_SEQ, &list_origin);
+    let list_obj = object_id(KIND_SEQ, &children_list_origin(parent_obj));
     let Some(seq) = web.seq(&list_obj) else {
         return Vec::new();
     };
     let mut out = Vec::new();
-    let mut seen = std::collections::HashSet::new();
+    let mut seen = HashSet::new();
     for i in 0..seq.len() {
         let Some(atom) = seq.id_at(i) else { continue };
         let Some(origin) = seq.payload_of(&atom) else { continue };
@@ -646,8 +657,7 @@ fn page_children(web: &HashWeb, parent_obj: &Id) -> Vec<PageChild> {
             continue;
         }
         let page_obj = object_id(KIND_KV, &origin);
-        let live = kv_placement_live(web, &page_obj, &atom).unwrap_or(true);
-        if !live {
+        if !kv_placement_live(web, &page_obj, &atom).unwrap_or(true) {
             continue;
         }
         seen.insert(origin);
@@ -662,24 +672,22 @@ fn page_children(web: &HashWeb, parent_obj: &Id) -> Vec<PageChild> {
     out
 }
 
-/// kb.js openPagesUnder + the orphan scan, flattened pre-order. Each entry:
-/// {obj, origin, title, conflict, parent (obj|""), depth, orphan, atom,
-/// list_obj, raw_idx} — the anchors deletePage/reorder need.
-pub(crate) fn page_tree_json(web: &HashWeb, ws_obj: &Id) -> String {
-    let mut out: Vec<serde_json::Value> = Vec::new();
-    let mut visited = std::collections::HashSet::new();
-    walk_pages(web, ws_obj, 0, None, &mut visited, &mut out, false);
+/// kb.js openPagesUnder and the orphan scan, flattened pre-order: the workspace's page tree,
+/// then every registered page the walk never reached (a cycle, a conflict without agreement, a
+/// stale delete), so none silently vanishes. Unregistered (legacy-unreachable) pages stay out.
+pub(crate) fn page_tree(web: &HashWeb) -> Vec<t::KbPage> {
+    let ws = ws_obj();
+    let mut out = Vec::new();
+    let mut visited = HashSet::new();
+    walk_pages(web, &ws, 0, &mut visited, &mut out, false);
 
-    // Unplaced strip: any REGISTERED page the walk never reached (cycle,
-    // conflict without agreement, stale delete) surfaces instead of
-    // silently vanishing. Legacy-unreachable stays buried.
     let mut kvs: Vec<(Id, Id)> = web
         .objects()
         .filter_map(|obj| web.kv(obj).map(|kv| (*obj, kv.origin())))
         .collect();
     kvs.sort();
     for (obj, origin) in kvs {
-        if obj == *ws_obj || visited.contains(&obj) {
+        if obj == ws || visited.contains(&obj) {
             continue;
         }
         let Some(kv) = web.kv(&obj) else { continue };
@@ -692,66 +700,51 @@ pub(crate) fn page_tree_json(web: &HashWeb, ws_obj: &Id) -> String {
             continue; // legacy-dead or deleted
         }
         visited.insert(obj);
-        out.push(page_entry(&obj, &origin, &titles, None, 0, true, None));
-        walk_pages(web, &obj, 1, Some(obj), &mut visited, &mut out, true);
+        out.push(page_entry(&obj, &origin, titles, None, 0, true, None));
+        walk_pages(web, &obj, 1, &mut visited, &mut out, true);
     }
-
-    serde_json::json!({ "pages": out }).to_string()
+    out
 }
 
-#[allow(clippy::too_many_arguments)]
 fn walk_pages(
     web: &HashWeb,
     parent_obj: &Id,
     depth: usize,
-    parent: Option<Id>,
-    visited: &mut std::collections::HashSet<Id>,
-    out: &mut Vec<serde_json::Value>,
+    visited: &mut HashSet<Id>,
+    out: &mut Vec<t::KbPage>,
     orphan: bool,
 ) {
     for c in page_children(web, parent_obj) {
         let page_obj = object_id(KIND_KV, &c.origin);
-        if visited.contains(&page_obj) {
-            continue; // duplicate-atom / cycle guard
+        if !visited.insert(page_obj) {
+            continue; // duplicate atom, or a cycle
         }
-        visited.insert(page_obj);
-        let titles = web
-            .kv(&page_obj)
-            .map(|kv| strings_of(web, kv, "title"))
-            .unwrap_or_default();
-        out.push(page_entry(
-            &page_obj,
-            &c.origin,
-            &titles,
-            parent.or(Some(*parent_obj)),
-            depth,
-            orphan,
-            Some(&c),
-        ));
-        walk_pages(web, &page_obj, depth + 1, Some(page_obj), visited, out, orphan);
+        let titles = web.kv(&page_obj).map(|kv| strings_of(web, kv, "title")).unwrap_or_default();
+        out.push(page_entry(&page_obj, &c.origin, titles, Some(*parent_obj), depth, orphan, Some(&c)));
+        walk_pages(web, &page_obj, depth + 1, visited, out, orphan);
     }
 }
 
 fn page_entry(
     obj: &Id,
     origin: &Id,
-    titles: &[String],
+    titles: Vec<String>,
     parent: Option<Id>,
     depth: usize,
     orphan: bool,
     child: Option<&PageChild>,
-) -> serde_json::Value {
-    serde_json::json!({
-        "obj": id_hex(obj),
-        "origin": id_hex(origin),
-        "title": titles.first().cloned().unwrap_or_else(|| "Untitled".into()),
-        "conflict": if titles.len() > 1 { titles.to_vec() } else { Vec::new() },
-        "parent": parent.map(|p| id_hex(&p)).unwrap_or_default(),
-        "depth": depth,
-        "orphan": orphan,
-        "conflicted": child.map(|c| c.conflicted).unwrap_or(false),
-        "atom": child.map(|c| id_hex(&c.atom)).unwrap_or_default(),
-        "list_obj": child.map(|c| id_hex(&c.list_obj)).unwrap_or_default(),
-        "raw_idx": child.map(|c| c.raw_idx as i64).unwrap_or(-1),
-    })
+) -> t::KbPage {
+    t::KbPage {
+        obj: wire_id(obj),
+        origin: wire_id(origin),
+        title: titles.first().cloned().unwrap_or_else(|| "Untitled".into()),
+        title_conflict: if titles.len() > 1 { titles } else { Vec::new() },
+        parent: parent.map(|p| wire_id(&p)),
+        depth: wire_idx(depth),
+        orphan,
+        conflicted: child.is_some_and(|c| c.conflicted),
+        atom: child.map(|c| wire_id(&c.atom)),
+        list_obj: child.map(|c| wire_id(&c.list_obj)),
+        raw_idx: child.map(|c| wire_idx(c.raw_idx)),
+    }
 }

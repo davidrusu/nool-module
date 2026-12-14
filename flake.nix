@@ -1,81 +1,114 @@
 {
-  description = "hashweb_module — HashWeb hub replica as a Logos Basecamp module";
+  description = "nool_module: the Nool hub, HashWeb replicas as a Logos Core module (logos-sdk-rust), syncing over delivery_module v1";
 
   inputs = {
-    logos-module-builder.url = "github:logos-co/logos-module-builder";
-
-    # Pinned to the v0.1.3 release tag (zerokit/RLN nix build fix), in lockstep
-    # with logos-chat-module's and logos-chat-ui's pin.
-    logos-delivery-module.url = "github:logos-co/logos-delivery-module/v0.1.3";
+    # lcn-common 0.1.11, the revision logos-sdk-rust's renderer is built against.
+    logos-sdk-common.url = "github:logos-co/logos-sdk-common/e701e580de3b497ed4d1d22a11bc7292c000124c";
+    # Keep in step with rust-lib/Cargo.toml's `logos-sdk` rev (tools/generate.sh refuses a mismatch).
+    logos-sdk-rust = {
+      url = "github:logos-co/logos-sdk-rust/7449ac73b4c14c4e83c4be97685880f6678f7147";
+      inputs.logos-sdk-common.follows = "logos-sdk-common";
+    };
+    nixpkgs.follows = "logos-sdk-rust/nixpkgs";
   };
 
-  outputs = inputs@{ self, logos-module-builder, logos-delivery-module, ... }:
+  outputs =
+    {
+      self,
+      nixpkgs,
+      logos-sdk-common,
+      logos-sdk-rust,
+    }:
     let
-      nixpkgs = logos-module-builder.inputs.nixpkgs;
-      systems = [ "aarch64-darwin" "x86_64-darwin" "aarch64-linux" "x86_64-linux" ];
-      forAllSystems = fn: nixpkgs.lib.genAttrs systems fn;
+      inherit (nixpkgs) lib;
+      systems = [
+        "aarch64-darwin"
+        "aarch64-linux"
+        "x86_64-linux"
+      ];
+      forAllSystems = f: lib.genAttrs systems (system: f system nixpkgs.legacyPackages.${system});
 
-      # The builder runs logos-lidl-gen to emit the module-impl scaffold at
-      # rust-lib/generated/, compiles the staticlib, and stages it — all driven
-      # by metadata.json#codegen.rust. No build.rs, no per-flake buildRustPackage.
-      module = system:
-        logos-module-builder.lib.mkLogosModule {
-          src = ./.;
-          configFile = ./metadata.json;
-          flakeInputs = {
-            delivery_module = logos-delivery-module;
-          } // inputs;
-        };
+      generated = ./rust-lib/src/generated;
     in
     {
-      packages = forAllSystems (system:
-        let m = (module system).packages.${system};
-        in m // {
-          hashweb_module = m.default;
-
-          # The matching delivery_module .lgx, re-exported from this flake's
-          # locked delivery input, so the exact rev hashweb_module is built
-          # against can be installed alongside it.
-          "delivery_module-lgx" = logos-delivery-module.packages.${system}.lgx;
-        });
-
-      # `nix run .#generate` materialises the two gitignored inputs `rust-lib/`
-      # references into the working tree, both from the rev the builder pins:
-      # the provider scaffold (logos-lidl-gen over hashweb_module.lidl) at
-      # rust-lib/generated/, and the SDK source the crate path-deps as
-      # `../logos-rust-sdk-src`. After it, bare `cargo build/test/clippy` works
-      # in rust-lib/ directly. Run it from basecamp/.
-      apps = forAllSystems (system:
+      packages = forAllSystems (
+        system: pkgs:
         let
-          pkgs = import nixpkgs { inherit system; };
-          lidlGen = logos-module-builder.inputs.logos-rust-sdk.packages.${system}.lidl-gen;
-          sdkSrc = logos-module-builder.packages.${system}.rust-sdk-src;
+          built = logos-sdk-rust.lib.mkLogosRustModule {
+            inherit system;
+            pname = "nool-module";
+            version = "0.2.0";
+            src = ./rust-lib;
+            moduleName = "nool_module";
+            exportsFile =
+              generated + (if pkgs.stdenv.hostPlatform.isLinux then "/nool_module.map" else "/nool_module.exports");
+            descFile = generated + "/nool_module.lcnbd";
+            # `placement: "process"`: the hub holds every joined space and a network worker, and
+            # is shared by every view, as delivery and chat are.
+            placement = "process";
+            cargoLock = {
+              lockFile = ./rust-lib/Cargo.lock;
+              # The logos-sdk and hashseq git dependencies, fetched at evaluation by their locked rev.
+              allowBuiltinFetchGit = true;
+            };
+            lintSrcDir = ./rust-lib/src;
+          };
+          # The helper hands its flags (`-D warnings`, the export list, the linker wrapper) to cargo
+          # through RUSTFLAGS, which reaches every crate cargo links: a dependency's build script,
+          # and hashseq's own cdylib (it is a wasm crate too), each of which then fails to link
+          # against nool_module's export list. `cargo rustc` gives them to this crate alone.
+          module = built.overrideAttrs (old: {
+            buildPhase =
+              let
+                from = "cargo build --release --offline --locked ";
+              in
+              assert lib.hasInfix from old.buildPhase;
+              builtins.replaceStrings [ from ] [
+                "flags=\"$RUSTFLAGS\"; unset RUSTFLAGS; cargo rustc --lib --release --offline --locked -- $flags "
+              ] old.buildPhase;
+          });
+        in
+        {
+          default = module;
+          nool_module = module;
+          # The helper's `conformCheck` wraps its own derivation, not `module`; the same check here.
+          conform = pkgs.runCommand "nool-module-conform" { } ''
+            mkdir -p $out
+            ${lib.getExe' logos-sdk-common.packages.${system}.lcn-conform "lcn-conform"} check \
+              ${module}/lib/libnool_module${pkgs.stdenv.hostPlatform.extensions.sharedLibrary} \
+              --module:nool_module \
+              --desc:${generated + "/nool_module.lcnbd"} \
+              | tee $out/report.txt
+          '';
+        }
+      );
+
+      # `nix run .#generate` rewrites rust-lib/src/generated/ from contracts/ with the pinned tools;
+      # `nix run .#generate -- --check` fails if it is stale. Run from basecamp/.
+      apps = forAllSystems (
+        system: pkgs:
+        let
           generate = pkgs.writeShellApplication {
-            name = "hashweb-module-generate";
-            runtimeInputs = [ lidlGen ];
+            name = "nool-module-generate";
             text = ''
-              root="$PWD"
-              if [ ! -f "$root/rust-lib/hashweb_module.lidl" ]; then
-                echo "run from basecamp/ (rust-lib/hashweb_module.lidl not found)" >&2
+              export LCN_COMMON=${lib.getExe logos-sdk-common.packages.${system}.lcn-common}
+              export SDK_GEN=${lib.getExe' logos-sdk-rust.packages.${system}.logos-sdk-gen "logos-sdk-gen"}
+              export DESC_TOOLS=${lib.getExe' logos-sdk-rust.packages.${system}.desc-tools "desc_tools"}
+              export SDK_REV=${logos-sdk-rust.rev}
+              if [ ! -x tools/generate.sh ]; then
+                echo "run from basecamp/ (tools/generate.sh not found)" >&2
                 exit 1
               fi
-              echo "generating rust-lib/generated/provider_gen.rs ..."
-              mkdir -p "$root/rust-lib/generated"
-              logos-lidl-gen "$root/rust-lib/hashweb_module.lidl" --provider \
-                --dep delivery_module="$root/rust-lib/deps/delivery_module.lidl" \
-                -o "$root/rust-lib/generated/provider_gen.rs"
-              echo "staging the SDK source at logos-rust-sdk-src/ ..."
-              rm -rf "''${root:?}/logos-rust-sdk-src"
-              cp -RL "${sdkSrc}" "$root/logos-rust-sdk-src"
-              chmod -R u+w "$root/logos-rust-sdk-src"
-              echo "done. bare 'cargo build' now works in rust-lib/"
+              exec tools/generate.sh "$@"
             '';
           };
-        in {
+        in
+        {
           generate = {
             type = "app";
-            program = "${generate}/bin/hashweb-module-generate";
+            program = lib.getExe generate;
           };
-        });
+        }
+      );
     };
 }

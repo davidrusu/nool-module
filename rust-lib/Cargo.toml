@@ -1,34 +1,33 @@
 [package]
-name     = "hashweb_module"
-version  = "0.1.0"
-edition  = "2021"
+name = "nool-module"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+publish = false
 
 [lib]
-crate-type = ["staticlib"]
+name = "nool_module"
+crate-type = ["cdylib"]
 
-# Standalone crate. The empty table keeps cargo from adopting a workspace it
-# finds in a parent directory (hashseq's own manifest is two levels up).
+# Standalone crate: keeps cargo from adopting hashseq's manifest two levels up.
 [workspace]
 resolver = "3"
 
-# Panicking across the FFI boundary is UB. Cargo honours [profile.release]
-# only on the resolution root, so this must live here, not in a dependency.
+# The SDK catches a panic at every entry and reports the instance failed; that needs unwinding
+# (MODULE-KIT §6). An abort would end the host process with no report.
 [profile.release]
-panic = "abort"
+panic = "unwind"
 
 [dependencies]
-# The CRDT store this module serves. TEMPORARY dev pin: a git+file URL at the
-# local repo's HEAD, because origin/master is far behind the working tree.
-# Once master is pushed, switch to git = "https://github.com/davidrusu/hashseq"
-# (same rev key) and regenerate Cargo.lock — the nix build fetches git deps
-# from the URL recorded in the lock.
-hashseq = { git = "https://github.com/davidrusu/hashseq", rev = "5d3bf5b5d402bc139d8aab1ad0362f29f6a99215" }
-# The runtime SDK, staged by the module builder (codegen.rust) at this path
-# from the same logos-rust-sdk rev its generator came from, so the generated
-# scaffold and the linked SDK never skew. The path is absent in a standalone
-# checkout; run `nix run .#generate` (from basecamp/) to stage it for bare
-# cargo, or build via `nix build .#hashweb_module`.
-logos-rust-sdk = { path = "../logos-rust-sdk-src" }
-serde_json     = "1"
-# resolve_artifact addresses artifacts by 64-hex id strings.
-hex            = "0.4"
+# The SDK's runtime, at the revision `flake.lock` pins for logos-sdk-gen: the rendered files under
+# src/generated/ and the runtime they call must come from one revision. `nix run .#generate`
+# refuses a mismatch.
+logos-sdk = { git = "https://github.com/logos-co/logos-sdk-rust", rev = "7449ac73b4c14c4e83c4be97685880f6678f7147" }
+# The CRDT store this module serves, pinned by commit (hashseq's delta-runs: run-packed deltas).
+hashseq = { git = "https://github.com/davidrusu/hashseq", rev = "e2e0926b88a16eaadf1855ef0de95166a4bb7f29" }
+# Presence states are JSON objects the UI defines; the hub reads their `sid`.
+serde_json = "1"
+hex = "0.4"
+# Fresh origins for the objects kb gestures create (already in the graph via the SDK).
+getrandom = "0.2"
