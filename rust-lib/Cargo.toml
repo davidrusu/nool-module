@@ -25,8 +25,8 @@ panic = "unwind"
 # src/generated/ and the runtime they call must come from one revision. `nix run .#generate`
 # refuses a mismatch.
 logos-sdk = { git = "https://github.com/logos-co/logos-sdk-rust", rev = "7449ac73b4c14c4e83c4be97685880f6678f7147" }
-# The CRDT store this module serves, pinned by commit (hashseq's delta-runs: run-packed deltas).
-hashseq = { git = "https://github.com/davidrusu/hashseq", rev = "e2e0926b88a16eaadf1855ef0de95166a4bb7f29" }
+# The CRDT store this module serves, pinned by commit (hashseq's delta-runs: deltas that carry their names).
+hashseq = { git = "https://github.com/davidrusu/hashseq", rev = "f1172144534f036a30103ccad0b068922ed47bee" }
 # Presence states are JSON objects the UI defines; the hub reads their `sid`.
 serde_json = "1"
 hex = "0.4"
