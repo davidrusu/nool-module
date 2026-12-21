@@ -26,7 +26,7 @@ panic = "unwind"
 # refuses a mismatch.
 logos-sdk = { git = "https://github.com/logos-co/logos-sdk-rust", rev = "7449ac73b4c14c4e83c4be97685880f6678f7147" }
 # The CRDT store this module serves, pinned by commit (hashseq's delta-runs: deltas that carry their names).
-hashseq = { git = "https://github.com/davidrusu/hashseq", rev = "f1172144534f036a30103ccad0b068922ed47bee" }
+hashseq = { git = "https://github.com/davidrusu/hashseq", rev = "013e26e143171e3941cc097bcb0276bcdd8c3fef" }
 # Presence states are JSON objects the UI defines; the hub reads their `sid`.
 serde_json = "1"
 hex = "0.4"
