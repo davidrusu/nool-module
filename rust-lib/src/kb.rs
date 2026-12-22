@@ -383,7 +383,7 @@ fn embed(web: &HashWeb, index: usize, payload: Id) -> t::KbEmbed {
         let title = strings_of(web, kv, "title")
             .into_iter()
             .next()
-            .unwrap_or_else(|| "Untitled".into());
+            .unwrap_or_default();
         return t::KbEmbed::Page(t::KbEmbed_Page { index, payload: wire_id(&payload), title });
     }
     let table_obj = object_id(KIND_SEQ, &payload);
@@ -554,7 +554,7 @@ pub(crate) fn page_blocks(web: &HashWeb, page_obj: &Id) -> HubResult<t::KbPageRe
     }
 
     Ok(t::KbPageRender {
-        title: titles.first().cloned().unwrap_or_else(|| "Untitled".into()),
+        title: titles.first().cloned().unwrap_or_default(),
         title_conflict: if titles.len() > 1 { titles } else { Vec::new() },
         body_origin: body_origin.map(|o| wire_id(&o)),
         body_obj: body_origin.map(|o| wire_id(&object_id(KIND_SEQ, &o))),
@@ -740,7 +740,7 @@ pub(crate) struct TreeNode {
 
 impl TreeNode {
     pub(crate) fn title(&self) -> String {
-        self.titles.first().cloned().unwrap_or_else(|| "Untitled".into())
+        self.titles.first().cloned().unwrap_or_default()
     }
 }
 
@@ -1004,14 +1004,45 @@ fn outline_height(line: &t::KbOutlineLine) -> usize {
     }
 }
 
-/// One text block's outline: its first 120 chars, then its images (the editor shows them
+/// How many characters of a block an outline line holds.
+const OUTLINE_CHARS: usize = 120;
+
+/// `text`, or as many of its words as fit an outline line and "…". A word too long to leave
+/// out is cut.
+fn clipped(text: &str) -> String {
+    let Some((end, _)) = text.char_indices().nth(OUTLINE_CHARS) else { return text.to_string() };
+    let cut = &text[..end];
+    let whole = if text[end..].starts_with(char::is_whitespace) { cut } else { cut.rfind(char::is_whitespace).map_or(cut, |i| &cut[..i]) };
+    let kept = if whole.len() * 2 > cut.len() { whole } else { cut };
+    format!("{}…", kept.trim_end())
+}
+
+/// A block's text as it reads: a page link is its page's title, other objects are left out.
+fn read_as_text(web: &HashWeb, obj: &Id) -> String {
+    let Some(seq) = web.seq(obj) else { return String::new() };
+    let mut out = String::new();
+    for (i, c) in seq.iter().enumerate() {
+        match seq.id_at(i).and_then(|id| seq.payload_of(&id)) {
+            None if wire_char(c) != '\u{FFFC}' => out.push(wire_char(c)),
+            None => {}
+            Some(page) => {
+                if let Some(kv) = web.kv(&page) {
+                    out.push_str(strings_of(web, kv, "title").first().map_or("Untitled", |t| t.as_str()));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// One text block's outline: its first words, then its images (the editor shows them
 /// under the text).
 fn outline_leaf(web: &HashWeb, kv: &HashKv, origin: &Id) -> Vec<t::KbOutlineLine> {
     use t::KbOutlineLine_Kind as K;
     let obj = object_id(KIND_SEQ, origin);
     let full = text_of(web, &obj);
     let mut out = Vec::new();
-    let raw: String = full.chars().filter(|c| *c != '\u{FFFC}').collect();
+    let raw = if full.contains('\u{FFFC}') { read_as_text(web, &obj) } else { full.clone() };
     let line = raw.trim();
     if !line.is_empty() {
         let kind = leaf_kind(web, kv, origin);
@@ -1030,7 +1061,7 @@ fn outline_leaf(web: &HashWeb, kv: &HashKv, origin: &Id) -> Vec<t::KbOutlineLine
         } else {
             (K::P, line)
         };
-        let text = text.chars().take(120).collect();
+        let text = clipped(text);
         out.push(t::KbOutlineLine { kind, text, artifact: None, children: None });
     }
     if full.contains('\u{FFFC}') {
@@ -1093,18 +1124,14 @@ fn page_summary(web: &HashWeb, page_obj: &Id) -> (Vec<t::KbOutlineLine>, u32, u3
     (outline, wire_idx(flat.len()), wire_idx(comments))
 }
 
-/// The page tree as cards on boards (`kb_canvas`).
-pub(crate) fn canvas(web: &HashWeb) -> Vec<t::KbCanvasNode> {
+/// The boards that show each document besides its own: `ref:<origin hex>` keys on every board.
+fn boards_showing(web: &HashWeb, tree: &[TreeNode], parents: &HashSet<Id>) -> HashMap<Id, Vec<t::KbCanvasRef>> {
     let ws = ws_obj();
-    let tree = tree_walk(web);
-    let parents = with_children(&tree);
-
-    // References: `ref:<origin hex>` keys on every board.
     let by_origin: HashMap<Id, &TreeNode> = tree.iter().map(|n| (n.origin, n)).collect();
     let mut refs: HashMap<Id, Vec<t::KbCanvasRef>> = HashMap::new();
     let boards = std::iter::once(ws).chain(tree.iter().map(|n| n.obj));
     for board in boards {
-        if !is_board(web, &parents, &board) {
+        if !is_board(web, parents, &board) {
             continue;
         }
         let Ok(mut keys) = crate::doc::keys(web, &board) else { continue };
@@ -1112,13 +1139,48 @@ pub(crate) fn canvas(web: &HashWeb) -> Vec<t::KbCanvasNode> {
         for key in keys {
             let Some(origin) = key.strip_prefix("ref:").and_then(parse_tag) else { continue };
             let Some(doc) = by_origin.get(&origin) else { continue };
-            if doc.parent == Some(board) || is_board(web, &parents, &doc.obj) {
+            if doc.parent == Some(board) || is_board(web, parents, &doc.obj) {
                 continue;
             }
             let ((x, y), pos_conflict) = read_pos(web, &board, &key).unwrap_or(((0, 0), false));
             refs.entry(doc.obj).or_default().push(t::KbCanvasRef { board: wire_id(&board), x, y, pos_conflict });
         }
     }
+    refs
+}
+
+/// Where a page is: its board and the others that show it.
+pub(crate) struct Place {
+    pub obj: Id,
+    pub title: String,
+    pub board: bool,
+    pub parent: Option<Id>,
+    pub refs: Vec<Id>,
+}
+
+/// Every page and board, as `canvas` lists them, without what is on them.
+pub(crate) fn canvas_places(web: &HashWeb) -> Vec<Place> {
+    let tree = tree_walk(web);
+    let parents = with_children(&tree);
+    let mut refs = boards_showing(web, &tree, &parents);
+    tree.iter()
+        .map(|n| Place {
+            obj: n.obj,
+            title: n.title(),
+            board: is_board(web, &parents, &n.obj),
+            parent: n.parent,
+            refs: refs.remove(&n.obj).unwrap_or_default().iter().map(|r| crate::error::core_id(&r.board)).collect(),
+        })
+        .collect()
+}
+
+/// The page tree as cards on boards (`kb_canvas`).
+pub(crate) fn canvas(web: &HashWeb) -> Vec<t::KbCanvasNode> {
+    let ws = ws_obj();
+    let tree = tree_walk(web);
+    let parents = with_children(&tree);
+
+    let mut refs = boards_showing(web, &tree, &parents);
 
     // The i-th card of each board, for auto-layout; unplaced roots continue the root's count.
     let mut index: HashMap<Id, usize> = HashMap::new();
@@ -1165,7 +1227,24 @@ pub(crate) fn canvas(web: &HashWeb) -> Vec<t::KbCanvasNode> {
 /// The board log, newest first, at most `limit` entries; unreadable lines are skipped.
 pub(crate) fn board_log(web: &HashWeb, limit: usize) -> Vec<t::KbBoardLogEntry> {
     let text = text_of(web, &object_id(KIND_SEQ, &board_log_origin()));
-    text.split('\n').rev().filter_map(log_entry).take(limit).collect()
+    folded(text.split('\n').rev().filter_map(log_entry)).take(limit).collect()
+}
+
+/// How long after a rename or a move the next one of the same thing still belongs to it.
+const LOG_FOLD_MS: u64 = 10 * 60 * 1000;
+
+/// A log, newest first, without the steps on the way: a title being typed is stored at every
+/// pause, but is one rename, to what it ended as.
+fn folded(newest_first: impl Iterator<Item = t::KbBoardLogEntry>) -> impl Iterator<Item = t::KbBoardLogEntry> {
+    let mut later: Option<t::KbBoardLogEntry> = None;
+    newest_first.filter(move |e| {
+        let step = matches!(e.op.as_str(), "rename" | "move")
+            && later.as_ref().is_some_and(|l| {
+                l.op == e.op && l.node == e.node && l.author == e.author && l.to == e.to && l.at_ms.abs_diff(e.at_ms) <= LOG_FOLD_MS
+            });
+        later = Some(e.clone());
+        !step
+    })
 }
 
 fn log_entry(line: &str) -> Option<t::KbBoardLogEntry> {
@@ -1193,6 +1272,37 @@ fn log_entry(line: &str) -> Option<t::KbBoardLogEntry> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_long_line_ends_at_a_word() {
+        assert_eq!(clipped("short"), "short");
+        let exact = "x".repeat(OUTLINE_CHARS);
+        assert_eq!(clipped(&exact), exact);
+        assert_eq!(clipped(&format!("{exact}y")), format!("{exact}…"), "one long word is cut");
+        let words = "çédille ".repeat(40);
+        assert_eq!(clipped(&words), format!("{}…", "çédille ".repeat(15).trim_end()));
+        assert_eq!(clipped(&format!("a {}", "é".repeat(200))), format!("a {}…", "é".repeat(OUTLINE_CHARS - 2)));
+    }
+
+    #[test]
+    fn the_log_folds_the_steps_of_a_rename() {
+        let e = |at_ms, op: &str, node: u8, title: &str, author: &str| t::KbBoardLogEntry {
+            author: author.into(), at_ms, op: op.into(), node: wire_id(&Id([node; 32])), title: title.into(),
+            kind: None, from: None, to: None, x: None, y: None,
+        };
+        let far = LOG_FOLD_MS + 1;
+        let log = vec![
+            e(far + 900, "rename", 1, "Report", "ana"),
+            e(far + 800, "rename", 1, "Repo", "ana"),
+            e(far + 700, "rename", 1, "R", "ben"),
+            e(far + 600, "rename", 2, "x", "ben"),
+            e(500, "rename", 2, "old", "ben"),
+            e(400, "create", 2, "", "ben"),
+            e(300, "create", 2, "", "ben"),
+        ];
+        let got: Vec<String> = folded(log.into_iter()).map(|e| e.title.to_string()).collect();
+        assert_eq!(got, ["Report", "R", "x", "old", "", ""]);
+    }
 
     #[test]
     fn nested_lists_number_per_level() {
