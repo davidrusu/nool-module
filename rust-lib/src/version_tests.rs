@@ -58,7 +58,7 @@ fn a_document_reads_as_it_was_when_it_was_committed() {
     let added = kb_edit::insert_block(&mut sp, &page, Some(blocks[1]), "").unwrap().block;
     kb_edit::edit(&mut sp, &added, 0, 0, "new").unwrap();
     kb_edit::edit(&mut sp, &blocks[2], 0, 5, "").unwrap();
-    kb_edit::join_block(&mut sp, &page, &blocks[2]).unwrap();
+    kb_edit::backspace(&mut sp, &page, &blocks[2]).unwrap();
 
     let at = shown(&mut sp, &page, &v).unwrap();
     assert_eq!(at.render, was);

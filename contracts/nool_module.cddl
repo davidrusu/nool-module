@@ -1080,9 +1080,32 @@ nool.kb_set_title_request = {
   page: nool.id,
   title: tstr .size (0..4096),
   ? author: tstr .size (0..64),
+  ? canvas: bool,  ; renamed there: undone there
 }
 
 nool.kb_set_title_response =
+  {} /
+  { failure: nool.failure }
+
+; Undoes the last thing done here in `page`, or without one on the canvas (what was created, moved,
+; renamed or deleted there), or with `redo` does the last undone one again. Edits, blocks and
+; what is on boards can be undone; comments and commits cannot. Only what still is as it was left
+; is undone: a peer's changes since stay. Kept while the hub runs. `did` false: nothing was left.
+; `focus`: where the text changed; `node`: else the block, or page or board, that did.
+nool.kb_undo_request = {
+  space: nool.space,
+  ? page: nool.id,
+  redo: bool,
+}
+
+nool.kb_undo_response =
+  { did: bool, ? focus: nool.kb_focus, ? node: nool.id } /
+  { failure: nool.failure }
+
+; What is done here from `on` true to `on` false is one step to undo.
+nool.kb_undo_group_request = { space: nool.space, on: bool }
+
+nool.kb_undo_group_response =
   {} /
   { failure: nool.failure }
 
@@ -1110,6 +1133,7 @@ nool.kb_move_page_response =
 ; that take a `base` read their positions the same way.
 nool.kb_edit_request = {
   space: nool.space,
+  page: nool.id,
   block: nool.id,
   ? base: uint64,
   pos: uint32,
@@ -1145,33 +1169,64 @@ nool.kb_append_block_response =
   { focus: nool.kb_focus } /
   { failure: nool.failure }
 
-; Enter: the text after `caret` moves to a fresh block below (a tail holding embeds stays),
-; which continues a list. Enter on an empty list item ends the list instead.
+; The gestures a view makes on its own screen first, and only then here: it names the block they
+; bring about (`origin`: 32 random bytes; the block's id is the seq object that opens), and
+; `base` is the version its positions count in, as for kb_edit. What peers wrote meanwhile goes
+; along with the text around it.
+
+; An empty paragraph right after `after` in its parent, or first in the body when absent.
+nool.kb_open_block_request = {
+  space: nool.space,
+  page: nool.id,
+  ? after: nool.id,
+  origin: nool.id,
+}
+
+nool.kb_open_block_response =
+  { block: nool.id } /
+  { failure: nool.failure }
+
+; Enter: the text from `caret` on moves to a new block below, which continues a list. `rev` and
+; `made_rev` are the versions of the two blocks the view shows now, for the `base` of what comes
+; next.
 nool.kb_split_block_request = {
   space: nool.space,
   page: nool.id,
   block: nool.id,
   ? base: uint64,
   caret: uint32,
+  origin: nool.id,
 }
 
 nool.kb_split_block_response =
-  { focus: nool.kb_focus } /
+  { rev: uint64, made: nool.id, made_rev: uint64 } /
   { failure: nool.failure }
 
-; Backspace at a block's start: a list item turns plain; an empty (or embed-only) block is
-; deleted, unless it is the page's only one; otherwise the text merges into the block above.
-; A block holding both text and embeds does not merge (its embeds have nowhere to go).
-; Deleting a block empties it, so what a peer writes there meanwhile is all it then holds, and it
-; is shown again with that.
+; Backspace at a block's start: all of its text goes to the end of `into`, and it is deleted.
+; `rev` is the version of `into` the view shows now. Deleting a block empties it, so what a peer
+; writes there meanwhile is all it then holds, and it is shown again with that.
 nool.kb_join_block_request = {
+  space: nool.space,
+  page: nool.id,
+  block: nool.id,
+  ? base: uint64,
+  into: nool.id,
+  ? into_base: uint64,
+}
+
+nool.kb_join_block_response =
+  { rev: uint64 } /
+  { failure: nool.failure }
+
+; Deletes a block with what is in it. A page keeps its last one.
+nool.kb_delete_block_request = {
   space: nool.space,
   page: nool.id,
   block: nool.id,
 }
 
-nool.kb_join_block_response =
-  { ? focus: nool.kb_focus } /
+nool.kb_delete_block_response =
+  {} /
   { failure: nool.failure }
 
 ; The block's kind register: "bullet" / "number", nested as "bullet:<level>" and counting from a
@@ -1190,6 +1245,7 @@ nool.kb_set_block_kind_response =
 ; A closed inline mark over [start, end): text typed right after it lands outside.
 nool.kb_mark_request = {
   space: nool.space,
+  page: nool.id,
   block: nool.id,
   ? base: uint64,
   start: uint32,
@@ -1204,6 +1260,7 @@ nool.kb_mark_response =
 
 nool.kb_unmark_request = {
   space: nool.space,
+  page: nool.id,
   block: nool.id,
   ? base: uint64,
   start: uint32,
@@ -1218,6 +1275,7 @@ nool.kb_unmark_response =
 ; Prefixes the block with "# " unless it already is a heading.
 nool.kb_make_heading_request = {
   space: nool.space,
+  page: nool.id,
   block: nool.id,
 }
 
@@ -1229,6 +1287,7 @@ nool.kb_make_heading_response =
 ; content to anchor on ("a^2 + b^2 = c^2" for an equation, " " for code).
 nool.kb_make_region_request = {
   space: nool.space,
+  page: nool.id,
   block: nool.id,
   kind: "codeblock" / "eqblock",
 }
@@ -1256,6 +1315,7 @@ nool.kb_insert_image_response =
 ; cell in every column of the first, in that order, whoever added them and when.
 nool.kb_insert_table_request = {
   space: nool.space,
+  page: nool.id,
   block: nool.id,
   ? base: uint64,
   pos: uint32,
@@ -1268,6 +1328,7 @@ nool.kb_insert_table_response =
 ; `table` is the table embed's payload (the table seq's origin).
 nool.kb_table_add_row_request = {
   space: nool.space,
+  page: nool.id,
   table: nool.id,
 }
 
@@ -1277,6 +1338,7 @@ nool.kb_table_add_row_response =
 
 nool.kb_table_add_col_request = {
   space: nool.space,
+  page: nool.id,
   table: nool.id,
 }
 
@@ -1287,6 +1349,7 @@ nool.kb_table_add_col_response =
 ; A link to page `target` (its kv object id) embedded at `pos`.
 nool.kb_insert_page_link_request = {
   space: nool.space,
+  page: nool.id,
   block: nool.id,
   ? base: uint64,
   pos: uint32,

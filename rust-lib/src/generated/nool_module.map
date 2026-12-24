@@ -33,6 +33,7 @@
     logos_nool_module_CALL_nool_Kb_create_board;
     logos_nool_module_CALL_nool_Kb_create_doc;
     logos_nool_module_CALL_nool_Kb_create_page;
+    logos_nool_module_CALL_nool_Kb_delete_block;
     logos_nool_module_CALL_nool_Kb_delete_page;
     logos_nool_module_CALL_nool_Kb_drop_block;
     logos_nool_module_CALL_nool_Kb_drop_to_end;
@@ -48,6 +49,7 @@
     logos_nool_module_CALL_nool_Kb_mark_ready;
     logos_nool_module_CALL_nool_Kb_move_block;
     logos_nool_module_CALL_nool_Kb_move_page;
+    logos_nool_module_CALL_nool_Kb_open_block;
     logos_nool_module_CALL_nool_Kb_open_page;
     logos_nool_module_CALL_nool_Kb_page_blocks;
     logos_nool_module_CALL_nool_Kb_page_changes;
@@ -68,6 +70,8 @@
     logos_nool_module_CALL_nool_Kb_table_add_col;
     logos_nool_module_CALL_nool_Kb_table_add_row;
     logos_nool_module_CALL_nool_Kb_tidy;
+    logos_nool_module_CALL_nool_Kb_undo;
+    logos_nool_module_CALL_nool_Kb_undo_group;
     logos_nool_module_CALL_nool_Kb_unmark;
     logos_nool_module_CALL_nool_Kb_withdraw_ready;
     logos_nool_module_CALL_nool_Keys;

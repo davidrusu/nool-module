@@ -18,8 +18,9 @@
 use std::collections::{BTreeSet, HashMap, VecDeque};
 use std::sync::Arc;
 
-use hashseq::hash_node::Anchor;
+use hashseq::hash_node::{Anchor, Payload};
 use hashseq::hashseq::Loc;
+use hashseq::hashseq::ATOM_CHAR;
 use hashseq::{Cursor, EncodableOp, HashNode, HashSeq, Id, InternedId, Op};
 
 /// Versions kept of one block: a view that shows an older one is that many foreign edits behind.
@@ -62,14 +63,48 @@ pub(crate) struct Seen {
     last: u64,
     clock: u64,
     kept: usize,
+    /// What the gesture being made removes, for undo.rs.
+    pub gone: Vec<Gone>,
+    /// What it carries from one text to another: each element's id there and here.
+    pub carried: Vec<(Id, Id)>,
+}
+
+/// A stretch removed, as it read, between what stood next to it.
+#[derive(Debug, Clone)]
+pub(crate) struct Gone {
+    pub obj: Id,
+    pub ids: Vec<Id>,
+    /// The (kind, value) marks each had; empty when none had any. Read now: a later mark across
+    /// the gap covers what was in it too.
+    pub marks: Vec<Vec<(Id, Id)>>,
+    pub left: Option<Id>,
+    pub right: Option<Id>,
 }
 
 impl Seen {
+    /// Removes elements [at, at+n) and notes them.
+    pub(crate) fn remove(&mut self, obj: Id, seq: &mut HashSeq, at: usize, n: usize) {
+        self.going(obj, seq, at, n);
+        seq.remove_batch(at, n);
+    }
+
+    fn going(&mut self, obj: Id, seq: &HashSeq, at: usize, n: usize) {
+        let ids: Vec<Id> = (at..at + n).filter_map(|i| seq.id_at(i)).collect();
+        if !ids.is_empty() {
+            let left = at.checked_sub(1).and_then(|i| seq.id_at(i));
+            let mut marks: Vec<Vec<(Id, Id)>> = ids.iter().map(|i| crate::undo::marks_of(seq, i)).collect();
+            if marks.iter().all(Vec::is_empty) {
+                marks = Vec::new();
+            }
+            self.gone.push(Gone { obj, ids, marks, left, right: seq.id_at(at + n) });
+        }
+    }
+
     pub(crate) fn new() -> Self {
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_millis() as u64);
-        Seen { blocks: HashMap::new(), last: (now & ((1 << 43) - 1)) << 10, clock: 0, kept: 0 }
+        Seen { blocks: HashMap::new(), last: (now & ((1 << 43) - 1)) << 10, clock: 0, kept: 0, gone: Vec::new(), carried: Vec::new() }
     }
 
     fn get(&mut self, obj: &Id, number: u64) -> Option<Arc<Version>> {
@@ -148,22 +183,47 @@ impl Seen {
     /// characters the author saw go, and the text goes between the ones they saw it between.
     /// The number of `base` with the edit made.
     pub(crate) fn edit(&mut self, obj: Id, seq: &mut HashSeq, base: Option<u64>, pos: usize, removed: usize, inserted: &str) -> u64 {
-        let Some(v) = self.older(&obj, seq, base) else {
-            let at = index_in(seq, pos);
-            let n = index_in(seq, pos.saturating_add(removed)) - at;
-            if n > 0 {
-                seq.remove_batch(at, n);
-            }
-            if !inserted.is_empty() {
-                seq.insert_batch(at, inserted.chars());
-            }
-            return self.current(obj, seq);
-        };
+        let v = self.shown(&obj, seq, base);
+        let (at, end) = (v.index(pos), v.index(pos.saturating_add(removed)));
+        let items: Vec<Payload> = inserted.chars().map(Payload::Char).collect();
+        self.splice(obj, seq, &v, at, end, &items).0
+    }
 
-        let at = v.index(pos);
-        let end = v.index(pos.saturating_add(removed));
+    /// The version `base` names, or the current one.
+    fn shown(&mut self, obj: &Id, seq: &HashSeq, base: Option<u64>) -> Arc<Version> {
+        self.older(obj, seq, base).unwrap_or_else(|| {
+            let now = self.current(*obj, seq);
+            self.get(obj, now).expect("just kept")
+        })
+    }
+
+    /// Elements [at, end) of `v`, a version of the sequence, replaced by `items`: the number of
+    /// `v` with that done, and the new elements.
+    fn splice(&mut self, obj: Id, seq: &mut HashSeq, v: &Version, at: usize, end: usize, items: &[Payload]) -> (u64, Vec<Id>) {
+        if v.tips == seq.tips() {
+            self.remove(obj, seq, at, end - at);
+            let mut to = at;
+            let mut rest = items;
+            while let Some(first) = rest.first() {
+                let chars: String = rest.iter().map_while(|p| match p { Payload::Char(c) => Some(*c), Payload::Id(_) => None }).collect();
+                let n = chars.chars().count().max(1);
+                match first {
+                    Payload::Char(_) => seq.insert_batch(to, chars.chars()),
+                    Payload::Id(id) => drop(seq.insert_value(to, *id)),
+                }
+                to += n;
+                rest = &rest[n..];
+            }
+            let new = seq.iter_ids().skip(at).take(items.len()).copied().collect();
+            return (self.current(obj, seq), new);
+        }
         // The ops know what the author knew: that version, then each other.
         let mut tips = v.tips.clone();
+        let mut here: Vec<usize> = v.elems[at..end].iter().filter_map(|e| seq.position_of(seq.interns.id(*e))).collect();
+        here.sort_unstable();
+        for (from, to) in crate::undo::ranges(here) {
+            self.going(obj, seq, from, to - from);
+        }
         for e in v.elems[at..end].iter().rev() {
             let target = *seq.interns.id(*e);
             tips.remove(&target);
@@ -171,32 +231,115 @@ impl Seen {
             tips = BTreeSet::from([node.id()]);
             let _ = seq.apply(node);
         }
-        let mut elems = v.elems.clone();
-        let mut chars = v.chars.clone();
-        let mut typed = inserted.chars();
-        let mut new: Vec<InternedId> = Vec::new();
-        if let Some(first) = typed.next() {
-            let anchor = anchor(seq, at.checked_sub(1).map(|i| v.elems[i]), v.elems.get(at).copied());
+        let mut new: Vec<Id> = Vec::with_capacity(items.len());
+        let mut rest = items;
+        while let Some(first) = rest.first() {
+            let anchor = match new.last() {
+                Some(last) => Anchor::After(*last),
+                None => anchor(seq, at.checked_sub(1).map(|i| v.elems[i]), v.elems.get(at).copied()),
+            };
             tips.remove(anchor.id());
-            let mut run = Cursor { at: anchor, pins: tips }.into_run(first);
-            for c in typed {
-                run.extend(c);
+            if let Payload::Char(first) = *first {
+                let mut run = Cursor { at: anchor, pins: tips }.into_run(first);
+                rest = &rest[1..];
+                while let Some(Payload::Char(c)) = rest.first() {
+                    run.extend(*c);
+                    rest = &rest[1..];
+                }
+                new.extend(run.elements.iter().copied());
+                seq.apply_op(EncodableOp::Run(run));
+            } else {
+                let node = HashNode { pins: tips, op: Op::insert(anchor, *first) };
+                new.push(node.id());
+                let _ = seq.apply(node);
+                rest = &rest[1..];
             }
-            let ids = run.elements.clone();
-            seq.apply_op(EncodableOp::Run(run));
-            tips = ids.last().copied().into_iter().collect();
-            new = ids.iter().filter_map(|id| seq.interns.get(id)).collect();
+            tips = new.last().copied().into_iter().collect();
         }
-        elems.splice(at..end, new);
-        chars.splice(at..end, inserted.chars());
-        self.keep(obj, Version { elems, chars, tips })
+        let (mut elems, mut chars) = (v.elems.clone(), v.chars.clone());
+        elems.splice(at..end, new.iter().filter_map(|id| seq.interns.get(id)));
+        chars.splice(at..end, items.iter().map(char_of));
+        (self.keep(obj, Version { elems, chars, tips }), new)
+    }
+
+    /// Takes the text from `pos` of version `base` on out of a block, with what peers have since
+    /// written in it. The number of `base` without it.
+    pub(crate) fn cut(&mut self, obj: Id, seq: &mut HashSeq, base: Option<u64>, pos: usize) -> (u64, Taken) {
+        let v = self.shown(&obj, seq, base);
+        let at = v.index(pos);
+        let start = v.elems[..at].iter().rev().find_map(|e| seq.position_of(seq.interns.id(*e))).map_or(0, |p| p + 1);
+        let taken = Taken::of(seq, &v, at, start);
+        let (rev, _) = self.splice(obj, seq, &v, at, v.elems.len(), &[]);
+        // What is left there is only what the view had not seen.
+        if seq.len() > start {
+            self.remove(obj, seq, start, seq.len() - start);
+        }
+        (rev, taken)
+    }
+
+    /// Puts what was taken at the end of version `base` of a block: as the view shows it first,
+    /// which is what the number answered stands for, then as peers have made it since. Where it
+    /// starts, in elements.
+    pub(crate) fn put(&mut self, obj: Id, seq: &mut HashSeq, base: Option<u64>, taken: &Taken) -> (u64, usize) {
+        let v = self.shown(&obj, seq, base);
+        let end = v.elems.len();
+        let (rev, new) = self.splice(obj, seq, &v, end, end, &taken.seen);
+        let start = match (new.first(), v.elems.iter().rev().find_map(|e| seq.position_of(seq.interns.id(*e)))) {
+            (Some(first), _) => seq.position_of(first).expect("just written"),
+            (None, Some(last)) => last + 1,
+            (None, None) => 0,
+        };
+        let mut at = start;
+        for (old, payload, seen) in &taken.now {
+            match seen {
+                Some(i) => at = seq.position_of(&new[*i]).expect("just written") + 1,
+                None => {
+                    match payload {
+                        Payload::Char(c) => seq.insert_batch(at, [*c]),
+                        Payload::Id(id) => drop(seq.insert_value(at, *id)),
+                    }
+                    at += 1;
+                }
+            }
+            self.carried.push((*old, seq.id_at(at - 1).expect("just written")));
+        }
+        let kept: BTreeSet<usize> = taken.now.iter().filter_map(|(_, _, seen)| *seen).collect();
+        for (_, gone) in new.iter().enumerate().filter(|(i, _)| !kept.contains(i)) {
+            let at = seq.position_of(gone).expect("just written");
+            self.remove(obj, seq, at, 1);
+        }
+        (rev, start)
     }
 }
 
-/// Elements before UTF-16 position `pos` of the current text.
-fn index_in(seq: &HashSeq, pos: usize) -> usize {
-    let mut units = 0;
-    seq.iter().take_while(|c| { units += c.len_utf16(); units <= pos }).count()
+/// Text on its way from one block to another: as a view showed it, and as it is.
+pub(crate) struct Taken {
+    seen: Vec<Payload>,
+    /// With its id, and where it is in `seen` if the view had seen it.
+    now: Vec<(Id, Payload, Option<usize>)>,
+}
+
+impl Taken {
+    /// What version `v` had from its element `at` on, and what the sequence has from `start` on.
+    fn of(seq: &HashSeq, v: &Version, at: usize, start: usize) -> Self {
+        let payload = |id: &Id| match seq.payload_of(id) {
+            Some(value) => Payload::Id(value),
+            None => Payload::Char(seq.get_node_char(id)),
+        };
+        let ids: Vec<Id> = v.elems[at..].iter().map(|e| *seq.interns.id(*e)).collect();
+        let place: HashMap<&Id, usize> = ids.iter().enumerate().map(|(i, id)| (id, i)).collect();
+        Taken {
+            seen: ids.iter().map(payload).collect(),
+            now: seq.iter_ids().skip(start).map(|id| (*id, payload(id), place.get(id).copied())).collect(),
+        }
+    }
+}
+
+fn char_of(p: &Payload) -> char {
+    match p {
+        Payload::Char(c) => *c,
+        Payload::Id(_) => ATOM_CHAR,
+    }
 }
 
 /// UTF-16 units in the first `n` elements of the current text.
@@ -390,6 +533,101 @@ mod tests {
             let left: BTreeSet<char> = text(&a).chars().collect();
             for c in typed.iter().filter(|c| **c >= '\u{4E00}') {
                 assert_eq!(left.contains(c), !deleted.contains(c), "seed {seed}: {c}");
+            }
+        }
+    }
+
+    /// One person splits and joins blocks and types in them, in a view that redraws only now and
+    /// then, while a peer types and deletes in the same blocks. Each version is always the text
+    /// the view shows; nothing typed is lost or there twice.
+    #[test]
+    fn text_moved_between_blocks_is_what_the_view_shows() {
+        for seed in 0..400u64 {
+            let mut rng = Rng(seed.wrapping_mul(0x9E3779B97F4A7C15) + 7);
+            let mut next = '\u{4E00}';
+            let mut fresh = |n: usize| -> String {
+                (0..n).map(|_| { next = char::from_u32(next as u32 + 1).unwrap(); next }).collect()
+            };
+            let mut seen = Seen::new();
+            let block = |n: u8| Id([n; 32]);
+            let new_seq = |n: u8| HashSeq::new(block(n));
+            let mut names = 1u8;
+            let (mut ours, mut theirs) = (HashMap::from([(1u8, new_seq(1))]), HashMap::from([(1u8, new_seq(1))]));
+            // The view: blocks in order, their text and version (none for one it just made).
+            let mut view: Vec<(u8, String, u64)> = vec![(1, String::new(), seen.current(block(1), &ours[&1]))];
+            let mut typed: BTreeSet<char> = BTreeSet::new();
+            let mut deleted: BTreeSet<char> = BTreeSet::new();
+            for _ in 0..60 {
+                let i = rng.below(view.len());
+                let (b, shown, rev) = view[i].clone();
+                let n = shown.chars().count();
+                let at = rng.below(n + 1);
+                let (head, tail): (String, String) = (shown.chars().take(at).collect(), shown.chars().skip(at).collect());
+                match rng.below(9) {
+                    0 | 1 => {
+                        let new = fresh(1 + rng.below(4));
+                        typed.extend(new.chars());
+                        let rev = seen.edit(block(b), ours.get_mut(&b).unwrap(), Some(rev), at, 0, &new);
+                        view[i] = (b, head + &new + &tail, rev);
+                    }
+                    2 => {
+                        let k = rng.below(3).min(n - at);
+                        deleted.extend(tail.chars().take(k));
+                        let rev = seen.edit(block(b), ours.get_mut(&b).unwrap(), Some(rev), at, k, "");
+                        view[i] = (b, head + &tail.chars().skip(k).collect::<String>(), rev);
+                    }
+                    3 if names < 200 => {
+                        names += 1;
+                        let (rev, taken) = seen.cut(block(b), ours.get_mut(&b).unwrap(), Some(rev), at);
+                        let mut to = new_seq(names);
+                        let (to_rev, _) = seen.put(block(names), &mut to, None, &taken);
+                        ours.insert(names, to);
+                        view[i] = (b, head, rev);
+                        view.insert(i + 1, (names, tail, to_rev));
+                    }
+                    4 if i > 0 => {
+                        let (_, all) = seen.cut(block(b), ours.get_mut(&b).unwrap(), Some(rev), 0);
+                        let (into, text, into_rev) = view[i - 1].clone();
+                        let (rev, _) = seen.put(block(into), ours.get_mut(&into).unwrap(), Some(into_rev), &all);
+                        view[i - 1] = (into, text + &shown, rev);
+                        view.remove(i);
+                    }
+                    5 => {
+                        // The peer writes and deletes in one of its blocks.
+                        let names: Vec<u8> = { let mut k: Vec<u8> = theirs.keys().copied().collect(); k.sort(); k };
+                        let s = theirs.get_mut(&names[rng.below(names.len())]).unwrap();
+                        let at = rng.below(s.len() + 1);
+                        let new = fresh(1 + rng.below(3));
+                        typed.extend(new.chars());
+                        s.insert_batch(at, new.chars());
+                        if at < s.len() {
+                            deleted.insert(s.iter().nth(at).unwrap());
+                            s.remove_batch(at, 1);
+                        }
+                    }
+                    6 | 7 => {
+                        for (n, s) in &ours {
+                            theirs.entry(*n).or_insert_with(|| new_seq(*n)).merge(s.clone());
+                        }
+                        for (n, s) in &theirs {
+                            ours.get_mut(n).unwrap().merge(s.clone());
+                        }
+                    }
+                    _ => view[i] = (b, text(&ours[&b]), seen.current(block(b), &ours[&b])),
+                }
+                for (b, shown, rev) in &view {
+                    let v = seen.get(&block(*b), *rev).unwrap();
+                    assert_eq!(v.chars.iter().collect::<String>(), *shown, "seed {seed}");
+                }
+            }
+            for (n, s) in &theirs {
+                ours.get_mut(n).unwrap().merge(s.clone());
+            }
+            let all: Vec<char> = ours.values().flat_map(|s| s.iter().collect::<Vec<_>>()).collect();
+            let once: BTreeSet<char> = all.iter().copied().collect();
+            assert_eq!(all.len(), once.len(), "seed {seed}: something is there twice");
+            for c in typed.iter().filter(|c| !deleted.contains(c)) {
+                assert!(once.contains(c), "seed {seed}: {c} is lost");
             }
         }
     }

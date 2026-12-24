@@ -36,6 +36,8 @@ pub(crate) struct SpaceState {
     pub seen: Seen,
     /// Documents as of versions of them, as last read (version.rs).
     pub versions: crate::version::Versions,
+    /// What was done here, to be undone. Replica-local, like cursors.
+    pub undo: crate::undo::Undo,
     /// Value artifacts minted here since the last drain. Small ones (titles, mark kinds and
     /// values, keys) ride in the delta that names them; a large one is published as a 0xAF
     /// frame ahead of it.
@@ -113,6 +115,7 @@ impl SpaceState {
             next_cursor: 1,
             seen: Seen::new(),
             versions: Default::default(),
+            undo: Default::default(),
             new_artifacts: Vec::new(),
             dropped_frames: 0,
             last_dropped_bytes: 0,
@@ -179,6 +182,8 @@ impl SpaceState {
     /// Also queues them for the network (`take_net_frames`).
     pub(crate) fn drain_deltas(&mut self, cap: usize) -> Vec<Vec<u8>> {
         let groups = self.index.take_authored(&mut self.web);
+        let (gone, carried) = (std::mem::take(&mut self.seen.gone), std::mem::take(&mut self.seen.carried));
+        self.undo.end(&self.web, &groups, gone, carried);
         if groups.is_empty() {
             return Vec::new();
         }

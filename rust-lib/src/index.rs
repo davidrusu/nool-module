@@ -158,7 +158,7 @@ mod tests {
                 0 => last = kb_edit::append_block(&mut a, &page).unwrap().block,
                 1 => kb_edit::edit(&mut a, &last, 0, 0, "some text here").unwrap(),
                 2 => kb_edit::mark_range(&mut a, &last, 1, 6, &format!("a mark kind of this very name, number {i}, long"), "on").unwrap(),
-                3 => drop(kb_edit::split_block(&mut a, &page, &last, 4).map(|f| last = f.block)),
+                3 => drop(kb_edit::enter(&mut a, &page, &last, 4).map(|f| last = f.block)),
                 4 => kb_edit::edit(&mut a, &last, 0, 3, "").unwrap(),
                 _ => {
                     let mut png = vec![0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, i as u8];

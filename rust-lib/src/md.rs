@@ -1,6 +1,11 @@
 //! Markdown paste → kb blocks: what `kb_paste_markdown` authors. Mark offsets are in chars
 //! (the hub's unit) over the block's final text.
 
+use hashseq::Id;
+
+/// Stands in a block's text for a page link.
+pub(crate) const ATOM: char = '\u{fffc}';
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Mark {
     pub start: usize,
@@ -11,8 +16,10 @@ pub(crate) struct Mark {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct Block {
     pub text: String,
-    /// "bullet" / "number" / "".
+    /// "bullet" / "number" / "quote" / "".
     pub list_kind: &'static str,
+    /// How deep a list item is nested.
+    pub level: usize,
     /// "codeblock" / "eqblock" / "".
     pub region: &'static str,
     /// The fence's info string, for code blocks.
@@ -21,6 +28,39 @@ pub(crate) struct Block {
     /// A pipe table's cells, row by row (header first, the `---` row dropped); the block's
     /// text is then empty and the table is its only content.
     pub table: Vec<Vec<String>>,
+    /// The page each `ATOM` in the text links to: `[title](nool:<id>)`, as Nool copies it.
+    pub pages: Vec<Id>,
+    /// `![](nool:<id>)` on a line of its own: a picture of the space.
+    pub image: Option<Id>,
+}
+
+/// The id in `nool:<id>`, for what Nool itself copies.
+fn nool_id(url: &str) -> Option<Id> {
+    let mut id = [0; 32];
+    hex::decode_to_slice(url.strip_prefix("nool:")?, &mut id).ok()?;
+    Some(Id(id))
+}
+
+/// `md` with only the words left of links and pictures the space does not have (`known`).
+pub(crate) fn known_only(md: &str, known: impl Fn(&Id) -> bool) -> String {
+    let mut out = String::with_capacity(md.len());
+    let mut rest = md;
+    while let Some(at) = rest.find('[') {
+        let (before, from) = rest.split_at(at);
+        out.push_str(before);
+        match link(from).and_then(|(text, url, used)| Some((text, nool_id(url)?, used))) {
+            Some((text, id, used)) if !known(&id) => {
+                out.truncate(out.strip_suffix('!').map_or(out.len(), str::len));
+                out.push_str(text);
+                rest = &from[used..];
+            }
+            _ => {
+                out.push('[');
+                rest = &from[1..];
+            }
+        }
+    }
+    out + rest
 }
 
 /// A pipe table row's cells: `| a | b |` → ["a", "b"]; inline markdown is dropped (cells are
@@ -32,7 +72,7 @@ fn table_row(line: &str) -> Option<Vec<String>> {
     }
     let inner = t.strip_prefix('|')?;
     let inner = inner.strip_suffix('|').unwrap_or(inner);
-    Some(inner.split('|').map(|c| parse_inline(c.trim()).0).collect())
+    Some(inner.split('|').map(|c| parse_inline(&known_only(c.trim(), |_| false), &mut Vec::new()).0).collect())
 }
 
 fn is_table_rule(cells: &[String]) -> bool {
@@ -51,7 +91,7 @@ const SEARCH_WINDOW: usize = 2048;
 /// marks; `[text](url)` becomes "text (url)"; bare URLs stay verbatim. Delimiters don't nest;
 /// unterminated, empty or non-flanking ones stay literal, so ordinary prose survives
 /// (`my_var`, `2 * 3`, `$5 and $10`).
-pub(crate) fn parse_inline(input: &str) -> (String, Vec<Mark>) {
+fn parse_inline(input: &str, pages: &mut Vec<Id>) -> (String, Vec<Mark>) {
     let mut out = String::with_capacity(input.len());
     let mut n_out = 0usize; // out's length in chars
     let mut marks = Vec::new();
@@ -77,6 +117,14 @@ pub(crate) fn parse_inline(input: &str) -> (String, Vec<Mark>) {
             continue;
         }
         if let Some((text, url, used)) = link(rest) {
+            if let Some(page) = nool_id(url) {
+                pages.push(page);
+                out.push(ATOM);
+                n_out += 1;
+                prev = Some(')');
+                i += used;
+                continue;
+            }
             let shown = if url.is_empty() || url == text { text.to_string() } else { format!("{text} ({url})") };
             n_out += shown.chars().count();
             out.push_str(&shown);
@@ -187,14 +235,18 @@ pub(crate) fn parse(md: &str) -> Vec<Block> {
         if para.is_empty() {
             return;
         }
-        let (text, marks) = parse_inline(&para.join(" "));
-        blocks.push(Block { text, marks, ..Block::default() });
+        let mut pages = Vec::new();
+        let (text, marks) = parse_inline(&para.join(" "), &mut pages);
+        blocks.push(Block { text, marks, pages, ..Block::default() });
         para.clear();
     };
 
+    // The indents of the list items the next one may be in.
+    let mut within: Vec<usize> = Vec::new();
     let mut li = 0;
     while li < lines.len() {
         let t = lines[li].trim();
+        let indent: usize = lines[li].chars().take_while(|c| c.is_whitespace()).map(|c| if c == '\t' { 4 } else { 1 }).sum();
         li += 1;
 
         let ticks = t.bytes().take_while(|b| *b == b'`').count();
@@ -270,22 +322,39 @@ pub(crate) fn parse(md: &str) -> Vec<Block> {
             blocks.push(Block { table: rows, ..Block::default() });
             continue;
         }
+        let picture = t.strip_prefix('!').and_then(link).filter(|(_, _, used)| used + 1 == t.len()).and_then(|(_, url, _)| nool_id(url));
+        if picture.is_some() {
+            flush(&mut para, &mut blocks);
+            blocks.push(Block { image: picture, ..Block::default() });
+            continue;
+        }
         if let Some((level, rest)) = heading(t) {
             flush(&mut para, &mut blocks);
-            let (text, mut marks) = parse_inline(rest);
+            let mut pages = Vec::new();
+            let (text, mut marks) = parse_inline(rest, &mut pages);
             for m in &mut marks {
                 m.start += level + 1;
                 m.end += level + 1;
             }
-            blocks.push(Block { text: format!("{} {text}", "#".repeat(level)), marks, ..Block::default() });
+            blocks.push(Block { text: format!("{} {text}", "#".repeat(level)), marks, pages, ..Block::default() });
             continue;
         }
         let item = bullet(t).map(|r| ("bullet", r)).or_else(|| numbered(t).map(|r| ("number", r)));
-        if let Some((list_kind, rest)) = item {
+        let quote = || t.strip_prefix('>').map(|r| ("quote", r.trim()));
+        if let Some((list_kind, rest)) = item.or_else(quote) {
             flush(&mut para, &mut blocks);
-            let (text, marks) = parse_inline(rest);
-            blocks.push(Block { text, marks, list_kind, ..Block::default() });
+            within.retain(|i| *i < indent && list_kind != "quote");
+            let level = within.len().min(7);
+            if list_kind != "quote" {
+                within.push(indent);
+            }
+            let mut pages = Vec::new();
+            let (text, marks) = parse_inline(rest, &mut pages);
+            blocks.push(Block { text, marks, pages, list_kind, level, ..Block::default() });
             continue;
+        }
+        if para.is_empty() && indent == 0 {
+            within.clear();
         }
         para.push(t);
     }
@@ -297,9 +366,35 @@ pub(crate) fn parse(md: &str) -> Vec<Block> {
 mod tests {
     use super::*;
 
+    fn inline(md: &str) -> (String, Vec<Mark>) {
+        parse_inline(md, &mut Vec::new())
+    }
+
+    /// What Nool copies comes back: nesting, quotes, page links and pictures; of another space's,
+    /// the words.
+    #[test]
+    fn what_nool_copies_comes_back() {
+        let (page, pic) = (Id([1; 32]), Id([2; 32]));
+        let md = format!(
+            "- a\n  - b\n    1. c\n- d\n\n> said\n\nsee [Specs](nool:{}) *now*\n\n![](nool:{})\n",
+            hex::encode([1; 32]),
+            hex::encode([2; 32])
+        );
+        let b = parse(&md);
+        let lists: Vec<_> = b[..5].iter().map(|b| (b.list_kind, b.level, b.text.as_str())).collect();
+        assert_eq!(lists, [("bullet", 0, "a"), ("bullet", 1, "b"), ("number", 2, "c"), ("bullet", 0, "d"), ("quote", 0, "said")]);
+        assert_eq!((b[5].text.as_str(), &b[5].pages), ("see \u{fffc} now", &vec![page]));
+        assert_eq!((b[5].marks[0].start, b[5].marks[0].end), (6, 9));
+        assert_eq!((b[6].image, b.len()), (Some(pic), 7));
+        let b = parse(&known_only(&md, |id| *id == page));
+        assert_eq!((b[5].pages.len(), b.len()), (1, 6));
+        assert_eq!(parse(&known_only(&md, |_| false))[5].text, "see Specs now");
+        assert_eq!(known_only("a [b] ![c](d) [", |_| false), "a [b] ![c](d) [");
+    }
+
     #[test]
     fn inline_marks_land_on_char_offsets() {
-        let (text, marks) = parse_inline("é **bold** `c` [link](http://x) $x^2$ a_b");
+        let (text, marks) = inline("é **bold** `c` [link](http://x) $x^2$ a_b");
         assert_eq!(text, "é bold c link (http://x) x^2 a_b");
         assert_eq!(
             marks,
@@ -344,10 +439,10 @@ mod tests {
             "https://x.org/a_b/c_d and *",
             "a*b*c",
         ] {
-            let (text, marks) = parse_inline(prose);
+            let (text, marks) = inline(prose);
             assert_eq!((text.as_str(), marks.len()), (prose, 0), "{prose}");
         }
-        assert_eq!(parse_inline("_it_ and *it*").1.len(), 2);
+        assert_eq!(inline("_it_ and *it*").1.len(), 2);
     }
 
     #[test]
@@ -356,16 +451,16 @@ mod tests {
         // The bound is loose so a loaded machine does not fail it.
         let big = "[x] *a ".repeat(40_000);
         let t = std::time::Instant::now();
-        let (text, _) = parse_inline(&big);
+        let (text, _) = inline(&big);
         assert!(text.len() > 100_000);
         assert!(t.elapsed() < std::time::Duration::from_secs(15), "{:?}", t.elapsed());
     }
 
     #[test]
     fn unterminated_and_empty_delimiters_stay_literal() {
-        assert_eq!(parse_inline("**unterminated").0, "**unterminated");
-        assert_eq!(parse_inline("a ** b").0, "a ** b");
-        assert_eq!(parse_inline("$$").0, "$$");
+        assert_eq!(inline("**unterminated").0, "**unterminated");
+        assert_eq!(inline("a ** b").0, "a ** b");
+        assert_eq!(inline("$$").0, "$$");
     }
 
     #[test]

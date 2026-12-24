@@ -34,6 +34,7 @@ use crate::presence::Room;
 use crate::requests::{self, Requests};
 use crate::space::{self, Heard, Merged, SpaceState};
 use crate::sync;
+use crate::undo::{self, Kind, Scope, Went};
 use crate::kb_edit::{self, Actor, Focus};
 use crate::{dag, doc, kb, version};
 
@@ -1527,6 +1528,7 @@ impl Provider for Hub {
 
     fn kb_create_page(&self, r: t::KbCreatePageRequest) -> Result<t::KbCreatePageResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Canvas, Kind::Other);
             let page = kb_edit::create_page(sp, r.parent.as_ref().map(core_id))?;
             Ok(t::KbCreatePageResponse::MapPage(t::KbCreatePageResponse_MapPage { page: wire_id(&page) }))
         }))
@@ -1546,6 +1548,7 @@ impl Provider for Hub {
 
     fn kb_delete_page(&self, r: t::KbDeletePageRequest) -> Result<t::KbDeletePageResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Canvas, Kind::Other);
             let actor = r.author.as_ref().map(|a| Actor { author: a.as_str(), at_ms: unix_ms() });
             kb_edit::delete_page(sp, &core_id(&r.page), actor.as_ref())?;
             Ok(t::KbDeletePageResponse::Map(t::KbDeletePageResponse_Map {}))
@@ -1554,14 +1557,43 @@ impl Provider for Hub {
 
     fn kb_set_title(&self, r: t::KbSetTitleRequest) -> Result<t::KbSetTitleResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(if r.canvas == Some(true) { Scope::Canvas } else { Scope::Page(core_id(&r.page)) }, Kind::Nudge(core_id(&r.page)));
             let actor = r.author.as_ref().map(|a| Actor { author: a.as_str(), at_ms: unix_ms() });
             kb_edit::set_title(sp, &core_id(&r.page), r.title.as_str(), actor.as_ref())?;
             Ok(t::KbSetTitleResponse::Map(t::KbSetTitleResponse_Map {}))
         }))
     }
 
+    fn kb_undo(&self, r: t::KbUndoRequest) -> Result<t::KbUndoResponse, Failure> {
+        let scope = r.page.as_ref().map_or(Scope::Canvas, |p| Scope::Page(core_id(p)));
+        let all = || {
+            let mut went = None;
+            // Steps that go together, each published as it was made.
+            while let Some((to, more)) = self.author(&r.space, |sp| undo::undo(sp, scope, r.redo, went.is_some()))? {
+                went = Some(if to == Went::Somewhere { went.unwrap_or(to) } else { to });
+                if !more {
+                    break;
+                }
+            }
+            Ok(t::KbUndoResponse::MapDid(t::KbUndoResponse_MapDid {
+                did: went.is_some(),
+                focus: went.and_then(|w| if let Went::Text(f) = w { Some(wire_focus(f)) } else { None }),
+                node: went.and_then(|w| if let Went::To(n) = w { Some(wire_id(&n)) } else { None }),
+            }))
+        };
+        answer(all())
+    }
+
+    fn kb_undo_group(&self, r: t::KbUndoGroupRequest) -> Result<t::KbUndoGroupResponse, Failure> {
+        answer(self.author(&r.space, |sp| {
+            sp.undo.group(r.on);
+            Ok(t::KbUndoGroupResponse::Map(t::KbUndoGroupResponse_Map {}))
+        }))
+    }
+
     fn kb_move_page(&self, r: t::KbMovePageRequest) -> Result<t::KbMovePageResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Canvas, Kind::Other);
             kb_edit::move_page(sp, &core_id(&r.page), &core_id(&r.target), &r.zone)?;
             Ok(t::KbMovePageResponse::Map(t::KbMovePageResponse_Map {}))
         }))
@@ -1569,6 +1601,7 @@ impl Provider for Hub {
 
     fn kb_edit(&self, r: t::KbEditRequest) -> Result<t::KbEditResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Type(core_id(&r.block)));
             let rev = kb_edit::edit_seen(sp, &core_id(&r.block), r.base, idx(r.pos), idx(r.removed), r.inserted.as_str())?;
             Ok(t::KbEditResponse::MapRev(t::KbEditResponse_MapRev { rev }))
         }))
@@ -1576,6 +1609,7 @@ impl Provider for Hub {
 
     fn kb_insert_block(&self, r: t::KbInsertBlockRequest) -> Result<t::KbInsertBlockResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
             let f = kb_edit::insert_block(sp, &core_id(&r.page), r.after.as_ref().map(core_id), r.act.as_str())?;
             Ok(t::KbInsertBlockResponse::MapFocus(t::KbInsertBlockResponse_MapFocus { focus: wire_focus(f) }))
         }))
@@ -1583,28 +1617,47 @@ impl Provider for Hub {
 
     fn kb_append_block(&self, r: t::KbAppendBlockRequest) -> Result<t::KbAppendBlockResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
             let f = kb_edit::append_block(sp, &core_id(&r.page))?;
             Ok(t::KbAppendBlockResponse::MapFocus(t::KbAppendBlockResponse_MapFocus { focus: wire_focus(f) }))
         }))
     }
 
+    fn kb_open_block(&self, r: t::KbOpenBlockRequest) -> Result<t::KbOpenBlockResponse, Failure> {
+        answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
+            let block = kb_edit::open_block(sp, &core_id(&r.page), r.after.as_ref().map(core_id), core_id(&r.origin))?;
+            Ok(t::KbOpenBlockResponse::MapBlock(t::KbOpenBlockResponse_MapBlock { block: wire_id(&block) }))
+        }))
+    }
+
     fn kb_split_block(&self, r: t::KbSplitBlockRequest) -> Result<t::KbSplitBlockResponse, Failure> {
         answer(self.author(&r.space, |sp| {
-            let caret = kb_edit::now(sp, &core_id(&r.block), r.base, idx(r.caret))?;
-            let f = kb_edit::split_block(sp, &core_id(&r.page), &core_id(&r.block), caret)?;
-            Ok(t::KbSplitBlockResponse::MapFocus(t::KbSplitBlockResponse_MapFocus { focus: wire_focus(f) }))
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Split);
+            let s = kb_edit::split_block(sp, &core_id(&r.page), &core_id(&r.block), r.base, idx(r.caret), core_id(&r.origin))?;
+            Ok(t::KbSplitBlockResponse::MapMadeMadeRevRev(t::KbSplitBlockResponse_MapMadeMadeRevRev { rev: s.rev, made: wire_id(&s.new), made_rev: s.new_rev }))
         }))
     }
 
     fn kb_join_block(&self, r: t::KbJoinBlockRequest) -> Result<t::KbJoinBlockResponse, Failure> {
         answer(self.author(&r.space, |sp| {
-            let f = kb_edit::join_block(sp, &core_id(&r.page), &core_id(&r.block))?;
-            Ok(t::KbJoinBlockResponse::Map(t::KbJoinBlockResponse_Map { focus: f.map(wire_focus) }))
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Split);
+            let rev = kb_edit::join_block(sp, &core_id(&r.block), r.base, &core_id(&r.into), r.into_base)?;
+            Ok(t::KbJoinBlockResponse::MapRev(t::KbJoinBlockResponse_MapRev { rev }))
+        }))
+    }
+
+    fn kb_delete_block(&self, r: t::KbDeleteBlockRequest) -> Result<t::KbDeleteBlockResponse, Failure> {
+        answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
+            kb_edit::delete_block(sp, &core_id(&r.page), &core_id(&r.block))?;
+            Ok(t::KbDeleteBlockResponse::Map(t::KbDeleteBlockResponse_Map {}))
         }))
     }
 
     fn kb_set_block_kind(&self, r: t::KbSetBlockKindRequest) -> Result<t::KbSetBlockKindResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::At(core_id(&r.block)));
             kb_edit::set_block_kind(sp, &core_id(&r.page), &core_id(&r.block), r.kind.as_str())?;
             Ok(t::KbSetBlockKindResponse::Map(t::KbSetBlockKindResponse_Map {}))
         }))
@@ -1612,6 +1665,7 @@ impl Provider for Hub {
 
     fn kb_mark(&self, r: t::KbMarkRequest) -> Result<t::KbMarkResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
             let (start, end) = kb_edit::now_range(sp, &core_id(&r.block), r.base, idx(r.start), idx(r.end))?;
             kb_edit::mark_range(sp, &core_id(&r.block), start, end, r.kind.as_str(), r.value.as_str())?;
             Ok(t::KbMarkResponse::Map(t::KbMarkResponse_Map {}))
@@ -1620,6 +1674,7 @@ impl Provider for Hub {
 
     fn kb_unmark(&self, r: t::KbUnmarkRequest) -> Result<t::KbUnmarkResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
             let (start, end) = kb_edit::now_range(sp, &core_id(&r.block), r.base, idx(r.start), idx(r.end))?;
             kb_edit::unmark_range(sp, &core_id(&r.block), start, end, r.kind.as_str())?;
             Ok(t::KbUnmarkResponse::Map(t::KbUnmarkResponse_Map {}))
@@ -1628,6 +1683,7 @@ impl Provider for Hub {
 
     fn kb_make_heading(&self, r: t::KbMakeHeadingRequest) -> Result<t::KbMakeHeadingResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::At(core_id(&r.block)));
             kb_edit::make_heading(sp, &core_id(&r.block))?;
             Ok(t::KbMakeHeadingResponse::Map(t::KbMakeHeadingResponse_Map {}))
         }))
@@ -1639,6 +1695,7 @@ impl Provider for Hub {
             t::KbMakeRegionRequest_Kind::Eqblock => "eqblock",
         };
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::At(core_id(&r.block)));
             kb_edit::make_region(sp, &core_id(&r.block), kind)?;
             Ok(t::KbMakeRegionResponse::Map(t::KbMakeRegionResponse_Map {}))
         }))
@@ -1656,6 +1713,7 @@ impl Provider for Hub {
                 )));
             }
             self.author(&r.space, |sp| {
+                sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
                 let artifact = kb_edit::insert_image(sp, &core_id(&r.page), &core_id(&r.block), &image)?;
                 Ok(t::KbInsertImageResponse::MapArtifact(t::KbInsertImageResponse_MapArtifact {
                     artifact: wire_id(&artifact),
@@ -1666,6 +1724,7 @@ impl Provider for Hub {
 
     fn kb_insert_table(&self, r: t::KbInsertTableRequest) -> Result<t::KbInsertTableResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
             let pos = kb_edit::now(sp, &core_id(&r.block), r.base, idx(r.pos))?;
             kb_edit::insert_table(sp, &core_id(&r.block), pos)?;
             Ok(t::KbInsertTableResponse::Map(t::KbInsertTableResponse_Map {}))
@@ -1674,6 +1733,7 @@ impl Provider for Hub {
 
     fn kb_table_add_row(&self, r: t::KbTableAddRowRequest) -> Result<t::KbTableAddRowResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
             kb_edit::table_add_row(sp, &core_id(&r.table))?;
             Ok(t::KbTableAddRowResponse::Map(t::KbTableAddRowResponse_Map {}))
         }))
@@ -1681,6 +1741,7 @@ impl Provider for Hub {
 
     fn kb_table_add_col(&self, r: t::KbTableAddColRequest) -> Result<t::KbTableAddColResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
             kb_edit::table_add_col(sp, &core_id(&r.table))?;
             Ok(t::KbTableAddColResponse::Map(t::KbTableAddColResponse_Map {}))
         }))
@@ -1688,6 +1749,7 @@ impl Provider for Hub {
 
     fn kb_insert_page_link(&self, r: t::KbInsertPageLinkRequest) -> Result<t::KbInsertPageLinkResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
             let pos = kb_edit::now(sp, &core_id(&r.block), r.base, idx(r.pos))?;
             kb_edit::insert_page_link(sp, &core_id(&r.block), pos, &core_id(&r.target))?;
             Ok(t::KbInsertPageLinkResponse::Map(t::KbInsertPageLinkResponse_Map {}))
@@ -1696,6 +1758,7 @@ impl Provider for Hub {
 
     fn kb_move_block(&self, r: t::KbMoveBlockRequest) -> Result<t::KbMoveBlockResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::At(core_id(&r.block)));
             let f = kb_edit::move_block(sp, &core_id(&r.page), &core_id(&r.block), r.delta)?;
             Ok(t::KbMoveBlockResponse::Map(t::KbMoveBlockResponse_Map { focus: f.map(wire_focus) }))
         }))
@@ -1703,6 +1766,7 @@ impl Provider for Hub {
 
     fn kb_drop_block(&self, r: t::KbDropBlockRequest) -> Result<t::KbDropBlockResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::At(object_id(KIND_SEQ, &core_id(&r.src))));
             let f = kb_edit::drop_block(sp, &core_id(&r.page), &core_id(&r.src), &core_id(&r.target), &r.dir)?;
             Ok(t::KbDropBlockResponse::Map(t::KbDropBlockResponse_Map { focus: f.map(wire_focus) }))
         }))
@@ -1710,6 +1774,7 @@ impl Provider for Hub {
 
     fn kb_drop_to_end(&self, r: t::KbDropToEndRequest) -> Result<t::KbDropToEndResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::At(object_id(KIND_SEQ, &core_id(&r.src))));
             kb_edit::drop_to_end(sp, &core_id(&r.page), &core_id(&r.src))?;
             Ok(t::KbDropToEndResponse::Map(t::KbDropToEndResponse_Map {}))
         }))
@@ -1717,8 +1782,15 @@ impl Provider for Hub {
 
     fn kb_paste_markdown(&self, r: t::KbPasteMarkdownRequest) -> Result<t::KbPasteMarkdownResponse, Failure> {
         // Parsed before the space lock: a big paste must not stall every space.
-        let blocks = md::parse(r.md.as_str());
+        let md = r.md.as_str().replace(md::ATOM, "");
+        let own = md.contains("(nool:");
+        let mut blocks = if own { Vec::new() } else { md::parse(&md) };
         answer(self.author(&r.space, |sp| {
+            if own {
+                // Copied in Nool, and maybe in another space.
+                blocks = md::parse(&md::known_only(&md, |id| sp.web.kv(id).is_some() || matches!(sp.web.resolve(id), Some(Value::Bytes(_)))));
+            }
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
             let caret = kb_edit::now(sp, &core_id(&r.block), r.base, idx(r.caret))?;
             let f = kb_edit::paste_markdown(sp, &core_id(&r.page), &core_id(&r.block), caret, &blocks)?;
             Ok(t::KbPasteMarkdownResponse::MapFocus(t::KbPasteMarkdownResponse_MapFocus { focus: wire_focus(f) }))
@@ -1743,6 +1815,7 @@ impl Provider for Hub {
 
     fn kb_resolve_comment(&self, r: t::KbResolveCommentRequest) -> Result<t::KbResolveCommentResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
             kb_edit::resolve_comment(sp, &core_id(&r.page), &core_id(&r.tag))?;
             Ok(t::KbResolveCommentResponse::Map(t::KbResolveCommentResponse_Map {}))
         }))
@@ -1752,6 +1825,7 @@ impl Provider for Hub {
 
     fn kb_create_board(&self, r: t::KbCreateBoardRequest) -> Result<t::KbCreateBoardResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Canvas, Kind::Other);
             let board = kb_edit::create_board(sp, r.parent.as_ref().map(core_id), at_of(r.x, r.y)?, &actor(&r.author))?;
             Ok(t::KbCreateBoardResponse::MapBoard(t::KbCreateBoardResponse_MapBoard { board: wire_id(&board) }))
         }))
@@ -1759,6 +1833,7 @@ impl Provider for Hub {
 
     fn kb_create_doc(&self, r: t::KbCreateDocRequest) -> Result<t::KbCreateDocResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Canvas, Kind::Other);
             let page = kb_edit::create_doc(sp, r.parent.as_ref().map(core_id), at_of(r.x, r.y)?, &actor(&r.author))?;
             Ok(t::KbCreateDocResponse::MapPage(t::KbCreateDocResponse_MapPage { page: wire_id(&page) }))
         }))
@@ -1766,6 +1841,7 @@ impl Provider for Hub {
 
     fn kb_set_pos(&self, r: t::KbSetPosRequest) -> Result<t::KbSetPosResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Canvas, Kind::Nudge(core_id(&r.child)));
             kb_edit::set_pos(sp, &core_id(&r.board), &core_id(&r.child), r.x, r.y, &actor(&r.author))?;
             Ok(t::KbSetPosResponse::Map(t::KbSetPosResponse_Map {}))
         }))
@@ -1773,6 +1849,7 @@ impl Provider for Hub {
 
     fn kb_tidy(&self, r: t::KbTidyRequest) -> Result<t::KbTidyResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Canvas, Kind::Other);
             kb_edit::tidy(sp, r.board.as_ref().map(core_id), &actor(&r.author))?;
             Ok(t::KbTidyResponse::Map(t::KbTidyResponse_Map {}))
         }))
@@ -1780,6 +1857,7 @@ impl Provider for Hub {
 
     fn kb_reparent(&self, r: t::KbReparentRequest) -> Result<t::KbReparentResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Canvas, Kind::Other);
             kb_edit::reparent(sp, &core_id(&r.node), &core_id(&r.board), r.x, r.y, &actor(&r.author))?;
             Ok(t::KbReparentResponse::Map(t::KbReparentResponse_Map {}))
         }))
@@ -1787,6 +1865,7 @@ impl Provider for Hub {
 
     fn kb_add_ref(&self, r: t::KbAddRefRequest) -> Result<t::KbAddRefResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Canvas, Kind::Other);
             kb_edit::add_ref(sp, &core_id(&r.board), &core_id(&r.doc), r.x, r.y, &actor(&r.author))?;
             Ok(t::KbAddRefResponse::Map(t::KbAddRefResponse_Map {}))
         }))
@@ -1794,6 +1873,7 @@ impl Provider for Hub {
 
     fn kb_remove_ref(&self, r: t::KbRemoveRefRequest) -> Result<t::KbRemoveRefResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Canvas, Kind::Other);
             kb_edit::remove_ref(sp, &core_id(&r.board), &core_id(&r.doc), &actor(&r.author))?;
             Ok(t::KbRemoveRefResponse::Map(t::KbRemoveRefResponse_Map {}))
         }))
