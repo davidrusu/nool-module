@@ -36,7 +36,7 @@ use crate::space::{self, Heard, Merged, SpaceState};
 use crate::sync;
 use crate::undo::{self, Kind, Scope, Went};
 use crate::kb_edit::{self, Actor, Focus};
-use crate::{dag, doc, kb, version};
+use crate::{dag, doc, kb, trash, version};
 
 /// How this hub reaches the chain. Told at every start, and not kept.
 #[derive(Default)]
@@ -1549,9 +1549,22 @@ impl Provider for Hub {
     fn kb_delete_page(&self, r: t::KbDeletePageRequest) -> Result<t::KbDeletePageResponse, Failure> {
         answer(self.author(&r.space, |sp| {
             sp.undo.begin(Scope::Canvas, Kind::Other);
-            let actor = r.author.as_ref().map(|a| Actor { author: a.as_str(), at_ms: unix_ms() });
-            kb_edit::delete_page(sp, &core_id(&r.page), actor.as_ref())?;
+            kb_edit::delete_page(sp, &core_id(&r.page), &actor(&r.author))?;
             Ok(t::KbDeletePageResponse::Map(t::KbDeletePageResponse_Map {}))
+        }))
+    }
+
+    fn kb_trash(&self, r: t::KbTrashRequest) -> Result<t::KbTrashResponse, Failure> {
+        answer(self.read(&r.space, |web| {
+            Ok(t::KbTrashResponse::MapPages(t::KbTrashResponse_MapPages { pages: trash::pages(web) }))
+        }))
+    }
+
+    fn kb_put_back(&self, r: t::KbPutBackRequest) -> Result<t::KbPutBackResponse, Failure> {
+        answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Canvas, Kind::PutBack);
+            trash::put_back(sp, &core_id(&r.page), &actor(&r.author))?;
+            Ok(t::KbPutBackResponse::Map(t::KbPutBackResponse_Map {}))
         }))
     }
 

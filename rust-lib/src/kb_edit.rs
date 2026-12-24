@@ -6,8 +6,8 @@
 //! Conventions (kb.js):
 //! - Page graph: every object owns a children list (the seq whose origin is
 //!   `object_id(KIND_SEQ, parent)`); a page is linked by a ref atom there and claims that atom
-//!   in its placement register at birth. Deleting detaches the register (tombstone) first, then
-//!   removes the atom as hygiene.
+//!   in its placement register at birth. Deleting tombstones the register and leaves the atom:
+//!   the slot the page goes back to (trash.rs).
 //! - Layout tree: a page body is a seq of block refs; a container is a seq whose first atom is
 //!   the container mark. A move is a fresh link + claim: the old atom stays as a dead ghost, so
 //!   positions are always re-derived from atoms, never from live indexes.
@@ -23,7 +23,7 @@ use hashseq::{HashSeq, Id};
 use crate::error::{HubError, HubResult, core_id};
 use crate::generated::nool_module_types::nool as t;
 use crate::space::SpaceState;
-use crate::{doc, kb, md};
+use crate::{doc, kb, md, version};
 
 /// Where the caret goes after a gesture: a block's seq object and a UTF-16 offset.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -472,7 +472,7 @@ fn remove_block(sp: &mut SpaceState, obj: &Id) -> HubResult<()> {
 /// again, or it would be gone once more as soon as it is empty.
 fn keep_block(sp: &mut SpaceState, obj: &Id) -> HubResult<()> {
     let slot = match sp.web.seq(obj) {
-        Some(s) if kb::deleted(s) => s.placement().chain().into_iter().find(|slot| *slot != *TOMBSTONE),
+        Some(s) if kb::deleted(s.placement()) => s.placement().chain().into_iter().find(|slot| *slot != *TOMBSTONE),
         _ => None,
     };
     slot.map_or(Ok(()), |slot| place(sp, obj, slot))
@@ -549,28 +549,18 @@ fn find_page(pages: &[t::KbPage], obj: &Id) -> Option<usize> {
     pages.iter().position(|p| core_id(&p.obj) == *obj)
 }
 
-pub(crate) fn delete_page(sp: &mut SpaceState, page: &Id, actor: Option<&Actor>) -> HubResult<()> {
+/// Takes the page's place away, and nothing else: what it says stays, and its slot on its board
+/// (trash.rs).
+pub(crate) fn delete_page(sp: &mut SpaceState, page: &Id, actor: &Actor) -> HubResult<()> {
     if sp.web.kv(page).is_none() {
         return Err(HubError::not_found("no such page"));
     }
-    if let Some(actor) = actor {
-        let tree = kb::tree_walk(&sp.web);
-        if let Some(n) = tree.iter().find(|n| n.obj == *page) {
-            let kind = kind_name(sp, &tree, page);
-            log(sp, actor, "delete", n, kind, n.parent, None, None)?;
-        }
-    }
-    let pages = kb::page_tree(&sp.web);
+    let tree = kb::tree_walk(&sp.web);
+    let Some(n) = tree.iter().find(|n| n.obj == *page) else { return Ok(()) };
+    let mut entry = log_of("delete", n, kind_name(sp, &tree, page), n.parent, None, None);
+    entry["print"] = hex::encode(version::print_of(&sp.web, page).0).into();
     place(sp, page, *TOMBSTONE)?;
-    if let Some(p) = find_page(&pages, page).map(|i| &pages[i])
-        && let (Some(list), Some(atom)) = (&p.list_obj, &p.atom)
-    {
-        let list = core_id(list);
-        if let Some(raw) = position_of(sp, &list, &core_id(atom))? {
-            remove(sp, &list, raw, 1)?;
-        }
-    }
-    Ok(())
+    append_log(sp, actor, &entry)
 }
 
 pub(crate) fn set_title(sp: &mut SpaceState, page: &Id, title: &str, actor: Option<&Actor>) -> HubResult<()> {
@@ -741,7 +731,7 @@ pub(crate) fn append_block(sp: &mut SpaceState, page: &Id) -> HubResult<Focus> {
 /// Opens a paragraph the caller named, first on the page or right after `after`, or where that
 /// was if a peer has deleted it.
 pub(crate) fn open_block(sp: &mut SpaceState, page: &Id, after: Option<Id>, origin: Id) -> HubResult<Id> {
-    if let Some(gone) = after.filter(|b| sp.web.seq(b).is_some_and(kb::deleted)) {
+    if let Some(gone) = after.filter(|b| sp.web.seq(b).is_some_and(|s| kb::deleted(s.placement()))) {
         keep_block(sp, &gone)?;
         let made = open_block(sp, page, after, origin);
         place(sp, &gone, *TOMBSTONE)?;
@@ -819,7 +809,7 @@ pub(crate) fn join_block(sp: &mut SpaceState, block: &Id, base: Option<u64>, int
 /// Deletes a block and what is in it; a page keeps its last one.
 pub(crate) fn delete_block(sp: &mut SpaceState, page: &Id, block: &Id) -> HubResult<()> {
     let v = view(sp, page)?;
-    if v.leaf_index(block).is_err() && kb::deleted(seq(sp, block)?) {
+    if v.leaf_index(block).is_err() && kb::deleted(seq(sp, block)?.placement()) {
         return Ok(()); // a peer was first
     }
     v.leaf_index(block)?;
@@ -1120,13 +1110,13 @@ pub(crate) struct Actor<'a> {
     pub at_ms: u64,
 }
 
-fn kind_name(sp: &SpaceState, tree: &[kb::TreeNode], obj: &Id) -> &'static str {
+pub(crate) fn kind_name(sp: &SpaceState, tree: &[kb::TreeNode], obj: &Id) -> &'static str {
     if kb::is_board(&sp.web, &kb::with_children(tree), obj) { "board" } else { "doc" }
 }
 
 /// Appends one line to the board log: `<author> U+001F <unix ms> U+001F <json>`.
 #[allow(clippy::too_many_arguments)]
-fn log(
+pub(crate) fn log(
     sp: &mut SpaceState,
     actor: &Actor,
     op: &str,
@@ -1136,6 +1126,10 @@ fn log(
     to: Option<Id>,
     at: Option<(i32, i32)>,
 ) -> HubResult<()> {
+    append_log(sp, actor, &log_of(op, node, kind, from, to, at))
+}
+
+fn log_of(op: &str, node: &kb::TreeNode, kind: &str, from: Option<Id>, to: Option<Id>, at: Option<(i32, i32)>) -> serde_json::Value {
     let mut entry = serde_json::json!({
         "op": op,
         "node": hex::encode(node.obj.0),
@@ -1152,7 +1146,7 @@ fn log(
         entry["x"] = x.into();
         entry["y"] = y.into();
     }
-    append_log(sp, actor, &entry)
+    entry
 }
 
 /// A board-log line about the root board itself (no page of its own).
@@ -1567,7 +1561,7 @@ mod tests {
             let rev = |sp: &mut SpaceState, o: Id| Some(sp.seen.current(o, sp.web.seq(&o).unwrap()));
             let (ra, rb) = (rev(&mut sp, a), rev(&mut sp, b));
             let gone = if what == "join into" { a } else { b };
-            if what == "split deleted page" { delete_page(&mut sp, &page, None).unwrap() } else { remove_block(&mut sp, &gone).unwrap() }
+            if what == "split deleted page" { delete_page(&mut sp, &page, &BO).unwrap() } else { remove_block(&mut sp, &gone).unwrap() }
             let new = Id([7; 32]);
             let done = match what {
                 "split" | "split deleted page" => split_block(&mut sp, &page, &b, rb, 1, new).map(|s| {
@@ -1706,7 +1700,7 @@ mod tests {
         set_title(&mut sp, &c, "Child", None).unwrap();
         // Deleting a parent leaves its subpages claimed under a detached page: they surface as
         // orphans rather than vanish.
-        delete_page(&mut sp, &a, None).unwrap();
+        delete_page(&mut sp, &a, &BO).unwrap();
         assert_eq!(order(&sp), vec![b, c]);
         assert!(kb::page_tree(&sp.web)[1].orphan);
     }
@@ -2214,7 +2208,7 @@ mod tests {
 
         set_title(&mut sp, &doc, "Plan", Some(&ANA)).unwrap();
         set_title(&mut sp, &doc, "Plan", Some(&ANA)).unwrap(); // unchanged: not logged
-        delete_page(&mut sp, &legacy, Some(&BO)).unwrap();
+        delete_page(&mut sp, &legacy, &BO).unwrap();
 
         let log = kb::board_log(&sp.web, 100);
         let ops: Vec<&str> = log.iter().map(|e| e.op.as_str()).collect();

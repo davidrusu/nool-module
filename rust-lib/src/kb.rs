@@ -7,6 +7,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
+use hashseq::placement::PlacementRegister;
 use hashseq::value::{KIND_KV, KIND_SEQ, TOMBSTONE, Value, object_id};
 use hashseq::{HashKv, HashWeb, Id};
 
@@ -49,8 +50,7 @@ fn kv_placement_live(web: &HashWeb, kv_obj: &Id, atom: &Id) -> Option<bool> {
     if pl.is_empty() {
         return Some(true);
     }
-    let head = pl.chain().first().copied();
-    Some(head == Some(*atom) && head != Some(*TOMBSTONE))
+    Some(!deleted(pl) && pl.chain().first() == Some(atom))
 }
 
 fn kv_conflicted(web: &HashWeb, kv_obj: &Id) -> bool {
@@ -208,7 +208,7 @@ fn choices_of(web: &HashWeb, origin: &Id, held: Vec<Id>, home: &HashMap<Id, Id>)
         return held.into();
     }
     let mut chain = seq.placement().chain().into_iter().filter(|slot| *slot != *TOMBSTONE);
-    if deleted(seq) {
+    if deleted(seq.placement()) {
         // Deleting a block takes its text away. Text there now came from someone who had not
         // seen that, so the block is back where it was, with that text.
         if seq.is_empty() || node_is_container(web, origin) {
@@ -219,9 +219,8 @@ fn choices_of(web: &HashWeb, origin: &Id, held: Vec<Id>, home: &HashMap<Id, Id>)
     chain.filter(|slot| home.contains_key(slot)).collect()
 }
 
-/// Whether a block's last word on its place is that it has none.
-pub(crate) fn deleted(seq: &hashseq::HashSeq) -> bool {
-    let place = seq.placement();
+/// Whether the last word on something's place is that it has none.
+pub(crate) fn deleted(place: &PlacementRegister) -> bool {
     !place.is_empty() && place.heads().iter().all(|h| place.entry(h).is_some_and(|e| e.placed_at == *TOMBSTONE))
 }
 
@@ -370,7 +369,7 @@ fn table_rows(web: &HashWeb, table_origin: &Id) -> Vec<Vec<t::KbCell>> {
     table_cells(web, table_origin).into_iter().map(|row| row.into_iter().map(cell).collect()).collect()
 }
 
-fn text_of(web: &HashWeb, obj: &Id) -> String {
+pub(crate) fn text_of(web: &HashWeb, obj: &Id) -> String {
     web.seq(obj).map(|s| s.iter().map(wire_char).collect()).unwrap_or_default()
 }
 
@@ -778,7 +777,7 @@ pub(crate) fn tree_walk(web: &HashWeb) -> Vec<TreeNode> {
             continue; // not a page
         }
         let pl = kv.placement();
-        if pl.is_empty() || pl.chain().first() == Some(&*TOMBSTONE) {
+        if pl.is_empty() || deleted(pl) {
             continue; // legacy-dead or deleted
         }
         unreached.push((obj, origin, titles));
@@ -1277,17 +1276,22 @@ fn folded(newest_first: impl Iterator<Item = t::KbBoardLogEntry>) -> impl Iterat
     })
 }
 
-fn log_entry(line: &str) -> Option<t::KbBoardLogEntry> {
-    // `lead U+001F author U+001F unix_ms U+001F json`; the lead is random (see append_log).
+/// A line of a log: who by, when, and what. Before them stands a random lead (kb_edit.rs
+/// `random_lead`).
+pub(crate) fn log_line(line: &str) -> Option<(&str, u64, serde_json::Value)> {
     let mut parts = line.splitn(4, AUTHOR_SEP);
     let (_lead, author, at, json) = (parts.next()?, parts.next()?, parts.next()?, parts.next()?);
-    let v: serde_json::Value = serde_json::from_str(json).ok()?;
+    Some((author, at.parse().ok()?, serde_json::from_str(json).ok()?))
+}
+
+fn log_entry(line: &str) -> Option<t::KbBoardLogEntry> {
+    let (author, at_ms, v) = log_line(line)?;
     let id = |k: &str| v.get(k).and_then(|x| x.as_str()).and_then(parse_tag).map(|i| wire_id(&i));
     let int = |k: &str| v.get(k).and_then(|x| x.as_i64()).and_then(|n| i32::try_from(n).ok());
     let text = |k: &str| v.get(k).and_then(|x| x.as_str()).map(|s| wire_text(s.to_string()));
     Some(t::KbBoardLogEntry {
         author: author.to_string(),
-        at_ms: at.parse().ok()?,
+        at_ms,
         op: text("op")?,
         node: id("node")?,
         title: text("title").unwrap_or_default(),

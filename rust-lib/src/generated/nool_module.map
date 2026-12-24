@@ -58,6 +58,7 @@
     logos_nool_module_CALL_nool_Kb_page_review;
     logos_nool_module_CALL_nool_Kb_page_tree;
     logos_nool_module_CALL_nool_Kb_paste_markdown;
+    logos_nool_module_CALL_nool_Kb_put_back;
     logos_nool_module_CALL_nool_Kb_remove_ref;
     logos_nool_module_CALL_nool_Kb_reparent;
     logos_nool_module_CALL_nool_Kb_reply_comment;
@@ -70,6 +71,7 @@
     logos_nool_module_CALL_nool_Kb_table_add_col;
     logos_nool_module_CALL_nool_Kb_table_add_row;
     logos_nool_module_CALL_nool_Kb_tidy;
+    logos_nool_module_CALL_nool_Kb_trash;
     logos_nool_module_CALL_nool_Kb_undo;
     logos_nool_module_CALL_nool_Kb_undo_group;
     logos_nool_module_CALL_nool_Kb_unmark;

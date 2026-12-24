@@ -904,7 +904,7 @@ nool.kb_canvas_response =
 ; One structure change on the canvas, as the board gestures log it. `node`, `from` and `to`
 ; are kv object ids (`to` / `from` the boards); `title` is the node's title when logged;
 ; `x`, `y` where it landed. `op` is one of "create", "move" (a position on one board),
-; "reparent", "ref_add", "ref_remove", "rename", "delete". `kind` is the node's kind
+; "reparent", "ref_add", "ref_remove", "rename", "delete", "put_back". `kind` is the node's kind
 ; ("board" / "doc") when logged.
 nool.kb_board_log_entry = {
   author: tstr,
@@ -1060,9 +1060,9 @@ nool.kb_open_page_response =
   {} /
   { failure: nool.failure }
 
-; Detaches the page (its placement register takes the tombstone; no fallback revives it) and
-; removes its children-list atom. Its subpages stay, surfacing in `kb_page_tree` as orphans.
-; With `author`, the deletion is a line of the board log (`kb_board_log`).
+; Takes the page's place away (its placement register takes the tombstone; no fallback revives it)
+; and nothing else: it is in the trash (`kb_trash`), with what it says. Its subpages stay, surfacing
+; in `kb_page_tree` as orphans. The deletion is a line of the board log (`kb_board_log`).
 nool.kb_delete_page_request = {
   space: nool.space,
   page: nool.id,
@@ -1070,6 +1070,40 @@ nool.kb_delete_page_request = {
 }
 
 nool.kb_delete_page_response =
+  {} /
+  { failure: nool.failure }
+
+; A deleted page or board: who deleted it (a handle) and when, and the board it was on, when that is
+; still there. `edited`: it was written in since, or had been where that was not yet known. `body`: it
+; has text, to be read like any page's.
+nool.kb_deleted_page = {
+  obj: nool.id,
+  title: tstr,
+  kind: "board" / "doc",
+  author: tstr,
+  at_ms: uint64,
+  ? parent: nool.id,
+  edited: bool,
+  body: bool,
+}
+
+; What is deleted now, the last deleted first. Nothing leaves it but by `kb_put_back`: the space's
+; history keeps everything.
+nool.kb_trash_request = { space: nool.space }
+
+nool.kb_trash_response =
+  { pages: [* nool.kb_deleted_page] } /
+  { failure: nool.failure }
+
+; Puts a deleted page back where it was, or at the top level when its board is gone. One that is not
+; deleted stays where it is. A line of the board log.
+nool.kb_put_back_request = {
+  space: nool.space,
+  page: nool.id,
+  ? author: tstr .size (0..64),
+}
+
+nool.kb_put_back_response =
   {} /
   { failure: nool.failure }
 

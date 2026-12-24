@@ -43,6 +43,8 @@ pub(crate) enum Kind {
     Split,
     /// What is done to a block, wherever that is written.
     At(Id),
+    /// A page taken out of the trash: undone, it goes back there, whatever is in it.
+    PutBack,
     Other,
 }
 
@@ -512,7 +514,7 @@ impl Back {
             if was == now || is != Some(now) {
                 continue; // it came to nothing, or a peer has moved it on
             }
-            if was == *TOMBSTONE && !self.redo && self.in_use(sp, step.scope, &p.key) {
+            if was == *TOMBSTONE && !self.redo && step.kind != Kind::PutBack && self.in_use(sp, step.scope, &p.key) {
                 continue;
             }
             kb_edit::place(sp, &p.key, was)?;

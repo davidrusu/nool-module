@@ -254,18 +254,21 @@ fn canvas_steps_undo() {
             let all = kb::canvas(&sp.web);
             let mut pick = || all.get(rng.below(all.len())).map_or(page_gone, |n| core_id(&n.obj));
             let (a, b) = (pick(), pick());
-            let (x, y, what) = (rng.below(900) as i32, rng.below(900) as i32, rng.below(11));
-            let r = step(&mut sp, Scope::Canvas, Kind::Other, |sp| match what {
+            let (x, y, what) = (rng.below(900) as i32, rng.below(900) as i32, rng.below(12));
+            let trash = crate::trash::pages(&sp.web);
+            let kind = if what == 10 { Kind::PutBack } else { Kind::Other };
+            let r = step(&mut sp, Scope::Canvas, kind, |sp| match what {
                 0 => create_board(sp, Some(a), Some((x, y)), &ANN).map(drop),
                 1 => create_doc(sp, Some(a), Some((x, y)), &ANN).map(drop),
                 2 => create_doc(sp, None, Some((x, y)), &ANN).map(drop),
                 3 => set_title(sp, &a, &format!("name {i}"), Some(&ANN)),
-                4 => delete_page(sp, &a, Some(&ANN)),
+                4 => delete_page(sp, &a, &ANN),
                 5 => reparent(sp, &a, &b, x, y, &ANN),
                 6 => add_ref(sp, &a, &b, x, y, &ANN),
                 7 => remove_ref(sp, &a, &b, &ANN),
                 8 => tidy(sp, Some(a), &ANN),
                 9 => move_page(sp, &a, &b, &[t::KbMovePageRequest_Zone::Above, t::KbMovePageRequest_Zone::Into][x as usize % 2]),
+                10 => trash.get(x as usize % trash.len().max(1)).map_or(Ok(()), |p| crate::trash::put_back(sp, &core_id(&p.obj), &ANN)),
                 _ => set_pos(sp, &a, &b, x, y, &ANN),
             });
             told.push(format!("{what} a {a:?} b {b:?} {}", if r.is_ok() { "ok" } else { "refused" }));

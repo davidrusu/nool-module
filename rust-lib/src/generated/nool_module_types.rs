@@ -8,7 +8,7 @@ pub static CONTEXT: ::logos_sdk::schema::Context = ::logos_sdk::schema::Context 
 
 /// The module nool_module's exported symbols, by kind, in order (INTERFACE §2.4, §2.6).
 #[rustfmt::skip]
-pub const EXPORTS: &[(&str, &str)] = &[("name", "logos_nool_module_MODULE_name"), ("init", "logos_nool_module_MODULE_init"), ("destroy", "logos_nool_module_MODULE_destroy"), ("call_surface", "logos_nool_module_MODULE_call_surface"), ("free", "logos_nool_module_MODULE_free"), ("dispatch", "logos_nool_module_MODULE_dispatch"), ("call", "logos_nool_module_CALL_nool_Announce_presence"), ("call", "logos_nool_module_CALL_nool_Apply_frame"), ("call", "logos_nool_module_CALL_nool_Chain_start"), ("call", "logos_nool_module_CALL_nool_Constants"), ("call", "logos_nool_module_CALL_nool_Cursor_create"), ("call", "logos_nool_module_CALL_nool_Cursor_delete"), ("call", "logos_nool_module_CALL_nool_Cursor_drop"), ("call", "logos_nool_module_CALL_nool_Cursor_insert"), ("call", "logos_nool_module_CALL_nool_Cursor_move"), ("call", "logos_nool_module_CALL_nool_Cursor_position"), ("call", "logos_nool_module_CALL_nool_Delete_key"), ("call", "logos_nool_module_CALL_nool_Derive_id"), ("call", "logos_nool_module_CALL_nool_Element_at"), ("call", "logos_nool_module_CALL_nool_Identity"), ("call", "logos_nool_module_CALL_nool_Insert_ref"), ("call", "logos_nool_module_CALL_nool_Join_space"), ("call", "logos_nool_module_CALL_nool_Kb_add_comment"), ("call", "logos_nool_module_CALL_nool_Kb_add_ref"), ("call", "logos_nool_module_CALL_nool_Kb_append_block"), ("call", "logos_nool_module_CALL_nool_Kb_board_log"), ("call", "logos_nool_module_CALL_nool_Kb_canvas"), ("call", "logos_nool_module_CALL_nool_Kb_comments"), ("call", "logos_nool_module_CALL_nool_Kb_commit_page"), ("call", "logos_nool_module_CALL_nool_Kb_create_board"), ("call", "logos_nool_module_CALL_nool_Kb_create_doc"), ("call", "logos_nool_module_CALL_nool_Kb_create_page"), ("call", "logos_nool_module_CALL_nool_Kb_delete_block"), ("call", "logos_nool_module_CALL_nool_Kb_delete_page"), ("call", "logos_nool_module_CALL_nool_Kb_drop_block"), ("call", "logos_nool_module_CALL_nool_Kb_drop_to_end"), ("call", "logos_nool_module_CALL_nool_Kb_edit"), ("call", "logos_nool_module_CALL_nool_Kb_insert_block"), ("call", "logos_nool_module_CALL_nool_Kb_insert_image"), ("call", "logos_nool_module_CALL_nool_Kb_insert_page_link"), ("call", "logos_nool_module_CALL_nool_Kb_insert_table"), ("call", "logos_nool_module_CALL_nool_Kb_join_block"), ("call", "logos_nool_module_CALL_nool_Kb_make_heading"), ("call", "logos_nool_module_CALL_nool_Kb_make_region"), ("call", "logos_nool_module_CALL_nool_Kb_mark"), ("call", "logos_nool_module_CALL_nool_Kb_mark_ready"), ("call", "logos_nool_module_CALL_nool_Kb_move_block"), ("call", "logos_nool_module_CALL_nool_Kb_move_page"), ("call", "logos_nool_module_CALL_nool_Kb_open_block"), ("call", "logos_nool_module_CALL_nool_Kb_open_page"), ("call", "logos_nool_module_CALL_nool_Kb_page_blocks"), ("call", "logos_nool_module_CALL_nool_Kb_page_changes"), ("call", "logos_nool_module_CALL_nool_Kb_page_commits"), ("call", "logos_nool_module_CALL_nool_Kb_page_dag"), ("call", "logos_nool_module_CALL_nool_Kb_page_review"), ("call", "logos_nool_module_CALL_nool_Kb_page_tree"), ("call", "logos_nool_module_CALL_nool_Kb_paste_markdown"), ("call", "logos_nool_module_CALL_nool_Kb_remove_ref"), ("call", "logos_nool_module_CALL_nool_Kb_reparent"), ("call", "logos_nool_module_CALL_nool_Kb_reply_comment"), ("call", "logos_nool_module_CALL_nool_Kb_resolve_comment"), ("call", "logos_nool_module_CALL_nool_Kb_set_block_kind"), ("call", "logos_nool_module_CALL_nool_Kb_set_pos"), ("call", "logos_nool_module_CALL_nool_Kb_set_title"), ("call", "logos_nool_module_CALL_nool_Kb_space_dag"), ("call", "logos_nool_module_CALL_nool_Kb_split_block"), ("call", "logos_nool_module_CALL_nool_Kb_table_add_col"), ("call", "logos_nool_module_CALL_nool_Kb_table_add_row"), ("call", "logos_nool_module_CALL_nool_Kb_tidy"), ("call", "logos_nool_module_CALL_nool_Kb_undo"), ("call", "logos_nool_module_CALL_nool_Kb_undo_group"), ("call", "logos_nool_module_CALL_nool_Kb_unmark"), ("call", "logos_nool_module_CALL_nool_Kb_withdraw_ready"), ("call", "logos_nool_module_CALL_nool_Keys"), ("call", "logos_nool_module_CALL_nool_Kv_objects"), ("call", "logos_nool_module_CALL_nool_Leave_space"), ("call", "logos_nool_module_CALL_nool_List_spaces"), ("call", "logos_nool_module_CALL_nool_Mark_range"), ("call", "logos_nool_module_CALL_nool_Marked_spans"), ("call", "logos_nool_module_CALL_nool_Move_element"), ("call", "logos_nool_module_CALL_nool_Object_kind"), ("call", "logos_nool_module_CALL_nool_Open_object"), ("call", "logos_nool_module_CALL_nool_Place"), ("call", "logos_nool_module_CALL_nool_Placement"), ("call", "logos_nool_module_CALL_nool_Position_of"), ("call", "logos_nool_module_CALL_nool_Presence"), ("call", "logos_nool_module_CALL_nool_Provide_bytes"), ("call", "logos_nool_module_CALL_nool_Put"), ("call", "logos_nool_module_CALL_nool_Read_key"), ("call", "logos_nool_module_CALL_nool_Resolve_artifact"), ("call", "logos_nool_module_CALL_nool_Resolve_bytes"), ("call", "logos_nool_module_CALL_nool_Set_offline"), ("call", "logos_nool_module_CALL_nool_Snapshot"), ("call", "logos_nool_module_CALL_nool_Space_access"), ("call", "logos_nool_module_CALL_nool_Space_access_set"), ("call", "logos_nool_module_CALL_nool_Space_ask"), ("call", "logos_nool_module_CALL_nool_Space_guard"), ("call", "logos_nool_module_CALL_nool_Space_member_remove"), ("call", "logos_nool_module_CALL_nool_Space_member_set"), ("call", "logos_nool_module_CALL_nool_Space_request_dismiss"), ("call", "logos_nool_module_CALL_nool_Space_status"), ("call", "logos_nool_module_CALL_nool_Status"), ("call", "logos_nool_module_CALL_nool_Text"), ("call", "logos_nool_module_CALL_nool_Text_insert"), ("call", "logos_nool_module_CALL_nool_Text_remove"), ("call", "logos_nool_module_CALL_nool_Unmark_range")];
+pub const EXPORTS: &[(&str, &str)] = &[("name", "logos_nool_module_MODULE_name"), ("init", "logos_nool_module_MODULE_init"), ("destroy", "logos_nool_module_MODULE_destroy"), ("call_surface", "logos_nool_module_MODULE_call_surface"), ("free", "logos_nool_module_MODULE_free"), ("dispatch", "logos_nool_module_MODULE_dispatch"), ("call", "logos_nool_module_CALL_nool_Announce_presence"), ("call", "logos_nool_module_CALL_nool_Apply_frame"), ("call", "logos_nool_module_CALL_nool_Chain_start"), ("call", "logos_nool_module_CALL_nool_Constants"), ("call", "logos_nool_module_CALL_nool_Cursor_create"), ("call", "logos_nool_module_CALL_nool_Cursor_delete"), ("call", "logos_nool_module_CALL_nool_Cursor_drop"), ("call", "logos_nool_module_CALL_nool_Cursor_insert"), ("call", "logos_nool_module_CALL_nool_Cursor_move"), ("call", "logos_nool_module_CALL_nool_Cursor_position"), ("call", "logos_nool_module_CALL_nool_Delete_key"), ("call", "logos_nool_module_CALL_nool_Derive_id"), ("call", "logos_nool_module_CALL_nool_Element_at"), ("call", "logos_nool_module_CALL_nool_Identity"), ("call", "logos_nool_module_CALL_nool_Insert_ref"), ("call", "logos_nool_module_CALL_nool_Join_space"), ("call", "logos_nool_module_CALL_nool_Kb_add_comment"), ("call", "logos_nool_module_CALL_nool_Kb_add_ref"), ("call", "logos_nool_module_CALL_nool_Kb_append_block"), ("call", "logos_nool_module_CALL_nool_Kb_board_log"), ("call", "logos_nool_module_CALL_nool_Kb_canvas"), ("call", "logos_nool_module_CALL_nool_Kb_comments"), ("call", "logos_nool_module_CALL_nool_Kb_commit_page"), ("call", "logos_nool_module_CALL_nool_Kb_create_board"), ("call", "logos_nool_module_CALL_nool_Kb_create_doc"), ("call", "logos_nool_module_CALL_nool_Kb_create_page"), ("call", "logos_nool_module_CALL_nool_Kb_delete_block"), ("call", "logos_nool_module_CALL_nool_Kb_delete_page"), ("call", "logos_nool_module_CALL_nool_Kb_drop_block"), ("call", "logos_nool_module_CALL_nool_Kb_drop_to_end"), ("call", "logos_nool_module_CALL_nool_Kb_edit"), ("call", "logos_nool_module_CALL_nool_Kb_insert_block"), ("call", "logos_nool_module_CALL_nool_Kb_insert_image"), ("call", "logos_nool_module_CALL_nool_Kb_insert_page_link"), ("call", "logos_nool_module_CALL_nool_Kb_insert_table"), ("call", "logos_nool_module_CALL_nool_Kb_join_block"), ("call", "logos_nool_module_CALL_nool_Kb_make_heading"), ("call", "logos_nool_module_CALL_nool_Kb_make_region"), ("call", "logos_nool_module_CALL_nool_Kb_mark"), ("call", "logos_nool_module_CALL_nool_Kb_mark_ready"), ("call", "logos_nool_module_CALL_nool_Kb_move_block"), ("call", "logos_nool_module_CALL_nool_Kb_move_page"), ("call", "logos_nool_module_CALL_nool_Kb_open_block"), ("call", "logos_nool_module_CALL_nool_Kb_open_page"), ("call", "logos_nool_module_CALL_nool_Kb_page_blocks"), ("call", "logos_nool_module_CALL_nool_Kb_page_changes"), ("call", "logos_nool_module_CALL_nool_Kb_page_commits"), ("call", "logos_nool_module_CALL_nool_Kb_page_dag"), ("call", "logos_nool_module_CALL_nool_Kb_page_review"), ("call", "logos_nool_module_CALL_nool_Kb_page_tree"), ("call", "logos_nool_module_CALL_nool_Kb_paste_markdown"), ("call", "logos_nool_module_CALL_nool_Kb_put_back"), ("call", "logos_nool_module_CALL_nool_Kb_remove_ref"), ("call", "logos_nool_module_CALL_nool_Kb_reparent"), ("call", "logos_nool_module_CALL_nool_Kb_reply_comment"), ("call", "logos_nool_module_CALL_nool_Kb_resolve_comment"), ("call", "logos_nool_module_CALL_nool_Kb_set_block_kind"), ("call", "logos_nool_module_CALL_nool_Kb_set_pos"), ("call", "logos_nool_module_CALL_nool_Kb_set_title"), ("call", "logos_nool_module_CALL_nool_Kb_space_dag"), ("call", "logos_nool_module_CALL_nool_Kb_split_block"), ("call", "logos_nool_module_CALL_nool_Kb_table_add_col"), ("call", "logos_nool_module_CALL_nool_Kb_table_add_row"), ("call", "logos_nool_module_CALL_nool_Kb_tidy"), ("call", "logos_nool_module_CALL_nool_Kb_trash"), ("call", "logos_nool_module_CALL_nool_Kb_undo"), ("call", "logos_nool_module_CALL_nool_Kb_undo_group"), ("call", "logos_nool_module_CALL_nool_Kb_unmark"), ("call", "logos_nool_module_CALL_nool_Kb_withdraw_ready"), ("call", "logos_nool_module_CALL_nool_Keys"), ("call", "logos_nool_module_CALL_nool_Kv_objects"), ("call", "logos_nool_module_CALL_nool_Leave_space"), ("call", "logos_nool_module_CALL_nool_List_spaces"), ("call", "logos_nool_module_CALL_nool_Mark_range"), ("call", "logos_nool_module_CALL_nool_Marked_spans"), ("call", "logos_nool_module_CALL_nool_Move_element"), ("call", "logos_nool_module_CALL_nool_Object_kind"), ("call", "logos_nool_module_CALL_nool_Open_object"), ("call", "logos_nool_module_CALL_nool_Place"), ("call", "logos_nool_module_CALL_nool_Placement"), ("call", "logos_nool_module_CALL_nool_Position_of"), ("call", "logos_nool_module_CALL_nool_Presence"), ("call", "logos_nool_module_CALL_nool_Provide_bytes"), ("call", "logos_nool_module_CALL_nool_Put"), ("call", "logos_nool_module_CALL_nool_Read_key"), ("call", "logos_nool_module_CALL_nool_Resolve_artifact"), ("call", "logos_nool_module_CALL_nool_Resolve_bytes"), ("call", "logos_nool_module_CALL_nool_Set_offline"), ("call", "logos_nool_module_CALL_nool_Snapshot"), ("call", "logos_nool_module_CALL_nool_Space_access"), ("call", "logos_nool_module_CALL_nool_Space_access_set"), ("call", "logos_nool_module_CALL_nool_Space_ask"), ("call", "logos_nool_module_CALL_nool_Space_guard"), ("call", "logos_nool_module_CALL_nool_Space_member_remove"), ("call", "logos_nool_module_CALL_nool_Space_member_set"), ("call", "logos_nool_module_CALL_nool_Space_request_dismiss"), ("call", "logos_nool_module_CALL_nool_Space_status"), ("call", "logos_nool_module_CALL_nool_Status"), ("call", "logos_nool_module_CALL_nool_Text"), ("call", "logos_nool_module_CALL_nool_Text_insert"), ("call", "logos_nool_module_CALL_nool_Text_remove"), ("call", "logos_nool_module_CALL_nool_Unmark_range")];
 
 #[rustfmt::skip]
 pub mod nool {
@@ -1323,6 +1323,32 @@ impl sdk__::wipe::Wipe for KbDeletePageResponse_MapFailure { fn wipe(&mut self) 
 impl sdk__::typed::Typed for KbDeletePageResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbDeletePageResponse_MapFailure } }
 static S__KbDeletePageResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__306);
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub struct KbDeletedPage {
+    pub at_ms: u64,
+    pub author: ::std::string::String,
+    pub body: bool,
+    pub edited: bool,
+    pub kind: KbDeletedPage_Kind,
+    pub obj: Id,
+    pub parent: ::core::option::Option<Id>,
+    pub title: ::std::string::String,
+}
+impl sdk__::typed::Encode for KbDeletedPage { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_map_head(s__, 7usize + usize::from(self.parent.is_some())); sdk__::cbor::write_text(s__, "obj"); sdk__::typed::Encode::encode(&self.obj, s__); sdk__::cbor::write_text(s__, "body"); sdk__::cbor::write_bool(s__, *(&self.body)); sdk__::cbor::write_text(s__, "kind"); sdk__::typed::Encode::encode(&self.kind, s__); sdk__::cbor::write_text(s__, "at_ms"); sdk__::cbor::write_uint(s__, *(&self.at_ms)); sdk__::cbor::write_text(s__, "title"); sdk__::cbor::write_text(s__, &self.title); sdk__::cbor::write_text(s__, "author"); sdk__::cbor::write_text(s__, &self.author); sdk__::cbor::write_text(s__, "edited"); sdk__::cbor::write_bool(s__, *(&self.edited)); if let ::core::option::Option::Some(x1__) = &self.parent { sdk__::cbor::write_text(s__, "parent"); sdk__::typed::Encode::encode(x1__, s__); }  } }
+impl sdk__::typed::FromValid for KbDeletedPage { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { at_ms: (v__.get("at_ms")?).as_u64()?, author: ::std::string::String::from((v__.get("author")?).as_str()?), body: (v__.get("body")?).as_bool()?, edited: (v__.get("edited")?).as_bool()?, kind: <KbDeletedPage_Kind as sdk__::typed::FromValid>::from_valid(v__.get("kind")?)?, obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, parent: match v__.get("parent") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, title: ::std::string::String::from((v__.get("title")?).as_str()?), }) } }
+impl sdk__::wipe::Wipe for KbDeletedPage { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.at_ms); sdk__::wipe::Wipe::wipe(&mut self.author); sdk__::wipe::Wipe::wipe(&mut self.body); sdk__::wipe::Wipe::wipe(&mut self.edited); sdk__::wipe::Wipe::wipe(&mut self.kind); sdk__::wipe::Wipe::wipe(&mut self.obj); if let ::core::option::Option::Some(x1__) = &mut self.parent { sdk__::wipe::Wipe::wipe(x1__); } self.parent = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.title); } }
+impl sdk__::typed::Typed for KbDeletedPage { fn schema() -> &'static sdk__::schema::Node { &S__KbDeletedPage } }
+pub static S__KbDeletedPage: sdk__::schema::Node = sdk__::schema::Node::Map(&F__307);
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum KbDeletedPage_Kind {
+    Doc,
+    Board,
+}
+impl sdk__::typed::Encode for KbDeletedPage_Kind { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { match self { Self::Doc => { sdk__::cbor::write_text(s__, "doc"); } Self::Board => { sdk__::cbor::write_text(s__, "board"); } } } }
+impl sdk__::typed::FromValid for KbDeletedPage_Kind { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbDeletedPage_Kind, v__)? { 0 => ::core::option::Option::Some(Self::Doc), 1 => ::core::option::Option::Some(Self::Board), _ => ::core::option::Option::None } } }
+impl sdk__::wipe::Wipe for KbDeletedPage_Kind { fn wipe(&mut self) { match self { Self::Doc => {} Self::Board => {} }} }
+impl sdk__::typed::Typed for KbDeletedPage_Kind { fn schema() -> &'static sdk__::schema::Node { &S__KbDeletedPage_Kind } }
+static S__KbDeletedPage_Kind: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__310, &P__314);
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbDropBlockRequest {
     pub dir: KbDropBlockRequest_Dir,
     pub page: Id,
@@ -1334,7 +1360,7 @@ impl sdk__::typed::Encode for KbDropBlockRequest { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for KbDropBlockRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { dir: <KbDropBlockRequest_Dir as sdk__::typed::FromValid>::from_valid(v__.get("dir")?)?, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, src: <Id as sdk__::typed::FromValid>::from_valid(v__.get("src")?)?, target: <Id as sdk__::typed::FromValid>::from_valid(v__.get("target")?)?, }) } }
 impl sdk__::wipe::Wipe for KbDropBlockRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.dir); sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); sdk__::wipe::Wipe::wipe(&mut self.src); sdk__::wipe::Wipe::wipe(&mut self.target); } }
 impl sdk__::typed::Typed for KbDropBlockRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbDropBlockRequest } }
-pub static S__KbDropBlockRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__307);
+pub static S__KbDropBlockRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__315);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbDropBlockRequest_Dir {
     Top,
@@ -1346,7 +1372,7 @@ impl sdk__::typed::Encode for KbDropBlockRequest_Dir { fn encode(&self, s__: &mu
 impl sdk__::typed::FromValid for KbDropBlockRequest_Dir { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbDropBlockRequest_Dir, v__)? { 0 => ::core::option::Option::Some(Self::Top), 1 => ::core::option::Option::Some(Self::Left), 2 => ::core::option::Option::Some(Self::Right), 3 => ::core::option::Option::Some(Self::Bottom), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbDropBlockRequest_Dir { fn wipe(&mut self) { match self { Self::Top => {} Self::Left => {} Self::Right => {} Self::Bottom => {} }} }
 impl sdk__::typed::Typed for KbDropBlockRequest_Dir { fn schema() -> &'static sdk__::schema::Node { &S__KbDropBlockRequest_Dir } }
-static S__KbDropBlockRequest_Dir: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__312, &P__318);
+static S__KbDropBlockRequest_Dir: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__320, &P__326);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbDropBlockResponse {
     Map(KbDropBlockResponse_Map),
@@ -1356,7 +1382,7 @@ impl sdk__::typed::Encode for KbDropBlockResponse { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for KbDropBlockResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbDropBlockResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbDropBlockResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbDropBlockResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbDropBlockResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbDropBlockResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbDropBlockResponse } }
-pub static S__KbDropBlockResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__319, &P__323);
+pub static S__KbDropBlockResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__327, &P__331);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbDropBlockResponse_Map {
     pub focus: ::core::option::Option<KbFocus>,
@@ -1365,7 +1391,7 @@ impl sdk__::typed::Encode for KbDropBlockResponse_Map { fn encode(&self, s__: &m
 impl sdk__::typed::FromValid for KbDropBlockResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { focus: match v__.get("focus") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<KbFocus as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, }) } }
 impl sdk__::wipe::Wipe for KbDropBlockResponse_Map { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.focus { sdk__::wipe::Wipe::wipe(x1__); } self.focus = ::core::option::Option::None; } }
 impl sdk__::typed::Typed for KbDropBlockResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbDropBlockResponse_Map } }
-static S__KbDropBlockResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__324);
+static S__KbDropBlockResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__332);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbDropBlockResponse_MapFailure {
     pub failure: Failure,
@@ -1374,7 +1400,7 @@ impl sdk__::typed::Encode for KbDropBlockResponse_MapFailure { fn encode(&self, 
 impl sdk__::typed::FromValid for KbDropBlockResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbDropBlockResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbDropBlockResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbDropBlockResponse_MapFailure } }
-static S__KbDropBlockResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__325);
+static S__KbDropBlockResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__333);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbDropToEndRequest {
     pub page: Id,
@@ -1385,7 +1411,7 @@ impl sdk__::typed::Encode for KbDropToEndRequest { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for KbDropToEndRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, src: <Id as sdk__::typed::FromValid>::from_valid(v__.get("src")?)?, }) } }
 impl sdk__::wipe::Wipe for KbDropToEndRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); sdk__::wipe::Wipe::wipe(&mut self.src); } }
 impl sdk__::typed::Typed for KbDropToEndRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbDropToEndRequest } }
-pub static S__KbDropToEndRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__326);
+pub static S__KbDropToEndRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__334);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbDropToEndResponse {
     Map(KbDropToEndResponse_Map),
@@ -1395,7 +1421,7 @@ impl sdk__::typed::Encode for KbDropToEndResponse { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for KbDropToEndResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbDropToEndResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbDropToEndResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbDropToEndResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbDropToEndResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbDropToEndResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbDropToEndResponse } }
-pub static S__KbDropToEndResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__327, &P__331);
+pub static S__KbDropToEndResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__335, &P__339);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbDropToEndResponse_Map {
 }
@@ -1403,7 +1429,7 @@ impl sdk__::typed::Encode for KbDropToEndResponse_Map { fn encode(&self, s__: &m
 impl sdk__::typed::FromValid for KbDropToEndResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbDropToEndResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbDropToEndResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbDropToEndResponse_Map } }
-static S__KbDropToEndResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__332);
+static S__KbDropToEndResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__340);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbDropToEndResponse_MapFailure {
     pub failure: Failure,
@@ -1412,7 +1438,7 @@ impl sdk__::typed::Encode for KbDropToEndResponse_MapFailure { fn encode(&self, 
 impl sdk__::typed::FromValid for KbDropToEndResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbDropToEndResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbDropToEndResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbDropToEndResponse_MapFailure } }
-static S__KbDropToEndResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__333);
+static S__KbDropToEndResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__341);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbEditRequest {
     pub base: ::core::option::Option<u64>,
@@ -1427,7 +1453,7 @@ impl sdk__::typed::Encode for KbEditRequest { fn encode(&self, s__: &mut dyn sdk
 impl sdk__::typed::FromValid for KbEditRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { base: match v__.get("base") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_u64()?), ::core::option::Option::None => ::core::option::Option::None }, block: <Id as sdk__::typed::FromValid>::from_valid(v__.get("block")?)?, inserted: <sdk__::typed::BoundedText<0, 1048576>>::new((v__.get("inserted")?).as_str()?).ok()?, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, pos: <u32>::try_from((v__.get("pos")?).as_u64()?).ok()?, removed: <u32>::try_from((v__.get("removed")?).as_u64()?).ok()?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbEditRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.base { sdk__::wipe::Wipe::wipe(x1__); } self.base = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.block); sdk__::wipe::Wipe::wipe(&mut self.inserted); sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.pos); sdk__::wipe::Wipe::wipe(&mut self.removed); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbEditRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbEditRequest } }
-pub static S__KbEditRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__335);
+pub static S__KbEditRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__343);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbEditResponse {
     MapRev(KbEditResponse_MapRev),
@@ -1437,7 +1463,7 @@ impl sdk__::typed::Encode for KbEditResponse { fn encode(&self, s__: &mut dyn sd
 impl sdk__::typed::FromValid for KbEditResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbEditResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapRev(<KbEditResponse_MapRev as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbEditResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbEditResponse { fn wipe(&mut self) { match self { Self::MapRev(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbEditResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbEditResponse } }
-pub static S__KbEditResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__336, &P__340);
+pub static S__KbEditResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__344, &P__348);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbEditResponse_MapRev {
     pub rev: u64,
@@ -1446,7 +1472,7 @@ impl sdk__::typed::Encode for KbEditResponse_MapRev { fn encode(&self, s__: &mut
 impl sdk__::typed::FromValid for KbEditResponse_MapRev { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { rev: (v__.get("rev")?).as_u64()?, }) } }
 impl sdk__::wipe::Wipe for KbEditResponse_MapRev { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.rev); } }
 impl sdk__::typed::Typed for KbEditResponse_MapRev { fn schema() -> &'static sdk__::schema::Node { &S__KbEditResponse_MapRev } }
-static S__KbEditResponse_MapRev: sdk__::schema::Node = sdk__::schema::Node::Map(&F__341);
+static S__KbEditResponse_MapRev: sdk__::schema::Node = sdk__::schema::Node::Map(&F__349);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbEditResponse_MapFailure {
     pub failure: Failure,
@@ -1455,7 +1481,7 @@ impl sdk__::typed::Encode for KbEditResponse_MapFailure { fn encode(&self, s__: 
 impl sdk__::typed::FromValid for KbEditResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbEditResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbEditResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbEditResponse_MapFailure } }
-static S__KbEditResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__342);
+static S__KbEditResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__350);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbEmbed {
     MapIndexKindPayload(KbEmbed_MapIndexKindPayload),
@@ -1466,7 +1492,7 @@ impl sdk__::typed::Encode for KbEmbed { fn encode(&self, s__: &mut dyn sdk__::cb
 impl sdk__::typed::FromValid for KbEmbed { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbEmbed, v__)? { 0 => ::core::option::Option::Some(Self::MapIndexKindPayload(<KbEmbed_MapIndexKindPayload as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::Page(<KbEmbed_Page as sdk__::typed::FromValid>::from_valid(v__)?)), 2 => ::core::option::Option::Some(Self::Table(<KbEmbed_Table as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbEmbed { fn wipe(&mut self) { match self { Self::MapIndexKindPayload(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::Page(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::Table(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbEmbed { fn schema() -> &'static sdk__::schema::Node { &S__KbEmbed } }
-pub static S__KbEmbed: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__343, &P__350);
+pub static S__KbEmbed: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__351, &P__358);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbEmbed_MapIndexKindPayload {
     pub index: u32,
@@ -1477,7 +1503,7 @@ impl sdk__::typed::Encode for KbEmbed_MapIndexKindPayload { fn encode(&self, s__
 impl sdk__::typed::FromValid for KbEmbed_MapIndexKindPayload { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { index: <u32>::try_from((v__.get("index")?).as_u64()?).ok()?, kind: <KbEmbed_MapIndexKindPayload_Kind as sdk__::typed::FromValid>::from_valid(v__.get("kind")?)?, payload: <Id as sdk__::typed::FromValid>::from_valid(v__.get("payload")?)?, }) } }
 impl sdk__::wipe::Wipe for KbEmbed_MapIndexKindPayload { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.index); sdk__::wipe::Wipe::wipe(&mut self.kind); sdk__::wipe::Wipe::wipe(&mut self.payload); } }
 impl sdk__::typed::Typed for KbEmbed_MapIndexKindPayload { fn schema() -> &'static sdk__::schema::Node { &S__KbEmbed_MapIndexKindPayload } }
-static S__KbEmbed_MapIndexKindPayload: sdk__::schema::Node = sdk__::schema::Node::Map(&F__351);
+static S__KbEmbed_MapIndexKindPayload: sdk__::schema::Node = sdk__::schema::Node::Map(&F__359);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbEmbed_MapIndexKindPayload_Kind {
     Chip,
@@ -1488,7 +1514,7 @@ impl sdk__::typed::Encode for KbEmbed_MapIndexKindPayload_Kind { fn encode(&self
 impl sdk__::typed::FromValid for KbEmbed_MapIndexKindPayload_Kind { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbEmbed_MapIndexKindPayload_Kind, v__)? { 0 => ::core::option::Option::Some(Self::Chip), 1 => ::core::option::Option::Some(Self::Image), 2 => ::core::option::Option::Some(Self::Pending), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbEmbed_MapIndexKindPayload_Kind { fn wipe(&mut self) { match self { Self::Chip => {} Self::Image => {} Self::Pending => {} }} }
 impl sdk__::typed::Typed for KbEmbed_MapIndexKindPayload_Kind { fn schema() -> &'static sdk__::schema::Node { &S__KbEmbed_MapIndexKindPayload_Kind } }
-static S__KbEmbed_MapIndexKindPayload_Kind: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__355, &P__360);
+static S__KbEmbed_MapIndexKindPayload_Kind: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__363, &P__368);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbEmbed_Page {
     pub index: u32,
@@ -1499,7 +1525,7 @@ impl sdk__::typed::Encode for KbEmbed_Page { fn encode(&self, s__: &mut dyn sdk_
 impl sdk__::typed::FromValid for KbEmbed_Page { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { index: <u32>::try_from((v__.get("index")?).as_u64()?).ok()?, payload: <Id as sdk__::typed::FromValid>::from_valid(v__.get("payload")?)?, title: ::std::string::String::from((v__.get("title")?).as_str()?), }) } }
 impl sdk__::wipe::Wipe for KbEmbed_Page { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.index); sdk__::wipe::Wipe::wipe(&mut self.payload); sdk__::wipe::Wipe::wipe(&mut self.title); } }
 impl sdk__::typed::Typed for KbEmbed_Page { fn schema() -> &'static sdk__::schema::Node { &S__KbEmbed_Page } }
-static S__KbEmbed_Page: sdk__::schema::Node = sdk__::schema::Node::Map(&F__362);
+static S__KbEmbed_Page: sdk__::schema::Node = sdk__::schema::Node::Map(&F__370);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbEmbed_Table {
     pub index: u32,
@@ -1510,7 +1536,7 @@ impl sdk__::typed::Encode for KbEmbed_Table { fn encode(&self, s__: &mut dyn sdk
 impl sdk__::typed::FromValid for KbEmbed_Table { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { index: <u32>::try_from((v__.get("index")?).as_u64()?).ok()?, payload: <Id as sdk__::typed::FromValid>::from_valid(v__.get("payload")?)?, rows: { let xs1__ = (v__.get("rows")?).as_array()?; let mut o1__: ::std::vec::Vec<::std::vec::Vec<KbCell>> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push({ let xs2__ = (x1__).as_array()?; let mut o2__: ::std::vec::Vec<KbCell> = ::std::vec::Vec::with_capacity(xs2__.len()); for x2__ in xs2__ { o2__.push(<KbCell as sdk__::typed::FromValid>::from_valid(x2__)?); } o2__ }); } o1__ }, }) } }
 impl sdk__::wipe::Wipe for KbEmbed_Table { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.index); sdk__::wipe::Wipe::wipe(&mut self.payload); { let l1__ = &mut self.rows; for x1__ in l1__.iter_mut() { { let l2__ = x1__; for x2__ in l2__.iter_mut() { sdk__::wipe::Wipe::wipe(x2__); } sdk__::typed::wipe_storage(l2__); } } sdk__::typed::wipe_storage(l1__); } } }
 impl sdk__::typed::Typed for KbEmbed_Table { fn schema() -> &'static sdk__::schema::Node { &S__KbEmbed_Table } }
-static S__KbEmbed_Table: sdk__::schema::Node = sdk__::schema::Node::Map(&F__366);
+static S__KbEmbed_Table: sdk__::schema::Node = sdk__::schema::Node::Map(&F__374);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbFocus {
     pub block: Id,
@@ -1520,7 +1546,7 @@ impl sdk__::typed::Encode for KbFocus { fn encode(&self, s__: &mut dyn sdk__::cb
 impl sdk__::typed::FromValid for KbFocus { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { block: <Id as sdk__::typed::FromValid>::from_valid(v__.get("block")?)?, caret: <u32>::try_from((v__.get("caret")?).as_u64()?).ok()?, }) } }
 impl sdk__::wipe::Wipe for KbFocus { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.block); sdk__::wipe::Wipe::wipe(&mut self.caret); } }
 impl sdk__::typed::Typed for KbFocus { fn schema() -> &'static sdk__::schema::Node { &S__KbFocus } }
-pub static S__KbFocus: sdk__::schema::Node = sdk__::schema::Node::Map(&F__367);
+pub static S__KbFocus: sdk__::schema::Node = sdk__::schema::Node::Map(&F__375);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbFragment {
     pub end: u32,
@@ -1532,7 +1558,7 @@ impl sdk__::typed::Encode for KbFragment { fn encode(&self, s__: &mut dyn sdk__:
 impl sdk__::typed::FromValid for KbFragment { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { end: <u32>::try_from((v__.get("end")?).as_u64()?).ok()?, obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, quote: ::std::string::String::from((v__.get("quote")?).as_str()?), start: <u32>::try_from((v__.get("start")?).as_u64()?).ok()?, }) } }
 impl sdk__::wipe::Wipe for KbFragment { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.end); sdk__::wipe::Wipe::wipe(&mut self.obj); sdk__::wipe::Wipe::wipe(&mut self.quote); sdk__::wipe::Wipe::wipe(&mut self.start); } }
 impl sdk__::typed::Typed for KbFragment { fn schema() -> &'static sdk__::schema::Node { &S__KbFragment } }
-pub static S__KbFragment: sdk__::schema::Node = sdk__::schema::Node::Map(&F__368);
+pub static S__KbFragment: sdk__::schema::Node = sdk__::schema::Node::Map(&F__376);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbInsertBlockRequest {
     pub act: sdk__::typed::BoundedText<0, 32>,
@@ -1544,7 +1570,7 @@ impl sdk__::typed::Encode for KbInsertBlockRequest { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for KbInsertBlockRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { act: <sdk__::typed::BoundedText<0, 32>>::new((v__.get("act")?).as_str()?).ok()?, after: match v__.get("after") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbInsertBlockRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.act); if let ::core::option::Option::Some(x1__) = &mut self.after { sdk__::wipe::Wipe::wipe(x1__); } self.after = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbInsertBlockRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertBlockRequest } }
-pub static S__KbInsertBlockRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__370);
+pub static S__KbInsertBlockRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__378);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbInsertBlockResponse {
     MapFocus(KbInsertBlockResponse_MapFocus),
@@ -1554,7 +1580,7 @@ impl sdk__::typed::Encode for KbInsertBlockResponse { fn encode(&self, s__: &mut
 impl sdk__::typed::FromValid for KbInsertBlockResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbInsertBlockResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapFocus(<KbInsertBlockResponse_MapFocus as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbInsertBlockResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbInsertBlockResponse { fn wipe(&mut self) { match self { Self::MapFocus(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbInsertBlockResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertBlockResponse } }
-pub static S__KbInsertBlockResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__371, &P__375);
+pub static S__KbInsertBlockResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__379, &P__383);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbInsertBlockResponse_MapFocus {
     pub focus: KbFocus,
@@ -1563,7 +1589,7 @@ impl sdk__::typed::Encode for KbInsertBlockResponse_MapFocus { fn encode(&self, 
 impl sdk__::typed::FromValid for KbInsertBlockResponse_MapFocus { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { focus: <KbFocus as sdk__::typed::FromValid>::from_valid(v__.get("focus")?)?, }) } }
 impl sdk__::wipe::Wipe for KbInsertBlockResponse_MapFocus { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.focus); } }
 impl sdk__::typed::Typed for KbInsertBlockResponse_MapFocus { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertBlockResponse_MapFocus } }
-static S__KbInsertBlockResponse_MapFocus: sdk__::schema::Node = sdk__::schema::Node::Map(&F__376);
+static S__KbInsertBlockResponse_MapFocus: sdk__::schema::Node = sdk__::schema::Node::Map(&F__384);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbInsertBlockResponse_MapFailure {
     pub failure: Failure,
@@ -1572,7 +1598,7 @@ impl sdk__::typed::Encode for KbInsertBlockResponse_MapFailure { fn encode(&self
 impl sdk__::typed::FromValid for KbInsertBlockResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbInsertBlockResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbInsertBlockResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertBlockResponse_MapFailure } }
-static S__KbInsertBlockResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__377);
+static S__KbInsertBlockResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__385);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbInsertImageRequest {
     pub block: Id,
@@ -1584,7 +1610,7 @@ impl sdk__::typed::Encode for KbInsertImageRequest { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for KbInsertImageRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { block: <Id as sdk__::typed::FromValid>::from_valid(v__.get("block")?)?, bytes: <sdk__::typed::BoundedBytes<1, 16777216>>::new((v__.get("bytes")?).as_bytes()?).ok()?, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbInsertImageRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.block); sdk__::wipe::Wipe::wipe(&mut self.bytes); sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbInsertImageRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertImageRequest } }
-pub static S__KbInsertImageRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__379);
+pub static S__KbInsertImageRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__387);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbInsertImageResponse {
     MapFailure(KbInsertImageResponse_MapFailure),
@@ -1594,7 +1620,7 @@ impl sdk__::typed::Encode for KbInsertImageResponse { fn encode(&self, s__: &mut
 impl sdk__::typed::FromValid for KbInsertImageResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbInsertImageResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapFailure(<KbInsertImageResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapArtifact(<KbInsertImageResponse_MapArtifact as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbInsertImageResponse { fn wipe(&mut self) { match self { Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapArtifact(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbInsertImageResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertImageResponse } }
-pub static S__KbInsertImageResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__380, &P__384);
+pub static S__KbInsertImageResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__388, &P__392);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbInsertImageResponse_MapFailure {
     pub failure: Failure,
@@ -1603,7 +1629,7 @@ impl sdk__::typed::Encode for KbInsertImageResponse_MapFailure { fn encode(&self
 impl sdk__::typed::FromValid for KbInsertImageResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbInsertImageResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbInsertImageResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertImageResponse_MapFailure } }
-static S__KbInsertImageResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__385);
+static S__KbInsertImageResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__393);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbInsertImageResponse_MapArtifact {
     pub artifact: Id,
@@ -1612,7 +1638,7 @@ impl sdk__::typed::Encode for KbInsertImageResponse_MapArtifact { fn encode(&sel
 impl sdk__::typed::FromValid for KbInsertImageResponse_MapArtifact { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { artifact: <Id as sdk__::typed::FromValid>::from_valid(v__.get("artifact")?)?, }) } }
 impl sdk__::wipe::Wipe for KbInsertImageResponse_MapArtifact { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.artifact); } }
 impl sdk__::typed::Typed for KbInsertImageResponse_MapArtifact { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertImageResponse_MapArtifact } }
-static S__KbInsertImageResponse_MapArtifact: sdk__::schema::Node = sdk__::schema::Node::Map(&F__386);
+static S__KbInsertImageResponse_MapArtifact: sdk__::schema::Node = sdk__::schema::Node::Map(&F__394);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbInsertPageLinkRequest {
     pub base: ::core::option::Option<u64>,
@@ -1626,7 +1652,7 @@ impl sdk__::typed::Encode for KbInsertPageLinkRequest { fn encode(&self, s__: &m
 impl sdk__::typed::FromValid for KbInsertPageLinkRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { base: match v__.get("base") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_u64()?), ::core::option::Option::None => ::core::option::Option::None }, block: <Id as sdk__::typed::FromValid>::from_valid(v__.get("block")?)?, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, pos: <u32>::try_from((v__.get("pos")?).as_u64()?).ok()?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, target: <Id as sdk__::typed::FromValid>::from_valid(v__.get("target")?)?, }) } }
 impl sdk__::wipe::Wipe for KbInsertPageLinkRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.base { sdk__::wipe::Wipe::wipe(x1__); } self.base = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.block); sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.pos); sdk__::wipe::Wipe::wipe(&mut self.space); sdk__::wipe::Wipe::wipe(&mut self.target); } }
 impl sdk__::typed::Typed for KbInsertPageLinkRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertPageLinkRequest } }
-pub static S__KbInsertPageLinkRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__387);
+pub static S__KbInsertPageLinkRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__395);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbInsertPageLinkResponse {
     Map(KbInsertPageLinkResponse_Map),
@@ -1636,7 +1662,7 @@ impl sdk__::typed::Encode for KbInsertPageLinkResponse { fn encode(&self, s__: &
 impl sdk__::typed::FromValid for KbInsertPageLinkResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbInsertPageLinkResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbInsertPageLinkResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbInsertPageLinkResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbInsertPageLinkResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbInsertPageLinkResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertPageLinkResponse } }
-pub static S__KbInsertPageLinkResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__388, &P__392);
+pub static S__KbInsertPageLinkResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__396, &P__400);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbInsertPageLinkResponse_Map {
 }
@@ -1644,7 +1670,7 @@ impl sdk__::typed::Encode for KbInsertPageLinkResponse_Map { fn encode(&self, s_
 impl sdk__::typed::FromValid for KbInsertPageLinkResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbInsertPageLinkResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbInsertPageLinkResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertPageLinkResponse_Map } }
-static S__KbInsertPageLinkResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__393);
+static S__KbInsertPageLinkResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__401);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbInsertPageLinkResponse_MapFailure {
     pub failure: Failure,
@@ -1653,7 +1679,7 @@ impl sdk__::typed::Encode for KbInsertPageLinkResponse_MapFailure { fn encode(&s
 impl sdk__::typed::FromValid for KbInsertPageLinkResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbInsertPageLinkResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbInsertPageLinkResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertPageLinkResponse_MapFailure } }
-static S__KbInsertPageLinkResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__394);
+static S__KbInsertPageLinkResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__402);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbInsertTableRequest {
     pub base: ::core::option::Option<u64>,
@@ -1666,7 +1692,7 @@ impl sdk__::typed::Encode for KbInsertTableRequest { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for KbInsertTableRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { base: match v__.get("base") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_u64()?), ::core::option::Option::None => ::core::option::Option::None }, block: <Id as sdk__::typed::FromValid>::from_valid(v__.get("block")?)?, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, pos: <u32>::try_from((v__.get("pos")?).as_u64()?).ok()?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbInsertTableRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.base { sdk__::wipe::Wipe::wipe(x1__); } self.base = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.block); sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.pos); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbInsertTableRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertTableRequest } }
-pub static S__KbInsertTableRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__395);
+pub static S__KbInsertTableRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__403);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbInsertTableResponse {
     Map(KbInsertTableResponse_Map),
@@ -1676,7 +1702,7 @@ impl sdk__::typed::Encode for KbInsertTableResponse { fn encode(&self, s__: &mut
 impl sdk__::typed::FromValid for KbInsertTableResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbInsertTableResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbInsertTableResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbInsertTableResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbInsertTableResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbInsertTableResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertTableResponse } }
-pub static S__KbInsertTableResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__396, &P__400);
+pub static S__KbInsertTableResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__404, &P__408);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbInsertTableResponse_Map {
 }
@@ -1684,7 +1710,7 @@ impl sdk__::typed::Encode for KbInsertTableResponse_Map { fn encode(&self, s__: 
 impl sdk__::typed::FromValid for KbInsertTableResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbInsertTableResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbInsertTableResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertTableResponse_Map } }
-static S__KbInsertTableResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__401);
+static S__KbInsertTableResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__409);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbInsertTableResponse_MapFailure {
     pub failure: Failure,
@@ -1693,7 +1719,7 @@ impl sdk__::typed::Encode for KbInsertTableResponse_MapFailure { fn encode(&self
 impl sdk__::typed::FromValid for KbInsertTableResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbInsertTableResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbInsertTableResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertTableResponse_MapFailure } }
-static S__KbInsertTableResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__402);
+static S__KbInsertTableResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__410);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbJoinBlockRequest {
     pub base: ::core::option::Option<u64>,
@@ -1707,7 +1733,7 @@ impl sdk__::typed::Encode for KbJoinBlockRequest { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for KbJoinBlockRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { base: match v__.get("base") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_u64()?), ::core::option::Option::None => ::core::option::Option::None }, block: <Id as sdk__::typed::FromValid>::from_valid(v__.get("block")?)?, into: <Id as sdk__::typed::FromValid>::from_valid(v__.get("into")?)?, into_base: match v__.get("into_base") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_u64()?), ::core::option::Option::None => ::core::option::Option::None }, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbJoinBlockRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.base { sdk__::wipe::Wipe::wipe(x1__); } self.base = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.block); sdk__::wipe::Wipe::wipe(&mut self.into); if let ::core::option::Option::Some(x1__) = &mut self.into_base { sdk__::wipe::Wipe::wipe(x1__); } self.into_base = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbJoinBlockRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbJoinBlockRequest } }
-pub static S__KbJoinBlockRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__403);
+pub static S__KbJoinBlockRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__411);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbJoinBlockResponse {
     MapRev(KbJoinBlockResponse_MapRev),
@@ -1717,7 +1743,7 @@ impl sdk__::typed::Encode for KbJoinBlockResponse { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for KbJoinBlockResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbJoinBlockResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapRev(<KbJoinBlockResponse_MapRev as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbJoinBlockResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbJoinBlockResponse { fn wipe(&mut self) { match self { Self::MapRev(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbJoinBlockResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbJoinBlockResponse } }
-pub static S__KbJoinBlockResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__404, &P__408);
+pub static S__KbJoinBlockResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__412, &P__416);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbJoinBlockResponse_MapRev {
     pub rev: u64,
@@ -1726,7 +1752,7 @@ impl sdk__::typed::Encode for KbJoinBlockResponse_MapRev { fn encode(&self, s__:
 impl sdk__::typed::FromValid for KbJoinBlockResponse_MapRev { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { rev: (v__.get("rev")?).as_u64()?, }) } }
 impl sdk__::wipe::Wipe for KbJoinBlockResponse_MapRev { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.rev); } }
 impl sdk__::typed::Typed for KbJoinBlockResponse_MapRev { fn schema() -> &'static sdk__::schema::Node { &S__KbJoinBlockResponse_MapRev } }
-static S__KbJoinBlockResponse_MapRev: sdk__::schema::Node = sdk__::schema::Node::Map(&F__409);
+static S__KbJoinBlockResponse_MapRev: sdk__::schema::Node = sdk__::schema::Node::Map(&F__417);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbJoinBlockResponse_MapFailure {
     pub failure: Failure,
@@ -1735,7 +1761,7 @@ impl sdk__::typed::Encode for KbJoinBlockResponse_MapFailure { fn encode(&self, 
 impl sdk__::typed::FromValid for KbJoinBlockResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbJoinBlockResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbJoinBlockResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbJoinBlockResponse_MapFailure } }
-static S__KbJoinBlockResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__410);
+static S__KbJoinBlockResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__418);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbLeaf {
     pub block: KbBlock,
@@ -1750,7 +1776,7 @@ impl sdk__::typed::Encode for KbLeaf { fn encode(&self, s__: &mut dyn sdk__::cbo
 impl sdk__::typed::FromValid for KbLeaf { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { block: <KbBlock as sdk__::typed::FromValid>::from_valid(v__.get("block")?)?, embeds: { let xs1__ = (v__.get("embeds")?).as_array()?; let mut o1__: ::std::vec::Vec<KbEmbed> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<KbEmbed as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, kind: ::std::string::String::from((v__.get("kind")?).as_str()?), number: <u32>::try_from((v__.get("number")?).as_u64()?).ok()?, rev: (v__.get("rev")?).as_u64()?, spans: { let xs1__ = (v__.get("spans")?).as_array()?; let mut o1__: ::std::vec::Vec<Span> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<Span as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, text: ::std::string::String::from((v__.get("text")?).as_str()?), }) } }
 impl sdk__::wipe::Wipe for KbLeaf { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.block); { let l1__ = &mut self.embeds; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } sdk__::wipe::Wipe::wipe(&mut self.kind); sdk__::wipe::Wipe::wipe(&mut self.number); sdk__::wipe::Wipe::wipe(&mut self.rev); { let l1__ = &mut self.spans; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } sdk__::wipe::Wipe::wipe(&mut self.text); } }
 impl sdk__::typed::Typed for KbLeaf { fn schema() -> &'static sdk__::schema::Node { &S__KbLeaf } }
-pub static S__KbLeaf: sdk__::schema::Node = sdk__::schema::Node::Map(&F__413);
+pub static S__KbLeaf: sdk__::schema::Node = sdk__::schema::Node::Map(&F__421);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMakeHeadingRequest {
     pub block: Id,
@@ -1761,7 +1787,7 @@ impl sdk__::typed::Encode for KbMakeHeadingRequest { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for KbMakeHeadingRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { block: <Id as sdk__::typed::FromValid>::from_valid(v__.get("block")?)?, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbMakeHeadingRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.block); sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbMakeHeadingRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbMakeHeadingRequest } }
-pub static S__KbMakeHeadingRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__414);
+pub static S__KbMakeHeadingRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__422);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbMakeHeadingResponse {
     Map(KbMakeHeadingResponse_Map),
@@ -1771,7 +1797,7 @@ impl sdk__::typed::Encode for KbMakeHeadingResponse { fn encode(&self, s__: &mut
 impl sdk__::typed::FromValid for KbMakeHeadingResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbMakeHeadingResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbMakeHeadingResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbMakeHeadingResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbMakeHeadingResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbMakeHeadingResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbMakeHeadingResponse } }
-pub static S__KbMakeHeadingResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__415, &P__419);
+pub static S__KbMakeHeadingResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__423, &P__427);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMakeHeadingResponse_Map {
 }
@@ -1779,7 +1805,7 @@ impl sdk__::typed::Encode for KbMakeHeadingResponse_Map { fn encode(&self, s__: 
 impl sdk__::typed::FromValid for KbMakeHeadingResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbMakeHeadingResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbMakeHeadingResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbMakeHeadingResponse_Map } }
-static S__KbMakeHeadingResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__420);
+static S__KbMakeHeadingResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__428);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMakeHeadingResponse_MapFailure {
     pub failure: Failure,
@@ -1788,7 +1814,7 @@ impl sdk__::typed::Encode for KbMakeHeadingResponse_MapFailure { fn encode(&self
 impl sdk__::typed::FromValid for KbMakeHeadingResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbMakeHeadingResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbMakeHeadingResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbMakeHeadingResponse_MapFailure } }
-static S__KbMakeHeadingResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__421);
+static S__KbMakeHeadingResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__429);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMakeRegionRequest {
     pub block: Id,
@@ -1800,7 +1826,7 @@ impl sdk__::typed::Encode for KbMakeRegionRequest { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for KbMakeRegionRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { block: <Id as sdk__::typed::FromValid>::from_valid(v__.get("block")?)?, kind: <KbMakeRegionRequest_Kind as sdk__::typed::FromValid>::from_valid(v__.get("kind")?)?, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbMakeRegionRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.block); sdk__::wipe::Wipe::wipe(&mut self.kind); sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbMakeRegionRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbMakeRegionRequest } }
-pub static S__KbMakeRegionRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__422);
+pub static S__KbMakeRegionRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__430);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbMakeRegionRequest_Kind {
     Eqblock,
@@ -1810,7 +1836,7 @@ impl sdk__::typed::Encode for KbMakeRegionRequest_Kind { fn encode(&self, s__: &
 impl sdk__::typed::FromValid for KbMakeRegionRequest_Kind { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbMakeRegionRequest_Kind, v__)? { 0 => ::core::option::Option::Some(Self::Eqblock), 1 => ::core::option::Option::Some(Self::Codeblock), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbMakeRegionRequest_Kind { fn wipe(&mut self) { match self { Self::Eqblock => {} Self::Codeblock => {} }} }
 impl sdk__::typed::Typed for KbMakeRegionRequest_Kind { fn schema() -> &'static sdk__::schema::Node { &S__KbMakeRegionRequest_Kind } }
-static S__KbMakeRegionRequest_Kind: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__425, &P__429);
+static S__KbMakeRegionRequest_Kind: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__433, &P__437);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbMakeRegionResponse {
     Map(KbMakeRegionResponse_Map),
@@ -1820,7 +1846,7 @@ impl sdk__::typed::Encode for KbMakeRegionResponse { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for KbMakeRegionResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbMakeRegionResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbMakeRegionResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbMakeRegionResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbMakeRegionResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbMakeRegionResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbMakeRegionResponse } }
-pub static S__KbMakeRegionResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__430, &P__434);
+pub static S__KbMakeRegionResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__438, &P__442);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMakeRegionResponse_Map {
 }
@@ -1828,7 +1854,7 @@ impl sdk__::typed::Encode for KbMakeRegionResponse_Map { fn encode(&self, s__: &
 impl sdk__::typed::FromValid for KbMakeRegionResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbMakeRegionResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbMakeRegionResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbMakeRegionResponse_Map } }
-static S__KbMakeRegionResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__435);
+static S__KbMakeRegionResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__443);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMakeRegionResponse_MapFailure {
     pub failure: Failure,
@@ -1837,7 +1863,7 @@ impl sdk__::typed::Encode for KbMakeRegionResponse_MapFailure { fn encode(&self,
 impl sdk__::typed::FromValid for KbMakeRegionResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbMakeRegionResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbMakeRegionResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbMakeRegionResponse_MapFailure } }
-static S__KbMakeRegionResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__436);
+static S__KbMakeRegionResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__444);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMarkReadyRequest {
     pub author: ::core::option::Option<sdk__::typed::BoundedText<0, 64>>,
@@ -1849,7 +1875,7 @@ impl sdk__::typed::Encode for KbMarkReadyRequest { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for KbMarkReadyRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { author: match v__.get("author") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<sdk__::typed::BoundedText<0, 64>>::new((x1__).as_str()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, note: match v__.get("note") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<sdk__::typed::BoundedText<0, 1024>>::new((x1__).as_str()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbMarkReadyRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.author { sdk__::wipe::Wipe::wipe(x1__); } self.author = ::core::option::Option::None; if let ::core::option::Option::Some(x1__) = &mut self.note { sdk__::wipe::Wipe::wipe(x1__); } self.note = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbMarkReadyRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbMarkReadyRequest } }
-pub static S__KbMarkReadyRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__439);
+pub static S__KbMarkReadyRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__447);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbMarkReadyResponse {
     MapFailure(KbMarkReadyResponse_MapFailure),
@@ -1859,7 +1885,7 @@ impl sdk__::typed::Encode for KbMarkReadyResponse { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for KbMarkReadyResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbMarkReadyResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapFailure(<KbMarkReadyResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapVersion(<KbMarkReadyResponse_MapVersion as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbMarkReadyResponse { fn wipe(&mut self) { match self { Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapVersion(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbMarkReadyResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbMarkReadyResponse } }
-pub static S__KbMarkReadyResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__440, &P__444);
+pub static S__KbMarkReadyResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__448, &P__452);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMarkReadyResponse_MapFailure {
     pub failure: Failure,
@@ -1868,7 +1894,7 @@ impl sdk__::typed::Encode for KbMarkReadyResponse_MapFailure { fn encode(&self, 
 impl sdk__::typed::FromValid for KbMarkReadyResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbMarkReadyResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbMarkReadyResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbMarkReadyResponse_MapFailure } }
-static S__KbMarkReadyResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__445);
+static S__KbMarkReadyResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__453);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMarkReadyResponse_MapVersion {
     pub version: Id,
@@ -1877,7 +1903,7 @@ impl sdk__::typed::Encode for KbMarkReadyResponse_MapVersion { fn encode(&self, 
 impl sdk__::typed::FromValid for KbMarkReadyResponse_MapVersion { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { version: <Id as sdk__::typed::FromValid>::from_valid(v__.get("version")?)?, }) } }
 impl sdk__::wipe::Wipe for KbMarkReadyResponse_MapVersion { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.version); } }
 impl sdk__::typed::Typed for KbMarkReadyResponse_MapVersion { fn schema() -> &'static sdk__::schema::Node { &S__KbMarkReadyResponse_MapVersion } }
-static S__KbMarkReadyResponse_MapVersion: sdk__::schema::Node = sdk__::schema::Node::Map(&F__446);
+static S__KbMarkReadyResponse_MapVersion: sdk__::schema::Node = sdk__::schema::Node::Map(&F__454);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMarkRequest {
     pub base: ::core::option::Option<u64>,
@@ -1893,7 +1919,7 @@ impl sdk__::typed::Encode for KbMarkRequest { fn encode(&self, s__: &mut dyn sdk
 impl sdk__::typed::FromValid for KbMarkRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { base: match v__.get("base") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_u64()?), ::core::option::Option::None => ::core::option::Option::None }, block: <Id as sdk__::typed::FromValid>::from_valid(v__.get("block")?)?, end: <u32>::try_from((v__.get("end")?).as_u64()?).ok()?, kind: <sdk__::typed::BoundedText<1, 1024>>::new((v__.get("kind")?).as_str()?).ok()?, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, start: <u32>::try_from((v__.get("start")?).as_u64()?).ok()?, value: <sdk__::typed::BoundedText<0, 65536>>::new((v__.get("value")?).as_str()?).ok()?, }) } }
 impl sdk__::wipe::Wipe for KbMarkRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.base { sdk__::wipe::Wipe::wipe(x1__); } self.base = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.block); sdk__::wipe::Wipe::wipe(&mut self.end); sdk__::wipe::Wipe::wipe(&mut self.kind); sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); sdk__::wipe::Wipe::wipe(&mut self.start); sdk__::wipe::Wipe::wipe(&mut self.value); } }
 impl sdk__::typed::Typed for KbMarkRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbMarkRequest } }
-pub static S__KbMarkRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__449);
+pub static S__KbMarkRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__457);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbMarkResponse {
     Map(KbMarkResponse_Map),
@@ -1903,7 +1929,7 @@ impl sdk__::typed::Encode for KbMarkResponse { fn encode(&self, s__: &mut dyn sd
 impl sdk__::typed::FromValid for KbMarkResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbMarkResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbMarkResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbMarkResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbMarkResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbMarkResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbMarkResponse } }
-pub static S__KbMarkResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__450, &P__454);
+pub static S__KbMarkResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__458, &P__462);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMarkResponse_Map {
 }
@@ -1911,7 +1937,7 @@ impl sdk__::typed::Encode for KbMarkResponse_Map { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for KbMarkResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbMarkResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbMarkResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbMarkResponse_Map } }
-static S__KbMarkResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__455);
+static S__KbMarkResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__463);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMarkResponse_MapFailure {
     pub failure: Failure,
@@ -1920,7 +1946,7 @@ impl sdk__::typed::Encode for KbMarkResponse_MapFailure { fn encode(&self, s__: 
 impl sdk__::typed::FromValid for KbMarkResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbMarkResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbMarkResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbMarkResponse_MapFailure } }
-static S__KbMarkResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__456);
+static S__KbMarkResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__464);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMessage {
     pub author: ::std::string::String,
@@ -1930,7 +1956,7 @@ impl sdk__::typed::Encode for KbMessage { fn encode(&self, s__: &mut dyn sdk__::
 impl sdk__::typed::FromValid for KbMessage { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { author: ::std::string::String::from((v__.get("author")?).as_str()?), text: ::std::string::String::from((v__.get("text")?).as_str()?), }) } }
 impl sdk__::wipe::Wipe for KbMessage { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.author); sdk__::wipe::Wipe::wipe(&mut self.text); } }
 impl sdk__::typed::Typed for KbMessage { fn schema() -> &'static sdk__::schema::Node { &S__KbMessage } }
-pub static S__KbMessage: sdk__::schema::Node = sdk__::schema::Node::Map(&F__457);
+pub static S__KbMessage: sdk__::schema::Node = sdk__::schema::Node::Map(&F__465);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMoveBlockRequest {
     pub block: Id,
@@ -1942,7 +1968,7 @@ impl sdk__::typed::Encode for KbMoveBlockRequest { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for KbMoveBlockRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { block: <Id as sdk__::typed::FromValid>::from_valid(v__.get("block")?)?, delta: <i32>::try_from((v__.get("delta")?).as_i64()?).ok()?, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbMoveBlockRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.block); sdk__::wipe::Wipe::wipe(&mut self.delta); sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbMoveBlockRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbMoveBlockRequest } }
-pub static S__KbMoveBlockRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__458);
+pub static S__KbMoveBlockRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__466);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbMoveBlockResponse {
     Map(KbMoveBlockResponse_Map),
@@ -1952,7 +1978,7 @@ impl sdk__::typed::Encode for KbMoveBlockResponse { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for KbMoveBlockResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbMoveBlockResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbMoveBlockResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbMoveBlockResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbMoveBlockResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbMoveBlockResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbMoveBlockResponse } }
-pub static S__KbMoveBlockResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__459, &P__463);
+pub static S__KbMoveBlockResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__467, &P__471);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMoveBlockResponse_Map {
     pub focus: ::core::option::Option<KbFocus>,
@@ -1961,7 +1987,7 @@ impl sdk__::typed::Encode for KbMoveBlockResponse_Map { fn encode(&self, s__: &m
 impl sdk__::typed::FromValid for KbMoveBlockResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { focus: match v__.get("focus") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<KbFocus as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, }) } }
 impl sdk__::wipe::Wipe for KbMoveBlockResponse_Map { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.focus { sdk__::wipe::Wipe::wipe(x1__); } self.focus = ::core::option::Option::None; } }
 impl sdk__::typed::Typed for KbMoveBlockResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbMoveBlockResponse_Map } }
-static S__KbMoveBlockResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__464);
+static S__KbMoveBlockResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__472);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMoveBlockResponse_MapFailure {
     pub failure: Failure,
@@ -1970,7 +1996,7 @@ impl sdk__::typed::Encode for KbMoveBlockResponse_MapFailure { fn encode(&self, 
 impl sdk__::typed::FromValid for KbMoveBlockResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbMoveBlockResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbMoveBlockResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbMoveBlockResponse_MapFailure } }
-static S__KbMoveBlockResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__465);
+static S__KbMoveBlockResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__473);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMovePageRequest {
     pub page: Id,
@@ -1982,7 +2008,7 @@ impl sdk__::typed::Encode for KbMovePageRequest { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for KbMovePageRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, target: <Id as sdk__::typed::FromValid>::from_valid(v__.get("target")?)?, zone: <KbMovePageRequest_Zone as sdk__::typed::FromValid>::from_valid(v__.get("zone")?)?, }) } }
 impl sdk__::wipe::Wipe for KbMovePageRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); sdk__::wipe::Wipe::wipe(&mut self.target); sdk__::wipe::Wipe::wipe(&mut self.zone); } }
 impl sdk__::typed::Typed for KbMovePageRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbMovePageRequest } }
-pub static S__KbMovePageRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__466);
+pub static S__KbMovePageRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__474);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbMovePageRequest_Zone {
     Into,
@@ -1993,7 +2019,7 @@ impl sdk__::typed::Encode for KbMovePageRequest_Zone { fn encode(&self, s__: &mu
 impl sdk__::typed::FromValid for KbMovePageRequest_Zone { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbMovePageRequest_Zone, v__)? { 0 => ::core::option::Option::Some(Self::Into), 1 => ::core::option::Option::Some(Self::Above), 2 => ::core::option::Option::Some(Self::Below), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbMovePageRequest_Zone { fn wipe(&mut self) { match self { Self::Into => {} Self::Above => {} Self::Below => {} }} }
 impl sdk__::typed::Typed for KbMovePageRequest_Zone { fn schema() -> &'static sdk__::schema::Node { &S__KbMovePageRequest_Zone } }
-static S__KbMovePageRequest_Zone: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__470, &P__475);
+static S__KbMovePageRequest_Zone: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__478, &P__483);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbMovePageResponse {
     Map(KbMovePageResponse_Map),
@@ -2003,7 +2029,7 @@ impl sdk__::typed::Encode for KbMovePageResponse { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for KbMovePageResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbMovePageResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbMovePageResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbMovePageResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbMovePageResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbMovePageResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbMovePageResponse } }
-pub static S__KbMovePageResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__476, &P__480);
+pub static S__KbMovePageResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__484, &P__488);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMovePageResponse_Map {
 }
@@ -2011,7 +2037,7 @@ impl sdk__::typed::Encode for KbMovePageResponse_Map { fn encode(&self, s__: &mu
 impl sdk__::typed::FromValid for KbMovePageResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbMovePageResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbMovePageResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbMovePageResponse_Map } }
-static S__KbMovePageResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__481);
+static S__KbMovePageResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__489);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbMovePageResponse_MapFailure {
     pub failure: Failure,
@@ -2020,7 +2046,7 @@ impl sdk__::typed::Encode for KbMovePageResponse_MapFailure { fn encode(&self, s
 impl sdk__::typed::FromValid for KbMovePageResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbMovePageResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbMovePageResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbMovePageResponse_MapFailure } }
-static S__KbMovePageResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__482);
+static S__KbMovePageResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__490);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbNode {
     MapLeaf(KbNode_MapLeaf),
@@ -2030,7 +2056,7 @@ impl sdk__::typed::Encode for KbNode { fn encode(&self, s__: &mut dyn sdk__::cbo
 impl sdk__::typed::FromValid for KbNode { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbNode, v__)? { 0 => ::core::option::Option::Some(Self::MapLeaf(<KbNode_MapLeaf as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapChildrenContainer(<KbNode_MapChildrenContainer as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbNode { fn wipe(&mut self) { match self { Self::MapLeaf(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapChildrenContainer(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbNode { fn schema() -> &'static sdk__::schema::Node { &S__KbNode } }
-pub static S__KbNode: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__483, &P__487);
+pub static S__KbNode: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__491, &P__495);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbNode_MapLeaf {
     pub leaf: KbLeaf,
@@ -2039,7 +2065,7 @@ impl sdk__::typed::Encode for KbNode_MapLeaf { fn encode(&self, s__: &mut dyn sd
 impl sdk__::typed::FromValid for KbNode_MapLeaf { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { leaf: <KbLeaf as sdk__::typed::FromValid>::from_valid(v__.get("leaf")?)?, }) } }
 impl sdk__::wipe::Wipe for KbNode_MapLeaf { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.leaf); } }
 impl sdk__::typed::Typed for KbNode_MapLeaf { fn schema() -> &'static sdk__::schema::Node { &S__KbNode_MapLeaf } }
-static S__KbNode_MapLeaf: sdk__::schema::Node = sdk__::schema::Node::Map(&F__488);
+static S__KbNode_MapLeaf: sdk__::schema::Node = sdk__::schema::Node::Map(&F__496);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbNode_MapChildrenContainer {
     pub children: ::std::vec::Vec<KbNode>,
@@ -2049,7 +2075,7 @@ impl sdk__::typed::Encode for KbNode_MapChildrenContainer { fn encode(&self, s__
 impl sdk__::typed::FromValid for KbNode_MapChildrenContainer { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { children: { let xs1__ = (v__.get("children")?).as_array()?; let mut o1__: ::std::vec::Vec<KbNode> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<KbNode as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, container: <KbBlock as sdk__::typed::FromValid>::from_valid(v__.get("container")?)?, }) } }
 impl sdk__::wipe::Wipe for KbNode_MapChildrenContainer { fn wipe(&mut self) { { let l1__ = &mut self.children; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } sdk__::wipe::Wipe::wipe(&mut self.container); } }
 impl sdk__::typed::Typed for KbNode_MapChildrenContainer { fn schema() -> &'static sdk__::schema::Node { &S__KbNode_MapChildrenContainer } }
-static S__KbNode_MapChildrenContainer: sdk__::schema::Node = sdk__::schema::Node::Map(&F__490);
+static S__KbNode_MapChildrenContainer: sdk__::schema::Node = sdk__::schema::Node::Map(&F__498);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbOpenBlockRequest {
     pub after: ::core::option::Option<Id>,
@@ -2061,7 +2087,7 @@ impl sdk__::typed::Encode for KbOpenBlockRequest { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for KbOpenBlockRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { after: match v__.get("after") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, origin: <Id as sdk__::typed::FromValid>::from_valid(v__.get("origin")?)?, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbOpenBlockRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.after { sdk__::wipe::Wipe::wipe(x1__); } self.after = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.origin); sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbOpenBlockRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbOpenBlockRequest } }
-pub static S__KbOpenBlockRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__491);
+pub static S__KbOpenBlockRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__499);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbOpenBlockResponse {
     MapBlock(KbOpenBlockResponse_MapBlock),
@@ -2071,7 +2097,7 @@ impl sdk__::typed::Encode for KbOpenBlockResponse { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for KbOpenBlockResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbOpenBlockResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapBlock(<KbOpenBlockResponse_MapBlock as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbOpenBlockResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbOpenBlockResponse { fn wipe(&mut self) { match self { Self::MapBlock(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbOpenBlockResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbOpenBlockResponse } }
-pub static S__KbOpenBlockResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__492, &P__496);
+pub static S__KbOpenBlockResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__500, &P__504);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbOpenBlockResponse_MapBlock {
     pub block: Id,
@@ -2080,7 +2106,7 @@ impl sdk__::typed::Encode for KbOpenBlockResponse_MapBlock { fn encode(&self, s_
 impl sdk__::typed::FromValid for KbOpenBlockResponse_MapBlock { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { block: <Id as sdk__::typed::FromValid>::from_valid(v__.get("block")?)?, }) } }
 impl sdk__::wipe::Wipe for KbOpenBlockResponse_MapBlock { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.block); } }
 impl sdk__::typed::Typed for KbOpenBlockResponse_MapBlock { fn schema() -> &'static sdk__::schema::Node { &S__KbOpenBlockResponse_MapBlock } }
-static S__KbOpenBlockResponse_MapBlock: sdk__::schema::Node = sdk__::schema::Node::Map(&F__497);
+static S__KbOpenBlockResponse_MapBlock: sdk__::schema::Node = sdk__::schema::Node::Map(&F__505);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbOpenBlockResponse_MapFailure {
     pub failure: Failure,
@@ -2089,7 +2115,7 @@ impl sdk__::typed::Encode for KbOpenBlockResponse_MapFailure { fn encode(&self, 
 impl sdk__::typed::FromValid for KbOpenBlockResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbOpenBlockResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbOpenBlockResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbOpenBlockResponse_MapFailure } }
-static S__KbOpenBlockResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__498);
+static S__KbOpenBlockResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__506);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbOpenPageRequest {
     pub page: Id,
@@ -2099,7 +2125,7 @@ impl sdk__::typed::Encode for KbOpenPageRequest { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for KbOpenPageRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbOpenPageRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbOpenPageRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbOpenPageRequest } }
-pub static S__KbOpenPageRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__499);
+pub static S__KbOpenPageRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__507);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbOpenPageResponse {
     Map(KbOpenPageResponse_Map),
@@ -2109,7 +2135,7 @@ impl sdk__::typed::Encode for KbOpenPageResponse { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for KbOpenPageResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbOpenPageResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbOpenPageResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbOpenPageResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbOpenPageResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbOpenPageResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbOpenPageResponse } }
-pub static S__KbOpenPageResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__500, &P__504);
+pub static S__KbOpenPageResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__508, &P__512);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbOpenPageResponse_Map {
 }
@@ -2117,7 +2143,7 @@ impl sdk__::typed::Encode for KbOpenPageResponse_Map { fn encode(&self, s__: &mu
 impl sdk__::typed::FromValid for KbOpenPageResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbOpenPageResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbOpenPageResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbOpenPageResponse_Map } }
-static S__KbOpenPageResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__505);
+static S__KbOpenPageResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__513);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbOpenPageResponse_MapFailure {
     pub failure: Failure,
@@ -2126,7 +2152,7 @@ impl sdk__::typed::Encode for KbOpenPageResponse_MapFailure { fn encode(&self, s
 impl sdk__::typed::FromValid for KbOpenPageResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbOpenPageResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbOpenPageResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbOpenPageResponse_MapFailure } }
-static S__KbOpenPageResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__506);
+static S__KbOpenPageResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__514);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbOutlineLine {
     pub artifact: ::core::option::Option<Id>,
@@ -2138,7 +2164,7 @@ impl sdk__::typed::Encode for KbOutlineLine { fn encode(&self, s__: &mut dyn sdk
 impl sdk__::typed::FromValid for KbOutlineLine { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { artifact: match v__.get("artifact") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, children: match v__.get("children") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some({ let xs2__ = (x1__).as_array()?; let mut o2__: ::std::vec::Vec<KbOutlineLine> = ::std::vec::Vec::with_capacity(xs2__.len()); for x2__ in xs2__ { o2__.push(<KbOutlineLine as sdk__::typed::FromValid>::from_valid(x2__)?); } o2__ }), ::core::option::Option::None => ::core::option::Option::None }, kind: <KbOutlineLine_Kind as sdk__::typed::FromValid>::from_valid(v__.get("kind")?)?, text: ::std::string::String::from((v__.get("text")?).as_str()?), }) } }
 impl sdk__::wipe::Wipe for KbOutlineLine { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.artifact { sdk__::wipe::Wipe::wipe(x1__); } self.artifact = ::core::option::Option::None; if let ::core::option::Option::Some(x1__) = &mut self.children { { let l2__ = x1__; for x2__ in l2__.iter_mut() { sdk__::wipe::Wipe::wipe(x2__); } sdk__::typed::wipe_storage(l2__); } } self.children = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.kind); sdk__::wipe::Wipe::wipe(&mut self.text); } }
 impl sdk__::typed::Typed for KbOutlineLine { fn schema() -> &'static sdk__::schema::Node { &S__KbOutlineLine } }
-pub static S__KbOutlineLine: sdk__::schema::Node = sdk__::schema::Node::Map(&F__508);
+pub static S__KbOutlineLine: sdk__::schema::Node = sdk__::schema::Node::Map(&F__516);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbOutlineLine_Kind {
     P,
@@ -2154,7 +2180,7 @@ impl sdk__::typed::Encode for KbOutlineLine_Kind { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for KbOutlineLine_Kind { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbOutlineLine_Kind, v__)? { 0 => ::core::option::Option::Some(Self::P), 1 => ::core::option::Option::Some(Self::H1), 2 => ::core::option::Option::Some(Self::H2), 3 => ::core::option::Option::Some(Self::Li), 4 => ::core::option::Option::Some(Self::Col), 5 => ::core::option::Option::Some(Self::Img), 6 => ::core::option::Option::Some(Self::Row), 7 => ::core::option::Option::Some(Self::Code), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbOutlineLine_Kind { fn wipe(&mut self) { match self { Self::P => {} Self::H1 => {} Self::H2 => {} Self::Li => {} Self::Col => {} Self::Img => {} Self::Row => {} Self::Code => {} }} }
 impl sdk__::typed::Typed for KbOutlineLine_Kind { fn schema() -> &'static sdk__::schema::Node { &S__KbOutlineLine_Kind } }
-static S__KbOutlineLine_Kind: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__517, &P__527);
+static S__KbOutlineLine_Kind: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__525, &P__535);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPage {
     pub atom: ::core::option::Option<Id>,
@@ -2173,7 +2199,7 @@ impl sdk__::typed::Encode for KbPage { fn encode(&self, s__: &mut dyn sdk__::cbo
 impl sdk__::typed::FromValid for KbPage { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { atom: match v__.get("atom") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, conflicted: (v__.get("conflicted")?).as_bool()?, depth: <u32>::try_from((v__.get("depth")?).as_u64()?).ok()?, list_obj: match v__.get("list_obj") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, origin: <Id as sdk__::typed::FromValid>::from_valid(v__.get("origin")?)?, orphan: (v__.get("orphan")?).as_bool()?, parent: match v__.get("parent") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, raw_idx: match v__.get("raw_idx") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<u32>::try_from((x1__).as_u64()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, title: ::std::string::String::from((v__.get("title")?).as_str()?), title_conflict: { let xs1__ = (v__.get("title_conflict")?).as_array()?; let mut o1__: ::std::vec::Vec<::std::string::String> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(::std::string::String::from((x1__).as_str()?)); } o1__ }, }) } }
 impl sdk__::wipe::Wipe for KbPage { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.atom { sdk__::wipe::Wipe::wipe(x1__); } self.atom = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.conflicted); sdk__::wipe::Wipe::wipe(&mut self.depth); if let ::core::option::Option::Some(x1__) = &mut self.list_obj { sdk__::wipe::Wipe::wipe(x1__); } self.list_obj = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.obj); sdk__::wipe::Wipe::wipe(&mut self.origin); sdk__::wipe::Wipe::wipe(&mut self.orphan); if let ::core::option::Option::Some(x1__) = &mut self.parent { sdk__::wipe::Wipe::wipe(x1__); } self.parent = ::core::option::Option::None; if let ::core::option::Option::Some(x1__) = &mut self.raw_idx { sdk__::wipe::Wipe::wipe(x1__); } self.raw_idx = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.title); { let l1__ = &mut self.title_conflict; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } } }
 impl sdk__::typed::Typed for KbPage { fn schema() -> &'static sdk__::schema::Node { &S__KbPage } }
-pub static S__KbPage: sdk__::schema::Node = sdk__::schema::Node::Map(&F__529);
+pub static S__KbPage: sdk__::schema::Node = sdk__::schema::Node::Map(&F__537);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageBlocksRequest {
     pub page: Id,
@@ -2184,7 +2210,7 @@ impl sdk__::typed::Encode for KbPageBlocksRequest { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for KbPageBlocksRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, version: match v__.get("version") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, }) } }
 impl sdk__::wipe::Wipe for KbPageBlocksRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); if let ::core::option::Option::Some(x1__) = &mut self.version { sdk__::wipe::Wipe::wipe(x1__); } self.version = ::core::option::Option::None; } }
 impl sdk__::typed::Typed for KbPageBlocksRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbPageBlocksRequest } }
-pub static S__KbPageBlocksRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__530);
+pub static S__KbPageBlocksRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__538);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbPageBlocksResponse {
     MapPage(KbPageBlocksResponse_MapPage),
@@ -2194,7 +2220,7 @@ impl sdk__::typed::Encode for KbPageBlocksResponse { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for KbPageBlocksResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbPageBlocksResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapPage(<KbPageBlocksResponse_MapPage as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbPageBlocksResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbPageBlocksResponse { fn wipe(&mut self) { match self { Self::MapPage(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbPageBlocksResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbPageBlocksResponse } }
-pub static S__KbPageBlocksResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__531, &P__535);
+pub static S__KbPageBlocksResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__539, &P__543);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageBlocksResponse_MapPage {
     pub page: KbPageRender,
@@ -2203,7 +2229,7 @@ impl sdk__::typed::Encode for KbPageBlocksResponse_MapPage { fn encode(&self, s_
 impl sdk__::typed::FromValid for KbPageBlocksResponse_MapPage { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { page: <KbPageRender as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, }) } }
 impl sdk__::wipe::Wipe for KbPageBlocksResponse_MapPage { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.page); } }
 impl sdk__::typed::Typed for KbPageBlocksResponse_MapPage { fn schema() -> &'static sdk__::schema::Node { &S__KbPageBlocksResponse_MapPage } }
-static S__KbPageBlocksResponse_MapPage: sdk__::schema::Node = sdk__::schema::Node::Map(&F__536);
+static S__KbPageBlocksResponse_MapPage: sdk__::schema::Node = sdk__::schema::Node::Map(&F__544);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageBlocksResponse_MapFailure {
     pub failure: Failure,
@@ -2212,7 +2238,7 @@ impl sdk__::typed::Encode for KbPageBlocksResponse_MapFailure { fn encode(&self,
 impl sdk__::typed::FromValid for KbPageBlocksResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbPageBlocksResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbPageBlocksResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbPageBlocksResponse_MapFailure } }
-static S__KbPageBlocksResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__537);
+static S__KbPageBlocksResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__545);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageChangesRequest {
     pub from: ::core::option::Option<Id>,
@@ -2224,7 +2250,7 @@ impl sdk__::typed::Encode for KbPageChangesRequest { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for KbPageChangesRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { from: match v__.get("from") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, to: match v__.get("to") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, }) } }
 impl sdk__::wipe::Wipe for KbPageChangesRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.from { sdk__::wipe::Wipe::wipe(x1__); } self.from = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); if let ::core::option::Option::Some(x1__) = &mut self.to { sdk__::wipe::Wipe::wipe(x1__); } self.to = ::core::option::Option::None; } }
 impl sdk__::typed::Typed for KbPageChangesRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbPageChangesRequest } }
-pub static S__KbPageChangesRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__538);
+pub static S__KbPageChangesRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__546);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbPageChangesResponse {
     MapChanges(KbPageChangesResponse_MapChanges),
@@ -2234,7 +2260,7 @@ impl sdk__::typed::Encode for KbPageChangesResponse { fn encode(&self, s__: &mut
 impl sdk__::typed::FromValid for KbPageChangesResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbPageChangesResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapChanges(<KbPageChangesResponse_MapChanges as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbPageChangesResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbPageChangesResponse { fn wipe(&mut self) { match self { Self::MapChanges(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbPageChangesResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbPageChangesResponse } }
-pub static S__KbPageChangesResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__539, &P__543);
+pub static S__KbPageChangesResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__547, &P__551);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageChangesResponse_MapChanges {
     pub changes: ::std::vec::Vec<KbChange>,
@@ -2243,7 +2269,7 @@ impl sdk__::typed::Encode for KbPageChangesResponse_MapChanges { fn encode(&self
 impl sdk__::typed::FromValid for KbPageChangesResponse_MapChanges { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { changes: { let xs1__ = (v__.get("changes")?).as_array()?; let mut o1__: ::std::vec::Vec<KbChange> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<KbChange as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, }) } }
 impl sdk__::wipe::Wipe for KbPageChangesResponse_MapChanges { fn wipe(&mut self) { { let l1__ = &mut self.changes; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } } }
 impl sdk__::typed::Typed for KbPageChangesResponse_MapChanges { fn schema() -> &'static sdk__::schema::Node { &S__KbPageChangesResponse_MapChanges } }
-static S__KbPageChangesResponse_MapChanges: sdk__::schema::Node = sdk__::schema::Node::Map(&F__545);
+static S__KbPageChangesResponse_MapChanges: sdk__::schema::Node = sdk__::schema::Node::Map(&F__553);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageChangesResponse_MapFailure {
     pub failure: Failure,
@@ -2252,7 +2278,7 @@ impl sdk__::typed::Encode for KbPageChangesResponse_MapFailure { fn encode(&self
 impl sdk__::typed::FromValid for KbPageChangesResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbPageChangesResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbPageChangesResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbPageChangesResponse_MapFailure } }
-static S__KbPageChangesResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__546);
+static S__KbPageChangesResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__554);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageCommitsRequest {
     pub page: Id,
@@ -2262,7 +2288,7 @@ impl sdk__::typed::Encode for KbPageCommitsRequest { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for KbPageCommitsRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbPageCommitsRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbPageCommitsRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbPageCommitsRequest } }
-pub static S__KbPageCommitsRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__547);
+pub static S__KbPageCommitsRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__555);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbPageCommitsResponse {
     MapCommits(KbPageCommitsResponse_MapCommits),
@@ -2272,7 +2298,7 @@ impl sdk__::typed::Encode for KbPageCommitsResponse { fn encode(&self, s__: &mut
 impl sdk__::typed::FromValid for KbPageCommitsResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbPageCommitsResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapCommits(<KbPageCommitsResponse_MapCommits as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbPageCommitsResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbPageCommitsResponse { fn wipe(&mut self) { match self { Self::MapCommits(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbPageCommitsResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbPageCommitsResponse } }
-pub static S__KbPageCommitsResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__548, &P__552);
+pub static S__KbPageCommitsResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__556, &P__560);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageCommitsResponse_MapCommits {
     pub commits: ::std::vec::Vec<KbCommit>,
@@ -2281,7 +2307,7 @@ impl sdk__::typed::Encode for KbPageCommitsResponse_MapCommits { fn encode(&self
 impl sdk__::typed::FromValid for KbPageCommitsResponse_MapCommits { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { commits: { let xs1__ = (v__.get("commits")?).as_array()?; let mut o1__: ::std::vec::Vec<KbCommit> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<KbCommit as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, }) } }
 impl sdk__::wipe::Wipe for KbPageCommitsResponse_MapCommits { fn wipe(&mut self) { { let l1__ = &mut self.commits; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } } }
 impl sdk__::typed::Typed for KbPageCommitsResponse_MapCommits { fn schema() -> &'static sdk__::schema::Node { &S__KbPageCommitsResponse_MapCommits } }
-static S__KbPageCommitsResponse_MapCommits: sdk__::schema::Node = sdk__::schema::Node::Map(&F__554);
+static S__KbPageCommitsResponse_MapCommits: sdk__::schema::Node = sdk__::schema::Node::Map(&F__562);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageCommitsResponse_MapFailure {
     pub failure: Failure,
@@ -2290,7 +2316,7 @@ impl sdk__::typed::Encode for KbPageCommitsResponse_MapFailure { fn encode(&self
 impl sdk__::typed::FromValid for KbPageCommitsResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbPageCommitsResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbPageCommitsResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbPageCommitsResponse_MapFailure } }
-static S__KbPageCommitsResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__555);
+static S__KbPageCommitsResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__563);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageDagRequest {
     pub max_nodes: ::core::option::Option<u32>,
@@ -2301,7 +2327,7 @@ impl sdk__::typed::Encode for KbPageDagRequest { fn encode(&self, s__: &mut dyn 
 impl sdk__::typed::FromValid for KbPageDagRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { max_nodes: match v__.get("max_nodes") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<u32>::try_from((x1__).as_u64()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbPageDagRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.max_nodes { sdk__::wipe::Wipe::wipe(x1__); } self.max_nodes = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbPageDagRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbPageDagRequest } }
-pub static S__KbPageDagRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__556);
+pub static S__KbPageDagRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__564);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbPageDagResponse {
     MapDag(KbPageDagResponse_MapDag),
@@ -2311,7 +2337,7 @@ impl sdk__::typed::Encode for KbPageDagResponse { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for KbPageDagResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbPageDagResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapDag(<KbPageDagResponse_MapDag as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbPageDagResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbPageDagResponse { fn wipe(&mut self) { match self { Self::MapDag(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbPageDagResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbPageDagResponse } }
-pub static S__KbPageDagResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__557, &P__561);
+pub static S__KbPageDagResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__565, &P__569);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageDagResponse_MapDag {
     pub dag: KbDag,
@@ -2320,7 +2346,7 @@ impl sdk__::typed::Encode for KbPageDagResponse_MapDag { fn encode(&self, s__: &
 impl sdk__::typed::FromValid for KbPageDagResponse_MapDag { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { dag: <KbDag as sdk__::typed::FromValid>::from_valid(v__.get("dag")?)?, }) } }
 impl sdk__::wipe::Wipe for KbPageDagResponse_MapDag { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.dag); } }
 impl sdk__::typed::Typed for KbPageDagResponse_MapDag { fn schema() -> &'static sdk__::schema::Node { &S__KbPageDagResponse_MapDag } }
-static S__KbPageDagResponse_MapDag: sdk__::schema::Node = sdk__::schema::Node::Map(&F__562);
+static S__KbPageDagResponse_MapDag: sdk__::schema::Node = sdk__::schema::Node::Map(&F__570);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageDagResponse_MapFailure {
     pub failure: Failure,
@@ -2329,7 +2355,7 @@ impl sdk__::typed::Encode for KbPageDagResponse_MapFailure { fn encode(&self, s_
 impl sdk__::typed::FromValid for KbPageDagResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbPageDagResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbPageDagResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbPageDagResponse_MapFailure } }
-static S__KbPageDagResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__563);
+static S__KbPageDagResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__571);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageRender {
     pub body_obj: ::core::option::Option<Id>,
@@ -2343,7 +2369,7 @@ impl sdk__::typed::Encode for KbPageRender { fn encode(&self, s__: &mut dyn sdk_
 impl sdk__::typed::FromValid for KbPageRender { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { body_obj: match v__.get("body_obj") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, body_origin: match v__.get("body_origin") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, leaves: { let xs1__ = (v__.get("leaves")?).as_array()?; let mut o1__: ::std::vec::Vec<KbLeaf> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<KbLeaf as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, title: ::std::string::String::from((v__.get("title")?).as_str()?), title_conflict: { let xs1__ = (v__.get("title_conflict")?).as_array()?; let mut o1__: ::std::vec::Vec<::std::string::String> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(::std::string::String::from((x1__).as_str()?)); } o1__ }, tree: { let xs1__ = (v__.get("tree")?).as_array()?; let mut o1__: ::std::vec::Vec<KbNode> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<KbNode as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, }) } }
 impl sdk__::wipe::Wipe for KbPageRender { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.body_obj { sdk__::wipe::Wipe::wipe(x1__); } self.body_obj = ::core::option::Option::None; if let ::core::option::Option::Some(x1__) = &mut self.body_origin { sdk__::wipe::Wipe::wipe(x1__); } self.body_origin = ::core::option::Option::None; { let l1__ = &mut self.leaves; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } sdk__::wipe::Wipe::wipe(&mut self.title); { let l1__ = &mut self.title_conflict; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } { let l1__ = &mut self.tree; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } } }
 impl sdk__::typed::Typed for KbPageRender { fn schema() -> &'static sdk__::schema::Node { &S__KbPageRender } }
-pub static S__KbPageRender: sdk__::schema::Node = sdk__::schema::Node::Map(&F__567);
+pub static S__KbPageRender: sdk__::schema::Node = sdk__::schema::Node::Map(&F__575);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageReviewRequest {
     pub page: Id,
@@ -2353,7 +2379,7 @@ impl sdk__::typed::Encode for KbPageReviewRequest { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for KbPageReviewRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbPageReviewRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbPageReviewRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbPageReviewRequest } }
-pub static S__KbPageReviewRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__568);
+pub static S__KbPageReviewRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__576);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbPageReviewResponse {
     MapReview(KbPageReviewResponse_MapReview),
@@ -2363,7 +2389,7 @@ impl sdk__::typed::Encode for KbPageReviewResponse { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for KbPageReviewResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbPageReviewResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapReview(<KbPageReviewResponse_MapReview as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbPageReviewResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbPageReviewResponse { fn wipe(&mut self) { match self { Self::MapReview(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbPageReviewResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbPageReviewResponse } }
-pub static S__KbPageReviewResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__569, &P__573);
+pub static S__KbPageReviewResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__577, &P__581);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageReviewResponse_MapReview {
     pub review: KbReview,
@@ -2372,7 +2398,7 @@ impl sdk__::typed::Encode for KbPageReviewResponse_MapReview { fn encode(&self, 
 impl sdk__::typed::FromValid for KbPageReviewResponse_MapReview { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { review: <KbReview as sdk__::typed::FromValid>::from_valid(v__.get("review")?)?, }) } }
 impl sdk__::wipe::Wipe for KbPageReviewResponse_MapReview { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.review); } }
 impl sdk__::typed::Typed for KbPageReviewResponse_MapReview { fn schema() -> &'static sdk__::schema::Node { &S__KbPageReviewResponse_MapReview } }
-static S__KbPageReviewResponse_MapReview: sdk__::schema::Node = sdk__::schema::Node::Map(&F__574);
+static S__KbPageReviewResponse_MapReview: sdk__::schema::Node = sdk__::schema::Node::Map(&F__582);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageReviewResponse_MapFailure {
     pub failure: Failure,
@@ -2381,7 +2407,7 @@ impl sdk__::typed::Encode for KbPageReviewResponse_MapFailure { fn encode(&self,
 impl sdk__::typed::FromValid for KbPageReviewResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbPageReviewResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbPageReviewResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbPageReviewResponse_MapFailure } }
-static S__KbPageReviewResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__575);
+static S__KbPageReviewResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__583);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageTreeRequest {
     pub committed: ::core::option::Option<bool>,
@@ -2391,7 +2417,7 @@ impl sdk__::typed::Encode for KbPageTreeRequest { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for KbPageTreeRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { committed: match v__.get("committed") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_bool()?), ::core::option::Option::None => ::core::option::Option::None }, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbPageTreeRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.committed { sdk__::wipe::Wipe::wipe(x1__); } self.committed = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbPageTreeRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbPageTreeRequest } }
-pub static S__KbPageTreeRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__576);
+pub static S__KbPageTreeRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__584);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbPageTreeResponse {
     MapPages(KbPageTreeResponse_MapPages),
@@ -2401,7 +2427,7 @@ impl sdk__::typed::Encode for KbPageTreeResponse { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for KbPageTreeResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbPageTreeResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapPages(<KbPageTreeResponse_MapPages as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbPageTreeResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbPageTreeResponse { fn wipe(&mut self) { match self { Self::MapPages(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbPageTreeResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbPageTreeResponse } }
-pub static S__KbPageTreeResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__577, &P__581);
+pub static S__KbPageTreeResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__585, &P__589);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageTreeResponse_MapPages {
     pub pages: ::std::vec::Vec<KbPage>,
@@ -2410,7 +2436,7 @@ impl sdk__::typed::Encode for KbPageTreeResponse_MapPages { fn encode(&self, s__
 impl sdk__::typed::FromValid for KbPageTreeResponse_MapPages { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { pages: { let xs1__ = (v__.get("pages")?).as_array()?; let mut o1__: ::std::vec::Vec<KbPage> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<KbPage as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, }) } }
 impl sdk__::wipe::Wipe for KbPageTreeResponse_MapPages { fn wipe(&mut self) { { let l1__ = &mut self.pages; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } } }
 impl sdk__::typed::Typed for KbPageTreeResponse_MapPages { fn schema() -> &'static sdk__::schema::Node { &S__KbPageTreeResponse_MapPages } }
-static S__KbPageTreeResponse_MapPages: sdk__::schema::Node = sdk__::schema::Node::Map(&F__583);
+static S__KbPageTreeResponse_MapPages: sdk__::schema::Node = sdk__::schema::Node::Map(&F__591);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPageTreeResponse_MapFailure {
     pub failure: Failure,
@@ -2419,7 +2445,7 @@ impl sdk__::typed::Encode for KbPageTreeResponse_MapFailure { fn encode(&self, s
 impl sdk__::typed::FromValid for KbPageTreeResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbPageTreeResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbPageTreeResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbPageTreeResponse_MapFailure } }
-static S__KbPageTreeResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__584);
+static S__KbPageTreeResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__592);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPasteMarkdownRequest {
     pub base: ::core::option::Option<u64>,
@@ -2433,7 +2459,7 @@ impl sdk__::typed::Encode for KbPasteMarkdownRequest { fn encode(&self, s__: &mu
 impl sdk__::typed::FromValid for KbPasteMarkdownRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { base: match v__.get("base") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_u64()?), ::core::option::Option::None => ::core::option::Option::None }, block: <Id as sdk__::typed::FromValid>::from_valid(v__.get("block")?)?, caret: <u32>::try_from((v__.get("caret")?).as_u64()?).ok()?, md: <sdk__::typed::BoundedText<1, 1048576>>::new((v__.get("md")?).as_str()?).ok()?, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbPasteMarkdownRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.base { sdk__::wipe::Wipe::wipe(x1__); } self.base = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.block); sdk__::wipe::Wipe::wipe(&mut self.caret); sdk__::wipe::Wipe::wipe(&mut self.md); sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbPasteMarkdownRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbPasteMarkdownRequest } }
-pub static S__KbPasteMarkdownRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__586);
+pub static S__KbPasteMarkdownRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__594);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbPasteMarkdownResponse {
     MapFocus(KbPasteMarkdownResponse_MapFocus),
@@ -2443,7 +2469,7 @@ impl sdk__::typed::Encode for KbPasteMarkdownResponse { fn encode(&self, s__: &m
 impl sdk__::typed::FromValid for KbPasteMarkdownResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbPasteMarkdownResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapFocus(<KbPasteMarkdownResponse_MapFocus as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbPasteMarkdownResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbPasteMarkdownResponse { fn wipe(&mut self) { match self { Self::MapFocus(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbPasteMarkdownResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbPasteMarkdownResponse } }
-pub static S__KbPasteMarkdownResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__587, &P__591);
+pub static S__KbPasteMarkdownResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__595, &P__599);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPasteMarkdownResponse_MapFocus {
     pub focus: KbFocus,
@@ -2452,7 +2478,7 @@ impl sdk__::typed::Encode for KbPasteMarkdownResponse_MapFocus { fn encode(&self
 impl sdk__::typed::FromValid for KbPasteMarkdownResponse_MapFocus { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { focus: <KbFocus as sdk__::typed::FromValid>::from_valid(v__.get("focus")?)?, }) } }
 impl sdk__::wipe::Wipe for KbPasteMarkdownResponse_MapFocus { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.focus); } }
 impl sdk__::typed::Typed for KbPasteMarkdownResponse_MapFocus { fn schema() -> &'static sdk__::schema::Node { &S__KbPasteMarkdownResponse_MapFocus } }
-static S__KbPasteMarkdownResponse_MapFocus: sdk__::schema::Node = sdk__::schema::Node::Map(&F__592);
+static S__KbPasteMarkdownResponse_MapFocus: sdk__::schema::Node = sdk__::schema::Node::Map(&F__600);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbPasteMarkdownResponse_MapFailure {
     pub failure: Failure,
@@ -2461,7 +2487,45 @@ impl sdk__::typed::Encode for KbPasteMarkdownResponse_MapFailure { fn encode(&se
 impl sdk__::typed::FromValid for KbPasteMarkdownResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbPasteMarkdownResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbPasteMarkdownResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbPasteMarkdownResponse_MapFailure } }
-static S__KbPasteMarkdownResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__593);
+static S__KbPasteMarkdownResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__601);
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct KbPutBackRequest {
+    pub author: ::core::option::Option<sdk__::typed::BoundedText<0, 64>>,
+    pub page: Id,
+    pub space: Space,
+}
+impl sdk__::typed::Encode for KbPutBackRequest { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_map_head(s__, 2usize + usize::from(self.author.is_some())); sdk__::cbor::write_text(s__, "page"); sdk__::typed::Encode::encode(&self.page, s__); sdk__::cbor::write_text(s__, "space"); sdk__::typed::Encode::encode(&self.space, s__); if let ::core::option::Option::Some(x1__) = &self.author { sdk__::cbor::write_text(s__, "author"); sdk__::cbor::write_text(s__, (x1__).as_str()); }  } }
+impl sdk__::typed::FromValid for KbPutBackRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { author: match v__.get("author") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<sdk__::typed::BoundedText<0, 64>>::new((x1__).as_str()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
+impl sdk__::wipe::Wipe for KbPutBackRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.author { sdk__::wipe::Wipe::wipe(x1__); } self.author = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); } }
+impl sdk__::typed::Typed for KbPutBackRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbPutBackRequest } }
+pub static S__KbPutBackRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__603);
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum KbPutBackResponse {
+    Map(KbPutBackResponse_Map),
+    MapFailure(KbPutBackResponse_MapFailure),
+}
+impl sdk__::typed::Encode for KbPutBackResponse { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { match self { Self::Map(x1__) => { sdk__::typed::Encode::encode(x1__, s__); } Self::MapFailure(x1__) => { sdk__::typed::Encode::encode(x1__, s__); } } } }
+impl sdk__::typed::FromValid for KbPutBackResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbPutBackResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbPutBackResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbPutBackResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
+impl sdk__::wipe::Wipe for KbPutBackResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
+impl sdk__::typed::Typed for KbPutBackResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbPutBackResponse } }
+pub static S__KbPutBackResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__604, &P__608);
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct KbPutBackResponse_Map {
+}
+impl sdk__::typed::Encode for KbPutBackResponse_Map { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_map_head(s__, 0usize);  } }
+impl sdk__::typed::FromValid for KbPutBackResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
+impl sdk__::wipe::Wipe for KbPutBackResponse_Map { fn wipe(&mut self) { } }
+impl sdk__::typed::Typed for KbPutBackResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbPutBackResponse_Map } }
+static S__KbPutBackResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__609);
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct KbPutBackResponse_MapFailure {
+    pub failure: Failure,
+}
+impl sdk__::typed::Encode for KbPutBackResponse_MapFailure { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_map_head(s__, 1usize); sdk__::cbor::write_text(s__, "failure"); sdk__::typed::Encode::encode(&self.failure, s__);  } }
+impl sdk__::typed::FromValid for KbPutBackResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
+impl sdk__::wipe::Wipe for KbPutBackResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
+impl sdk__::typed::Typed for KbPutBackResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbPutBackResponse_MapFailure } }
+static S__KbPutBackResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__610);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbRemoveRefRequest {
     pub author: ::core::option::Option<sdk__::typed::BoundedText<0, 64>>,
@@ -2473,7 +2537,7 @@ impl sdk__::typed::Encode for KbRemoveRefRequest { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for KbRemoveRefRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { author: match v__.get("author") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<sdk__::typed::BoundedText<0, 64>>::new((x1__).as_str()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, board: <Id as sdk__::typed::FromValid>::from_valid(v__.get("board")?)?, doc: <Id as sdk__::typed::FromValid>::from_valid(v__.get("doc")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbRemoveRefRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.author { sdk__::wipe::Wipe::wipe(x1__); } self.author = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.board); sdk__::wipe::Wipe::wipe(&mut self.doc); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbRemoveRefRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbRemoveRefRequest } }
-pub static S__KbRemoveRefRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__595);
+pub static S__KbRemoveRefRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__612);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbRemoveRefResponse {
     Map(KbRemoveRefResponse_Map),
@@ -2483,7 +2547,7 @@ impl sdk__::typed::Encode for KbRemoveRefResponse { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for KbRemoveRefResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbRemoveRefResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbRemoveRefResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbRemoveRefResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbRemoveRefResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbRemoveRefResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbRemoveRefResponse } }
-pub static S__KbRemoveRefResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__596, &P__600);
+pub static S__KbRemoveRefResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__613, &P__617);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbRemoveRefResponse_Map {
 }
@@ -2491,7 +2555,7 @@ impl sdk__::typed::Encode for KbRemoveRefResponse_Map { fn encode(&self, s__: &m
 impl sdk__::typed::FromValid for KbRemoveRefResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbRemoveRefResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbRemoveRefResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbRemoveRefResponse_Map } }
-static S__KbRemoveRefResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__601);
+static S__KbRemoveRefResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__618);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbRemoveRefResponse_MapFailure {
     pub failure: Failure,
@@ -2500,7 +2564,7 @@ impl sdk__::typed::Encode for KbRemoveRefResponse_MapFailure { fn encode(&self, 
 impl sdk__::typed::FromValid for KbRemoveRefResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbRemoveRefResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbRemoveRefResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbRemoveRefResponse_MapFailure } }
-static S__KbRemoveRefResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__602);
+static S__KbRemoveRefResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__619);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbReparentRequest {
     pub author: ::core::option::Option<sdk__::typed::BoundedText<0, 64>>,
@@ -2514,7 +2578,7 @@ impl sdk__::typed::Encode for KbReparentRequest { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for KbReparentRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { author: match v__.get("author") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<sdk__::typed::BoundedText<0, 64>>::new((x1__).as_str()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, board: <Id as sdk__::typed::FromValid>::from_valid(v__.get("board")?)?, node: <Id as sdk__::typed::FromValid>::from_valid(v__.get("node")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, x: <i32>::try_from((v__.get("x")?).as_i64()?).ok()?, y: <i32>::try_from((v__.get("y")?).as_i64()?).ok()?, }) } }
 impl sdk__::wipe::Wipe for KbReparentRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.author { sdk__::wipe::Wipe::wipe(x1__); } self.author = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.board); sdk__::wipe::Wipe::wipe(&mut self.node); sdk__::wipe::Wipe::wipe(&mut self.space); sdk__::wipe::Wipe::wipe(&mut self.x); sdk__::wipe::Wipe::wipe(&mut self.y); } }
 impl sdk__::typed::Typed for KbReparentRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbReparentRequest } }
-pub static S__KbReparentRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__604);
+pub static S__KbReparentRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__621);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbReparentResponse {
     Map(KbReparentResponse_Map),
@@ -2524,7 +2588,7 @@ impl sdk__::typed::Encode for KbReparentResponse { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for KbReparentResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbReparentResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbReparentResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbReparentResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbReparentResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbReparentResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbReparentResponse } }
-pub static S__KbReparentResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__605, &P__609);
+pub static S__KbReparentResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__622, &P__626);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbReparentResponse_Map {
 }
@@ -2532,7 +2596,7 @@ impl sdk__::typed::Encode for KbReparentResponse_Map { fn encode(&self, s__: &mu
 impl sdk__::typed::FromValid for KbReparentResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbReparentResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbReparentResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbReparentResponse_Map } }
-static S__KbReparentResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__610);
+static S__KbReparentResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__627);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbReparentResponse_MapFailure {
     pub failure: Failure,
@@ -2541,7 +2605,7 @@ impl sdk__::typed::Encode for KbReparentResponse_MapFailure { fn encode(&self, s
 impl sdk__::typed::FromValid for KbReparentResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbReparentResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbReparentResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbReparentResponse_MapFailure } }
-static S__KbReparentResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__611);
+static S__KbReparentResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__628);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbReplyCommentRequest {
     pub author: ::core::option::Option<sdk__::typed::BoundedText<0, 64>>,
@@ -2553,7 +2617,7 @@ impl sdk__::typed::Encode for KbReplyCommentRequest { fn encode(&self, s__: &mut
 impl sdk__::typed::FromValid for KbReplyCommentRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { author: match v__.get("author") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<sdk__::typed::BoundedText<0, 64>>::new((x1__).as_str()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, tag: <Id as sdk__::typed::FromValid>::from_valid(v__.get("tag")?)?, text: <sdk__::typed::BoundedText<1, 65536>>::new((v__.get("text")?).as_str()?).ok()?, }) } }
 impl sdk__::wipe::Wipe for KbReplyCommentRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.author { sdk__::wipe::Wipe::wipe(x1__); } self.author = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.space); sdk__::wipe::Wipe::wipe(&mut self.tag); sdk__::wipe::Wipe::wipe(&mut self.text); } }
 impl sdk__::typed::Typed for KbReplyCommentRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbReplyCommentRequest } }
-pub static S__KbReplyCommentRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__614);
+pub static S__KbReplyCommentRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__631);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbReplyCommentResponse {
     Map(KbReplyCommentResponse_Map),
@@ -2563,7 +2627,7 @@ impl sdk__::typed::Encode for KbReplyCommentResponse { fn encode(&self, s__: &mu
 impl sdk__::typed::FromValid for KbReplyCommentResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbReplyCommentResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbReplyCommentResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbReplyCommentResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbReplyCommentResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbReplyCommentResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbReplyCommentResponse } }
-pub static S__KbReplyCommentResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__615, &P__619);
+pub static S__KbReplyCommentResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__632, &P__636);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbReplyCommentResponse_Map {
 }
@@ -2571,7 +2635,7 @@ impl sdk__::typed::Encode for KbReplyCommentResponse_Map { fn encode(&self, s__:
 impl sdk__::typed::FromValid for KbReplyCommentResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbReplyCommentResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbReplyCommentResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbReplyCommentResponse_Map } }
-static S__KbReplyCommentResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__620);
+static S__KbReplyCommentResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__637);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbReplyCommentResponse_MapFailure {
     pub failure: Failure,
@@ -2580,7 +2644,7 @@ impl sdk__::typed::Encode for KbReplyCommentResponse_MapFailure { fn encode(&sel
 impl sdk__::typed::FromValid for KbReplyCommentResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbReplyCommentResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbReplyCommentResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbReplyCommentResponse_MapFailure } }
-static S__KbReplyCommentResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__621);
+static S__KbReplyCommentResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__638);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbResolveCommentRequest {
     pub page: Id,
@@ -2591,7 +2655,7 @@ impl sdk__::typed::Encode for KbResolveCommentRequest { fn encode(&self, s__: &m
 impl sdk__::typed::FromValid for KbResolveCommentRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, tag: <Id as sdk__::typed::FromValid>::from_valid(v__.get("tag")?)?, }) } }
 impl sdk__::wipe::Wipe for KbResolveCommentRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); sdk__::wipe::Wipe::wipe(&mut self.tag); } }
 impl sdk__::typed::Typed for KbResolveCommentRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbResolveCommentRequest } }
-pub static S__KbResolveCommentRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__622);
+pub static S__KbResolveCommentRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__639);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbResolveCommentResponse {
     Map(KbResolveCommentResponse_Map),
@@ -2601,7 +2665,7 @@ impl sdk__::typed::Encode for KbResolveCommentResponse { fn encode(&self, s__: &
 impl sdk__::typed::FromValid for KbResolveCommentResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbResolveCommentResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbResolveCommentResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbResolveCommentResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbResolveCommentResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbResolveCommentResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbResolveCommentResponse } }
-pub static S__KbResolveCommentResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__623, &P__627);
+pub static S__KbResolveCommentResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__640, &P__644);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbResolveCommentResponse_Map {
 }
@@ -2609,7 +2673,7 @@ impl sdk__::typed::Encode for KbResolveCommentResponse_Map { fn encode(&self, s_
 impl sdk__::typed::FromValid for KbResolveCommentResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbResolveCommentResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbResolveCommentResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbResolveCommentResponse_Map } }
-static S__KbResolveCommentResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__628);
+static S__KbResolveCommentResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__645);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbResolveCommentResponse_MapFailure {
     pub failure: Failure,
@@ -2618,7 +2682,7 @@ impl sdk__::typed::Encode for KbResolveCommentResponse_MapFailure { fn encode(&s
 impl sdk__::typed::FromValid for KbResolveCommentResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbResolveCommentResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbResolveCommentResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbResolveCommentResponse_MapFailure } }
-static S__KbResolveCommentResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__629);
+static S__KbResolveCommentResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__646);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbReview {
     pub commits: u32,
@@ -2630,7 +2694,7 @@ impl sdk__::typed::Encode for KbReview { fn encode(&self, s__: &mut dyn sdk__::c
 impl sdk__::typed::FromValid for KbReview { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { commits: <u32>::try_from((v__.get("commits")?).as_u64()?).ok()?, committed: match v__.get("committed") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<KbCommit as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, draft: (v__.get("draft")?).as_bool()?, ready: match v__.get("ready") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<KbCommit as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, }) } }
 impl sdk__::wipe::Wipe for KbReview { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.commits); if let ::core::option::Option::Some(x1__) = &mut self.committed { sdk__::wipe::Wipe::wipe(x1__); } self.committed = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.draft); if let ::core::option::Option::Some(x1__) = &mut self.ready { sdk__::wipe::Wipe::wipe(x1__); } self.ready = ::core::option::Option::None; } }
 impl sdk__::typed::Typed for KbReview { fn schema() -> &'static sdk__::schema::Node { &S__KbReview } }
-pub static S__KbReview: sdk__::schema::Node = sdk__::schema::Node::Map(&F__630);
+pub static S__KbReview: sdk__::schema::Node = sdk__::schema::Node::Map(&F__647);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbSetBlockKindRequest {
     pub block: Id,
@@ -2642,7 +2706,7 @@ impl sdk__::typed::Encode for KbSetBlockKindRequest { fn encode(&self, s__: &mut
 impl sdk__::typed::FromValid for KbSetBlockKindRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { block: <Id as sdk__::typed::FromValid>::from_valid(v__.get("block")?)?, kind: <sdk__::typed::BoundedText<0, 256>>::new((v__.get("kind")?).as_str()?).ok()?, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbSetBlockKindRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.block); sdk__::wipe::Wipe::wipe(&mut self.kind); sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbSetBlockKindRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbSetBlockKindRequest } }
-pub static S__KbSetBlockKindRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__632);
+pub static S__KbSetBlockKindRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__649);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbSetBlockKindResponse {
     Map(KbSetBlockKindResponse_Map),
@@ -2652,7 +2716,7 @@ impl sdk__::typed::Encode for KbSetBlockKindResponse { fn encode(&self, s__: &mu
 impl sdk__::typed::FromValid for KbSetBlockKindResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbSetBlockKindResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbSetBlockKindResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbSetBlockKindResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbSetBlockKindResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbSetBlockKindResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbSetBlockKindResponse } }
-pub static S__KbSetBlockKindResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__633, &P__637);
+pub static S__KbSetBlockKindResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__650, &P__654);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbSetBlockKindResponse_Map {
 }
@@ -2660,7 +2724,7 @@ impl sdk__::typed::Encode for KbSetBlockKindResponse_Map { fn encode(&self, s__:
 impl sdk__::typed::FromValid for KbSetBlockKindResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbSetBlockKindResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbSetBlockKindResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbSetBlockKindResponse_Map } }
-static S__KbSetBlockKindResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__638);
+static S__KbSetBlockKindResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__655);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbSetBlockKindResponse_MapFailure {
     pub failure: Failure,
@@ -2669,7 +2733,7 @@ impl sdk__::typed::Encode for KbSetBlockKindResponse_MapFailure { fn encode(&sel
 impl sdk__::typed::FromValid for KbSetBlockKindResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbSetBlockKindResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbSetBlockKindResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbSetBlockKindResponse_MapFailure } }
-static S__KbSetBlockKindResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__639);
+static S__KbSetBlockKindResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__656);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbSetPosRequest {
     pub author: ::core::option::Option<sdk__::typed::BoundedText<0, 64>>,
@@ -2683,7 +2747,7 @@ impl sdk__::typed::Encode for KbSetPosRequest { fn encode(&self, s__: &mut dyn s
 impl sdk__::typed::FromValid for KbSetPosRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { author: match v__.get("author") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<sdk__::typed::BoundedText<0, 64>>::new((x1__).as_str()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, board: <Id as sdk__::typed::FromValid>::from_valid(v__.get("board")?)?, child: <Id as sdk__::typed::FromValid>::from_valid(v__.get("child")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, x: <i32>::try_from((v__.get("x")?).as_i64()?).ok()?, y: <i32>::try_from((v__.get("y")?).as_i64()?).ok()?, }) } }
 impl sdk__::wipe::Wipe for KbSetPosRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.author { sdk__::wipe::Wipe::wipe(x1__); } self.author = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.board); sdk__::wipe::Wipe::wipe(&mut self.child); sdk__::wipe::Wipe::wipe(&mut self.space); sdk__::wipe::Wipe::wipe(&mut self.x); sdk__::wipe::Wipe::wipe(&mut self.y); } }
 impl sdk__::typed::Typed for KbSetPosRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbSetPosRequest } }
-pub static S__KbSetPosRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__641);
+pub static S__KbSetPosRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__658);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbSetPosResponse {
     Map(KbSetPosResponse_Map),
@@ -2693,7 +2757,7 @@ impl sdk__::typed::Encode for KbSetPosResponse { fn encode(&self, s__: &mut dyn 
 impl sdk__::typed::FromValid for KbSetPosResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbSetPosResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbSetPosResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbSetPosResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbSetPosResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbSetPosResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbSetPosResponse } }
-pub static S__KbSetPosResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__642, &P__646);
+pub static S__KbSetPosResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__659, &P__663);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbSetPosResponse_Map {
 }
@@ -2701,7 +2765,7 @@ impl sdk__::typed::Encode for KbSetPosResponse_Map { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for KbSetPosResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbSetPosResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbSetPosResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbSetPosResponse_Map } }
-static S__KbSetPosResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__647);
+static S__KbSetPosResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__664);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbSetPosResponse_MapFailure {
     pub failure: Failure,
@@ -2710,7 +2774,7 @@ impl sdk__::typed::Encode for KbSetPosResponse_MapFailure { fn encode(&self, s__
 impl sdk__::typed::FromValid for KbSetPosResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbSetPosResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbSetPosResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbSetPosResponse_MapFailure } }
-static S__KbSetPosResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__648);
+static S__KbSetPosResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__665);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbSetTitleRequest {
     pub author: ::core::option::Option<sdk__::typed::BoundedText<0, 64>>,
@@ -2723,7 +2787,7 @@ impl sdk__::typed::Encode for KbSetTitleRequest { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for KbSetTitleRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { author: match v__.get("author") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<sdk__::typed::BoundedText<0, 64>>::new((x1__).as_str()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, canvas: match v__.get("canvas") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_bool()?), ::core::option::Option::None => ::core::option::Option::None }, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, title: <sdk__::typed::BoundedText<0, 4096>>::new((v__.get("title")?).as_str()?).ok()?, }) } }
 impl sdk__::wipe::Wipe for KbSetTitleRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.author { sdk__::wipe::Wipe::wipe(x1__); } self.author = ::core::option::Option::None; if let ::core::option::Option::Some(x1__) = &mut self.canvas { sdk__::wipe::Wipe::wipe(x1__); } self.canvas = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); sdk__::wipe::Wipe::wipe(&mut self.title); } }
 impl sdk__::typed::Typed for KbSetTitleRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbSetTitleRequest } }
-pub static S__KbSetTitleRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__651);
+pub static S__KbSetTitleRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__668);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbSetTitleResponse {
     Map(KbSetTitleResponse_Map),
@@ -2733,7 +2797,7 @@ impl sdk__::typed::Encode for KbSetTitleResponse { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for KbSetTitleResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbSetTitleResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbSetTitleResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbSetTitleResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbSetTitleResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbSetTitleResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbSetTitleResponse } }
-pub static S__KbSetTitleResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__652, &P__656);
+pub static S__KbSetTitleResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__669, &P__673);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbSetTitleResponse_Map {
 }
@@ -2741,7 +2805,7 @@ impl sdk__::typed::Encode for KbSetTitleResponse_Map { fn encode(&self, s__: &mu
 impl sdk__::typed::FromValid for KbSetTitleResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbSetTitleResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbSetTitleResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbSetTitleResponse_Map } }
-static S__KbSetTitleResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__657);
+static S__KbSetTitleResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__674);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbSetTitleResponse_MapFailure {
     pub failure: Failure,
@@ -2750,7 +2814,7 @@ impl sdk__::typed::Encode for KbSetTitleResponse_MapFailure { fn encode(&self, s
 impl sdk__::typed::FromValid for KbSetTitleResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbSetTitleResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbSetTitleResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbSetTitleResponse_MapFailure } }
-static S__KbSetTitleResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__658);
+static S__KbSetTitleResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__675);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbSpaceDagLayer {
     pub layer: sdk__::typed::BoundedText<1, 16>,
@@ -2760,7 +2824,7 @@ impl sdk__::typed::Encode for KbSpaceDagLayer { fn encode(&self, s__: &mut dyn s
 impl sdk__::typed::FromValid for KbSpaceDagLayer { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { layer: <sdk__::typed::BoundedText<1, 16>>::new((v__.get("layer")?).as_str()?).ok()?, ops: <u32>::try_from((v__.get("ops")?).as_u64()?).ok()?, }) } }
 impl sdk__::wipe::Wipe for KbSpaceDagLayer { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.layer); sdk__::wipe::Wipe::wipe(&mut self.ops); } }
 impl sdk__::typed::Typed for KbSpaceDagLayer { fn schema() -> &'static sdk__::schema::Node { &S__KbSpaceDagLayer } }
-pub static S__KbSpaceDagLayer: sdk__::schema::Node = sdk__::schema::Node::Map(&F__660);
+pub static S__KbSpaceDagLayer: sdk__::schema::Node = sdk__::schema::Node::Map(&F__677);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbSpaceDagPage {
     pub board: bool,
@@ -2776,7 +2840,7 @@ impl sdk__::typed::Encode for KbSpaceDagPage { fn encode(&self, s__: &mut dyn sd
 impl sdk__::typed::FromValid for KbSpaceDagPage { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { board: (v__.get("board")?).as_bool()?, layers: { let xs1__ = (v__.get("layers")?).as_array()?; let mut o1__: ::std::vec::Vec<KbSpaceDagLayer> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<KbSpaceDagLayer as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, links: { let xs1__ = (v__.get("links")?).as_array()?; let mut o1__: ::std::vec::Vec<u32> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<u32>::try_from((x1__).as_u64()?).ok()?); } o1__ }, obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, objects: <u32>::try_from((v__.get("objects")?).as_u64()?).ok()?, parent: match v__.get("parent") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<u32>::try_from((x1__).as_u64()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, refs: { let xs1__ = (v__.get("refs")?).as_array()?; let mut o1__: ::std::vec::Vec<u32> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<u32>::try_from((x1__).as_u64()?).ok()?); } o1__ }, title: <sdk__::typed::BoundedText<0, 256>>::new((v__.get("title")?).as_str()?).ok()?, }) } }
 impl sdk__::wipe::Wipe for KbSpaceDagPage { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.board); { let l1__ = &mut self.layers; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } { let l1__ = &mut self.links; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } sdk__::wipe::Wipe::wipe(&mut self.obj); sdk__::wipe::Wipe::wipe(&mut self.objects); if let ::core::option::Option::Some(x1__) = &mut self.parent { sdk__::wipe::Wipe::wipe(x1__); } self.parent = ::core::option::Option::None; { let l1__ = &mut self.refs; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } sdk__::wipe::Wipe::wipe(&mut self.title); } }
 impl sdk__::typed::Typed for KbSpaceDagPage { fn schema() -> &'static sdk__::schema::Node { &S__KbSpaceDagPage } }
-pub static S__KbSpaceDagPage: sdk__::schema::Node = sdk__::schema::Node::Map(&F__665);
+pub static S__KbSpaceDagPage: sdk__::schema::Node = sdk__::schema::Node::Map(&F__682);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbSpaceDagRequest {
     pub space: Space,
@@ -2785,7 +2849,7 @@ impl sdk__::typed::Encode for KbSpaceDagRequest { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for KbSpaceDagRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbSpaceDagRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbSpaceDagRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbSpaceDagRequest } }
-pub static S__KbSpaceDagRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__666);
+pub static S__KbSpaceDagRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__683);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbSpaceDagResponse {
     MapPages(KbSpaceDagResponse_MapPages),
@@ -2795,7 +2859,7 @@ impl sdk__::typed::Encode for KbSpaceDagResponse { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for KbSpaceDagResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbSpaceDagResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapPages(<KbSpaceDagResponse_MapPages as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbSpaceDagResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbSpaceDagResponse { fn wipe(&mut self) { match self { Self::MapPages(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbSpaceDagResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbSpaceDagResponse } }
-pub static S__KbSpaceDagResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__667, &P__671);
+pub static S__KbSpaceDagResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__684, &P__688);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbSpaceDagResponse_MapPages {
     pub pages: ::std::vec::Vec<KbSpaceDagPage>,
@@ -2804,7 +2868,7 @@ impl sdk__::typed::Encode for KbSpaceDagResponse_MapPages { fn encode(&self, s__
 impl sdk__::typed::FromValid for KbSpaceDagResponse_MapPages { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { pages: { let xs1__ = (v__.get("pages")?).as_array()?; let mut o1__: ::std::vec::Vec<KbSpaceDagPage> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<KbSpaceDagPage as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, }) } }
 impl sdk__::wipe::Wipe for KbSpaceDagResponse_MapPages { fn wipe(&mut self) { { let l1__ = &mut self.pages; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } } }
 impl sdk__::typed::Typed for KbSpaceDagResponse_MapPages { fn schema() -> &'static sdk__::schema::Node { &S__KbSpaceDagResponse_MapPages } }
-static S__KbSpaceDagResponse_MapPages: sdk__::schema::Node = sdk__::schema::Node::Map(&F__673);
+static S__KbSpaceDagResponse_MapPages: sdk__::schema::Node = sdk__::schema::Node::Map(&F__690);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbSpaceDagResponse_MapFailure {
     pub failure: Failure,
@@ -2813,7 +2877,7 @@ impl sdk__::typed::Encode for KbSpaceDagResponse_MapFailure { fn encode(&self, s
 impl sdk__::typed::FromValid for KbSpaceDagResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbSpaceDagResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbSpaceDagResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbSpaceDagResponse_MapFailure } }
-static S__KbSpaceDagResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__674);
+static S__KbSpaceDagResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__691);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbSplitBlockRequest {
     pub base: ::core::option::Option<u64>,
@@ -2827,7 +2891,7 @@ impl sdk__::typed::Encode for KbSplitBlockRequest { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for KbSplitBlockRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { base: match v__.get("base") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_u64()?), ::core::option::Option::None => ::core::option::Option::None }, block: <Id as sdk__::typed::FromValid>::from_valid(v__.get("block")?)?, caret: <u32>::try_from((v__.get("caret")?).as_u64()?).ok()?, origin: <Id as sdk__::typed::FromValid>::from_valid(v__.get("origin")?)?, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbSplitBlockRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.base { sdk__::wipe::Wipe::wipe(x1__); } self.base = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.block); sdk__::wipe::Wipe::wipe(&mut self.caret); sdk__::wipe::Wipe::wipe(&mut self.origin); sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbSplitBlockRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbSplitBlockRequest } }
-pub static S__KbSplitBlockRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__675);
+pub static S__KbSplitBlockRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__692);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbSplitBlockResponse {
     MapFailure(KbSplitBlockResponse_MapFailure),
@@ -2837,7 +2901,7 @@ impl sdk__::typed::Encode for KbSplitBlockResponse { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for KbSplitBlockResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbSplitBlockResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapFailure(<KbSplitBlockResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapMadeMadeRevRev(<KbSplitBlockResponse_MapMadeMadeRevRev as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbSplitBlockResponse { fn wipe(&mut self) { match self { Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapMadeMadeRevRev(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbSplitBlockResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbSplitBlockResponse } }
-pub static S__KbSplitBlockResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__676, &P__680);
+pub static S__KbSplitBlockResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__693, &P__697);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbSplitBlockResponse_MapFailure {
     pub failure: Failure,
@@ -2846,7 +2910,7 @@ impl sdk__::typed::Encode for KbSplitBlockResponse_MapFailure { fn encode(&self,
 impl sdk__::typed::FromValid for KbSplitBlockResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbSplitBlockResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbSplitBlockResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbSplitBlockResponse_MapFailure } }
-static S__KbSplitBlockResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__681);
+static S__KbSplitBlockResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__698);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbSplitBlockResponse_MapMadeMadeRevRev {
     pub made: Id,
@@ -2857,7 +2921,7 @@ impl sdk__::typed::Encode for KbSplitBlockResponse_MapMadeMadeRevRev { fn encode
 impl sdk__::typed::FromValid for KbSplitBlockResponse_MapMadeMadeRevRev { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { made: <Id as sdk__::typed::FromValid>::from_valid(v__.get("made")?)?, made_rev: (v__.get("made_rev")?).as_u64()?, rev: (v__.get("rev")?).as_u64()?, }) } }
 impl sdk__::wipe::Wipe for KbSplitBlockResponse_MapMadeMadeRevRev { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.made); sdk__::wipe::Wipe::wipe(&mut self.made_rev); sdk__::wipe::Wipe::wipe(&mut self.rev); } }
 impl sdk__::typed::Typed for KbSplitBlockResponse_MapMadeMadeRevRev { fn schema() -> &'static sdk__::schema::Node { &S__KbSplitBlockResponse_MapMadeMadeRevRev } }
-static S__KbSplitBlockResponse_MapMadeMadeRevRev: sdk__::schema::Node = sdk__::schema::Node::Map(&F__682);
+static S__KbSplitBlockResponse_MapMadeMadeRevRev: sdk__::schema::Node = sdk__::schema::Node::Map(&F__699);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbTableAddColRequest {
     pub page: Id,
@@ -2868,7 +2932,7 @@ impl sdk__::typed::Encode for KbTableAddColRequest { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for KbTableAddColRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, table: <Id as sdk__::typed::FromValid>::from_valid(v__.get("table")?)?, }) } }
 impl sdk__::wipe::Wipe for KbTableAddColRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); sdk__::wipe::Wipe::wipe(&mut self.table); } }
 impl sdk__::typed::Typed for KbTableAddColRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbTableAddColRequest } }
-pub static S__KbTableAddColRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__683);
+pub static S__KbTableAddColRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__700);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbTableAddColResponse {
     Map(KbTableAddColResponse_Map),
@@ -2878,7 +2942,7 @@ impl sdk__::typed::Encode for KbTableAddColResponse { fn encode(&self, s__: &mut
 impl sdk__::typed::FromValid for KbTableAddColResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbTableAddColResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbTableAddColResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbTableAddColResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbTableAddColResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbTableAddColResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbTableAddColResponse } }
-pub static S__KbTableAddColResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__684, &P__688);
+pub static S__KbTableAddColResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__701, &P__705);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbTableAddColResponse_Map {
 }
@@ -2886,7 +2950,7 @@ impl sdk__::typed::Encode for KbTableAddColResponse_Map { fn encode(&self, s__: 
 impl sdk__::typed::FromValid for KbTableAddColResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbTableAddColResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbTableAddColResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbTableAddColResponse_Map } }
-static S__KbTableAddColResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__689);
+static S__KbTableAddColResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__706);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbTableAddColResponse_MapFailure {
     pub failure: Failure,
@@ -2895,7 +2959,7 @@ impl sdk__::typed::Encode for KbTableAddColResponse_MapFailure { fn encode(&self
 impl sdk__::typed::FromValid for KbTableAddColResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbTableAddColResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbTableAddColResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbTableAddColResponse_MapFailure } }
-static S__KbTableAddColResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__690);
+static S__KbTableAddColResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__707);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbTableAddRowRequest {
     pub page: Id,
@@ -2906,7 +2970,7 @@ impl sdk__::typed::Encode for KbTableAddRowRequest { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for KbTableAddRowRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, table: <Id as sdk__::typed::FromValid>::from_valid(v__.get("table")?)?, }) } }
 impl sdk__::wipe::Wipe for KbTableAddRowRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); sdk__::wipe::Wipe::wipe(&mut self.table); } }
 impl sdk__::typed::Typed for KbTableAddRowRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbTableAddRowRequest } }
-pub static S__KbTableAddRowRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__691);
+pub static S__KbTableAddRowRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__708);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbTableAddRowResponse {
     Map(KbTableAddRowResponse_Map),
@@ -2916,7 +2980,7 @@ impl sdk__::typed::Encode for KbTableAddRowResponse { fn encode(&self, s__: &mut
 impl sdk__::typed::FromValid for KbTableAddRowResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbTableAddRowResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbTableAddRowResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbTableAddRowResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbTableAddRowResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbTableAddRowResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbTableAddRowResponse } }
-pub static S__KbTableAddRowResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__692, &P__696);
+pub static S__KbTableAddRowResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__709, &P__713);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbTableAddRowResponse_Map {
 }
@@ -2924,7 +2988,7 @@ impl sdk__::typed::Encode for KbTableAddRowResponse_Map { fn encode(&self, s__: 
 impl sdk__::typed::FromValid for KbTableAddRowResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbTableAddRowResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbTableAddRowResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbTableAddRowResponse_Map } }
-static S__KbTableAddRowResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__697);
+static S__KbTableAddRowResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__714);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbTableAddRowResponse_MapFailure {
     pub failure: Failure,
@@ -2933,7 +2997,7 @@ impl sdk__::typed::Encode for KbTableAddRowResponse_MapFailure { fn encode(&self
 impl sdk__::typed::FromValid for KbTableAddRowResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbTableAddRowResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbTableAddRowResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbTableAddRowResponse_MapFailure } }
-static S__KbTableAddRowResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__698);
+static S__KbTableAddRowResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__715);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbThread {
     pub fragments: ::std::vec::Vec<KbFragment>,
@@ -2945,7 +3009,7 @@ impl sdk__::typed::Encode for KbThread { fn encode(&self, s__: &mut dyn sdk__::c
 impl sdk__::typed::FromValid for KbThread { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { fragments: { let xs1__ = (v__.get("fragments")?).as_array()?; let mut o1__: ::std::vec::Vec<KbFragment> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<KbFragment as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, messages: { let xs1__ = (v__.get("messages")?).as_array()?; let mut o1__: ::std::vec::Vec<KbMessage> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<KbMessage as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, tag: <Id as sdk__::typed::FromValid>::from_valid(v__.get("tag")?)?, thread_obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("thread_obj")?)?, }) } }
 impl sdk__::wipe::Wipe for KbThread { fn wipe(&mut self) { { let l1__ = &mut self.fragments; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } { let l1__ = &mut self.messages; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } sdk__::wipe::Wipe::wipe(&mut self.tag); sdk__::wipe::Wipe::wipe(&mut self.thread_obj); } }
 impl sdk__::typed::Typed for KbThread { fn schema() -> &'static sdk__::schema::Node { &S__KbThread } }
-pub static S__KbThread: sdk__::schema::Node = sdk__::schema::Node::Map(&F__701);
+pub static S__KbThread: sdk__::schema::Node = sdk__::schema::Node::Map(&F__718);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbTidyRequest {
     pub author: ::core::option::Option<sdk__::typed::BoundedText<0, 64>>,
@@ -2956,7 +3020,7 @@ impl sdk__::typed::Encode for KbTidyRequest { fn encode(&self, s__: &mut dyn sdk
 impl sdk__::typed::FromValid for KbTidyRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { author: match v__.get("author") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<sdk__::typed::BoundedText<0, 64>>::new((x1__).as_str()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, board: match v__.get("board") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbTidyRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.author { sdk__::wipe::Wipe::wipe(x1__); } self.author = ::core::option::Option::None; if let ::core::option::Option::Some(x1__) = &mut self.board { sdk__::wipe::Wipe::wipe(x1__); } self.board = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbTidyRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbTidyRequest } }
-pub static S__KbTidyRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__703);
+pub static S__KbTidyRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__720);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbTidyResponse {
     Map(KbTidyResponse_Map),
@@ -2966,7 +3030,7 @@ impl sdk__::typed::Encode for KbTidyResponse { fn encode(&self, s__: &mut dyn sd
 impl sdk__::typed::FromValid for KbTidyResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbTidyResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbTidyResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbTidyResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbTidyResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbTidyResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbTidyResponse } }
-pub static S__KbTidyResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__704, &P__708);
+pub static S__KbTidyResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__721, &P__725);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbTidyResponse_Map {
 }
@@ -2974,7 +3038,7 @@ impl sdk__::typed::Encode for KbTidyResponse_Map { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for KbTidyResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbTidyResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbTidyResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbTidyResponse_Map } }
-static S__KbTidyResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__709);
+static S__KbTidyResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__726);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbTidyResponse_MapFailure {
     pub failure: Failure,
@@ -2983,7 +3047,44 @@ impl sdk__::typed::Encode for KbTidyResponse_MapFailure { fn encode(&self, s__: 
 impl sdk__::typed::FromValid for KbTidyResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbTidyResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbTidyResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbTidyResponse_MapFailure } }
-static S__KbTidyResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__710);
+static S__KbTidyResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__727);
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct KbTrashRequest {
+    pub space: Space,
+}
+impl sdk__::typed::Encode for KbTrashRequest { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_map_head(s__, 1usize); sdk__::cbor::write_text(s__, "space"); sdk__::typed::Encode::encode(&self.space, s__);  } }
+impl sdk__::typed::FromValid for KbTrashRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
+impl sdk__::wipe::Wipe for KbTrashRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.space); } }
+impl sdk__::typed::Typed for KbTrashRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbTrashRequest } }
+pub static S__KbTrashRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__728);
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum KbTrashResponse {
+    MapPages(KbTrashResponse_MapPages),
+    MapFailure(KbTrashResponse_MapFailure),
+}
+impl sdk__::typed::Encode for KbTrashResponse { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { match self { Self::MapPages(x1__) => { sdk__::typed::Encode::encode(x1__, s__); } Self::MapFailure(x1__) => { sdk__::typed::Encode::encode(x1__, s__); } } } }
+impl sdk__::typed::FromValid for KbTrashResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbTrashResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapPages(<KbTrashResponse_MapPages as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbTrashResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
+impl sdk__::wipe::Wipe for KbTrashResponse { fn wipe(&mut self) { match self { Self::MapPages(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
+impl sdk__::typed::Typed for KbTrashResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbTrashResponse } }
+pub static S__KbTrashResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__729, &P__733);
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct KbTrashResponse_MapPages {
+    pub pages: ::std::vec::Vec<KbDeletedPage>,
+}
+impl sdk__::typed::Encode for KbTrashResponse_MapPages { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_map_head(s__, 1usize); sdk__::cbor::write_text(s__, "pages"); { let l1__ = &self.pages; sdk__::cbor::write_array_head(s__, l1__.len()); for x1__ in l1__.iter() { sdk__::typed::Encode::encode(x1__, s__); } }  } }
+impl sdk__::typed::FromValid for KbTrashResponse_MapPages { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { pages: { let xs1__ = (v__.get("pages")?).as_array()?; let mut o1__: ::std::vec::Vec<KbDeletedPage> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<KbDeletedPage as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, }) } }
+impl sdk__::wipe::Wipe for KbTrashResponse_MapPages { fn wipe(&mut self) { { let l1__ = &mut self.pages; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } } }
+impl sdk__::typed::Typed for KbTrashResponse_MapPages { fn schema() -> &'static sdk__::schema::Node { &S__KbTrashResponse_MapPages } }
+static S__KbTrashResponse_MapPages: sdk__::schema::Node = sdk__::schema::Node::Map(&F__735);
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct KbTrashResponse_MapFailure {
+    pub failure: Failure,
+}
+impl sdk__::typed::Encode for KbTrashResponse_MapFailure { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_map_head(s__, 1usize); sdk__::cbor::write_text(s__, "failure"); sdk__::typed::Encode::encode(&self.failure, s__);  } }
+impl sdk__::typed::FromValid for KbTrashResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
+impl sdk__::wipe::Wipe for KbTrashResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
+impl sdk__::typed::Typed for KbTrashResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbTrashResponse_MapFailure } }
+static S__KbTrashResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__736);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbUndoGroupRequest {
     pub on: bool,
@@ -2993,7 +3094,7 @@ impl sdk__::typed::Encode for KbUndoGroupRequest { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for KbUndoGroupRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { on: (v__.get("on")?).as_bool()?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbUndoGroupRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.on); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbUndoGroupRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbUndoGroupRequest } }
-pub static S__KbUndoGroupRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__711);
+pub static S__KbUndoGroupRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__737);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbUndoGroupResponse {
     Map(KbUndoGroupResponse_Map),
@@ -3003,7 +3104,7 @@ impl sdk__::typed::Encode for KbUndoGroupResponse { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for KbUndoGroupResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbUndoGroupResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbUndoGroupResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbUndoGroupResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbUndoGroupResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbUndoGroupResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbUndoGroupResponse } }
-pub static S__KbUndoGroupResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__712, &P__716);
+pub static S__KbUndoGroupResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__738, &P__742);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbUndoGroupResponse_Map {
 }
@@ -3011,7 +3112,7 @@ impl sdk__::typed::Encode for KbUndoGroupResponse_Map { fn encode(&self, s__: &m
 impl sdk__::typed::FromValid for KbUndoGroupResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbUndoGroupResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbUndoGroupResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbUndoGroupResponse_Map } }
-static S__KbUndoGroupResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__717);
+static S__KbUndoGroupResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__743);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbUndoGroupResponse_MapFailure {
     pub failure: Failure,
@@ -3020,7 +3121,7 @@ impl sdk__::typed::Encode for KbUndoGroupResponse_MapFailure { fn encode(&self, 
 impl sdk__::typed::FromValid for KbUndoGroupResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbUndoGroupResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbUndoGroupResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbUndoGroupResponse_MapFailure } }
-static S__KbUndoGroupResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__718);
+static S__KbUndoGroupResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__744);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbUndoRequest {
     pub page: ::core::option::Option<Id>,
@@ -3031,7 +3132,7 @@ impl sdk__::typed::Encode for KbUndoRequest { fn encode(&self, s__: &mut dyn sdk
 impl sdk__::typed::FromValid for KbUndoRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { page: match v__.get("page") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, redo: (v__.get("redo")?).as_bool()?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbUndoRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.page { sdk__::wipe::Wipe::wipe(x1__); } self.page = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.redo); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbUndoRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbUndoRequest } }
-pub static S__KbUndoRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__719);
+pub static S__KbUndoRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__745);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbUndoResponse {
     MapFailure(KbUndoResponse_MapFailure),
@@ -3041,7 +3142,7 @@ impl sdk__::typed::Encode for KbUndoResponse { fn encode(&self, s__: &mut dyn sd
 impl sdk__::typed::FromValid for KbUndoResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbUndoResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapFailure(<KbUndoResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapDid(<KbUndoResponse_MapDid as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbUndoResponse { fn wipe(&mut self) { match self { Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapDid(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbUndoResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbUndoResponse } }
-pub static S__KbUndoResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__720, &P__724);
+pub static S__KbUndoResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__746, &P__750);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbUndoResponse_MapFailure {
     pub failure: Failure,
@@ -3050,7 +3151,7 @@ impl sdk__::typed::Encode for KbUndoResponse_MapFailure { fn encode(&self, s__: 
 impl sdk__::typed::FromValid for KbUndoResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbUndoResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbUndoResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbUndoResponse_MapFailure } }
-static S__KbUndoResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__725);
+static S__KbUndoResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__751);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbUndoResponse_MapDid {
     pub did: bool,
@@ -3061,7 +3162,7 @@ impl sdk__::typed::Encode for KbUndoResponse_MapDid { fn encode(&self, s__: &mut
 impl sdk__::typed::FromValid for KbUndoResponse_MapDid { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { did: (v__.get("did")?).as_bool()?, focus: match v__.get("focus") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<KbFocus as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, node: match v__.get("node") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, }) } }
 impl sdk__::wipe::Wipe for KbUndoResponse_MapDid { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.did); if let ::core::option::Option::Some(x1__) = &mut self.focus { sdk__::wipe::Wipe::wipe(x1__); } self.focus = ::core::option::Option::None; if let ::core::option::Option::Some(x1__) = &mut self.node { sdk__::wipe::Wipe::wipe(x1__); } self.node = ::core::option::Option::None; } }
 impl sdk__::typed::Typed for KbUndoResponse_MapDid { fn schema() -> &'static sdk__::schema::Node { &S__KbUndoResponse_MapDid } }
-static S__KbUndoResponse_MapDid: sdk__::schema::Node = sdk__::schema::Node::Map(&F__726);
+static S__KbUndoResponse_MapDid: sdk__::schema::Node = sdk__::schema::Node::Map(&F__752);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbUnmarkRequest {
     pub base: ::core::option::Option<u64>,
@@ -3076,7 +3177,7 @@ impl sdk__::typed::Encode for KbUnmarkRequest { fn encode(&self, s__: &mut dyn s
 impl sdk__::typed::FromValid for KbUnmarkRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { base: match v__.get("base") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_u64()?), ::core::option::Option::None => ::core::option::Option::None }, block: <Id as sdk__::typed::FromValid>::from_valid(v__.get("block")?)?, end: <u32>::try_from((v__.get("end")?).as_u64()?).ok()?, kind: <sdk__::typed::BoundedText<1, 1024>>::new((v__.get("kind")?).as_str()?).ok()?, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, start: <u32>::try_from((v__.get("start")?).as_u64()?).ok()?, }) } }
 impl sdk__::wipe::Wipe for KbUnmarkRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.base { sdk__::wipe::Wipe::wipe(x1__); } self.base = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.block); sdk__::wipe::Wipe::wipe(&mut self.end); sdk__::wipe::Wipe::wipe(&mut self.kind); sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); sdk__::wipe::Wipe::wipe(&mut self.start); } }
 impl sdk__::typed::Typed for KbUnmarkRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbUnmarkRequest } }
-pub static S__KbUnmarkRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__728);
+pub static S__KbUnmarkRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__754);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbUnmarkResponse {
     Map(KbUnmarkResponse_Map),
@@ -3086,7 +3187,7 @@ impl sdk__::typed::Encode for KbUnmarkResponse { fn encode(&self, s__: &mut dyn 
 impl sdk__::typed::FromValid for KbUnmarkResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbUnmarkResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbUnmarkResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbUnmarkResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbUnmarkResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbUnmarkResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbUnmarkResponse } }
-pub static S__KbUnmarkResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__729, &P__733);
+pub static S__KbUnmarkResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__755, &P__759);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbUnmarkResponse_Map {
 }
@@ -3094,7 +3195,7 @@ impl sdk__::typed::Encode for KbUnmarkResponse_Map { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for KbUnmarkResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbUnmarkResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbUnmarkResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbUnmarkResponse_Map } }
-static S__KbUnmarkResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__734);
+static S__KbUnmarkResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__760);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbUnmarkResponse_MapFailure {
     pub failure: Failure,
@@ -3103,7 +3204,7 @@ impl sdk__::typed::Encode for KbUnmarkResponse_MapFailure { fn encode(&self, s__
 impl sdk__::typed::FromValid for KbUnmarkResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbUnmarkResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbUnmarkResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbUnmarkResponse_MapFailure } }
-static S__KbUnmarkResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__735);
+static S__KbUnmarkResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__761);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbWithdrawReadyRequest {
     pub author: ::core::option::Option<sdk__::typed::BoundedText<0, 64>>,
@@ -3114,7 +3215,7 @@ impl sdk__::typed::Encode for KbWithdrawReadyRequest { fn encode(&self, s__: &mu
 impl sdk__::typed::FromValid for KbWithdrawReadyRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { author: match v__.get("author") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<sdk__::typed::BoundedText<0, 64>>::new((x1__).as_str()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, page: <Id as sdk__::typed::FromValid>::from_valid(v__.get("page")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KbWithdrawReadyRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.author { sdk__::wipe::Wipe::wipe(x1__); } self.author = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.page); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbWithdrawReadyRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbWithdrawReadyRequest } }
-pub static S__KbWithdrawReadyRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__737);
+pub static S__KbWithdrawReadyRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__763);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbWithdrawReadyResponse {
     Map(KbWithdrawReadyResponse_Map),
@@ -3124,7 +3225,7 @@ impl sdk__::typed::Encode for KbWithdrawReadyResponse { fn encode(&self, s__: &m
 impl sdk__::typed::FromValid for KbWithdrawReadyResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbWithdrawReadyResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<KbWithdrawReadyResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KbWithdrawReadyResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KbWithdrawReadyResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbWithdrawReadyResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbWithdrawReadyResponse } }
-pub static S__KbWithdrawReadyResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__738, &P__742);
+pub static S__KbWithdrawReadyResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__764, &P__768);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbWithdrawReadyResponse_Map {
 }
@@ -3132,7 +3233,7 @@ impl sdk__::typed::Encode for KbWithdrawReadyResponse_Map { fn encode(&self, s__
 impl sdk__::typed::FromValid for KbWithdrawReadyResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KbWithdrawReadyResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KbWithdrawReadyResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbWithdrawReadyResponse_Map } }
-static S__KbWithdrawReadyResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__743);
+static S__KbWithdrawReadyResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__769);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbWithdrawReadyResponse_MapFailure {
     pub failure: Failure,
@@ -3141,7 +3242,7 @@ impl sdk__::typed::Encode for KbWithdrawReadyResponse_MapFailure { fn encode(&se
 impl sdk__::typed::FromValid for KbWithdrawReadyResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KbWithdrawReadyResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KbWithdrawReadyResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbWithdrawReadyResponse_MapFailure } }
-static S__KbWithdrawReadyResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__744);
+static S__KbWithdrawReadyResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__770);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KeysRequest {
     pub obj: Id,
@@ -3151,7 +3252,7 @@ impl sdk__::typed::Encode for KeysRequest { fn encode(&self, s__: &mut dyn sdk__
 impl sdk__::typed::FromValid for KeysRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KeysRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.obj); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KeysRequest { fn schema() -> &'static sdk__::schema::Node { &S__KeysRequest } }
-pub static S__KeysRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__745);
+pub static S__KeysRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__771);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KeysResponse {
     MapKeys(KeysResponse_MapKeys),
@@ -3161,7 +3262,7 @@ impl sdk__::typed::Encode for KeysResponse { fn encode(&self, s__: &mut dyn sdk_
 impl sdk__::typed::FromValid for KeysResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KeysResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapKeys(<KeysResponse_MapKeys as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<KeysResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KeysResponse { fn wipe(&mut self) { match self { Self::MapKeys(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KeysResponse { fn schema() -> &'static sdk__::schema::Node { &S__KeysResponse } }
-pub static S__KeysResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__746, &P__750);
+pub static S__KeysResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__772, &P__776);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KeysResponse_MapKeys {
     pub keys: ::std::vec::Vec<::std::string::String>,
@@ -3170,7 +3271,7 @@ impl sdk__::typed::Encode for KeysResponse_MapKeys { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for KeysResponse_MapKeys { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { keys: { let xs1__ = (v__.get("keys")?).as_array()?; let mut o1__: ::std::vec::Vec<::std::string::String> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(::std::string::String::from((x1__).as_str()?)); } o1__ }, }) } }
 impl sdk__::wipe::Wipe for KeysResponse_MapKeys { fn wipe(&mut self) { { let l1__ = &mut self.keys; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } } }
 impl sdk__::typed::Typed for KeysResponse_MapKeys { fn schema() -> &'static sdk__::schema::Node { &S__KeysResponse_MapKeys } }
-static S__KeysResponse_MapKeys: sdk__::schema::Node = sdk__::schema::Node::Map(&F__752);
+static S__KeysResponse_MapKeys: sdk__::schema::Node = sdk__::schema::Node::Map(&F__778);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KeysResponse_MapFailure {
     pub failure: Failure,
@@ -3179,7 +3280,7 @@ impl sdk__::typed::Encode for KeysResponse_MapFailure { fn encode(&self, s__: &m
 impl sdk__::typed::FromValid for KeysResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KeysResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KeysResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KeysResponse_MapFailure } }
-static S__KeysResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__753);
+static S__KeysResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__779);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Kind {
     Kv,
@@ -3189,7 +3290,7 @@ impl sdk__::typed::Encode for Kind { fn encode(&self, s__: &mut dyn sdk__::cbor:
 impl sdk__::typed::FromValid for Kind { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__Kind, v__)? { 0 => ::core::option::Option::Some(Self::Kv), 1 => ::core::option::Option::Some(Self::Seq), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for Kind { fn wipe(&mut self) { match self { Self::Kv => {} Self::Seq => {} }} }
 impl sdk__::typed::Typed for Kind { fn schema() -> &'static sdk__::schema::Node { &S__Kind } }
-pub static S__Kind: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__756, &P__760);
+pub static S__Kind: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__782, &P__786);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KvObject {
     pub obj: Id,
@@ -3199,7 +3300,7 @@ impl sdk__::typed::Encode for KvObject { fn encode(&self, s__: &mut dyn sdk__::c
 impl sdk__::typed::FromValid for KvObject { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, origin: <Id as sdk__::typed::FromValid>::from_valid(v__.get("origin")?)?, }) } }
 impl sdk__::wipe::Wipe for KvObject { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.obj); sdk__::wipe::Wipe::wipe(&mut self.origin); } }
 impl sdk__::typed::Typed for KvObject { fn schema() -> &'static sdk__::schema::Node { &S__KvObject } }
-pub static S__KvObject: sdk__::schema::Node = sdk__::schema::Node::Map(&F__761);
+pub static S__KvObject: sdk__::schema::Node = sdk__::schema::Node::Map(&F__787);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KvObjectsRequest {
     pub space: Space,
@@ -3208,7 +3309,7 @@ impl sdk__::typed::Encode for KvObjectsRequest { fn encode(&self, s__: &mut dyn 
 impl sdk__::typed::FromValid for KvObjectsRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for KvObjectsRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KvObjectsRequest { fn schema() -> &'static sdk__::schema::Node { &S__KvObjectsRequest } }
-pub static S__KvObjectsRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__762);
+pub static S__KvObjectsRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__788);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KvObjectsResponse {
     MapFailure(KvObjectsResponse_MapFailure),
@@ -3218,7 +3319,7 @@ impl sdk__::typed::Encode for KvObjectsResponse { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for KvObjectsResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KvObjectsResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapFailure(<KvObjectsResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapObjects(<KvObjectsResponse_MapObjects as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KvObjectsResponse { fn wipe(&mut self) { match self { Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapObjects(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KvObjectsResponse { fn schema() -> &'static sdk__::schema::Node { &S__KvObjectsResponse } }
-pub static S__KvObjectsResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__763, &P__767);
+pub static S__KvObjectsResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__789, &P__793);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KvObjectsResponse_MapFailure {
     pub failure: Failure,
@@ -3227,7 +3328,7 @@ impl sdk__::typed::Encode for KvObjectsResponse_MapFailure { fn encode(&self, s_
 impl sdk__::typed::FromValid for KvObjectsResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for KvObjectsResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for KvObjectsResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KvObjectsResponse_MapFailure } }
-static S__KvObjectsResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__768);
+static S__KvObjectsResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__794);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KvObjectsResponse_MapObjects {
     pub objects: ::std::vec::Vec<KvObject>,
@@ -3236,7 +3337,7 @@ impl sdk__::typed::Encode for KvObjectsResponse_MapObjects { fn encode(&self, s_
 impl sdk__::typed::FromValid for KvObjectsResponse_MapObjects { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { objects: { let xs1__ = (v__.get("objects")?).as_array()?; let mut o1__: ::std::vec::Vec<KvObject> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<KvObject as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, }) } }
 impl sdk__::wipe::Wipe for KvObjectsResponse_MapObjects { fn wipe(&mut self) { { let l1__ = &mut self.objects; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } } }
 impl sdk__::typed::Typed for KvObjectsResponse_MapObjects { fn schema() -> &'static sdk__::schema::Node { &S__KvObjectsResponse_MapObjects } }
-static S__KvObjectsResponse_MapObjects: sdk__::schema::Node = sdk__::schema::Node::Map(&F__770);
+static S__KvObjectsResponse_MapObjects: sdk__::schema::Node = sdk__::schema::Node::Map(&F__796);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KvValue {
     MapRef(KvValue_MapRef),
@@ -3247,7 +3348,7 @@ impl sdk__::typed::Encode for KvValue { fn encode(&self, s__: &mut dyn sdk__::cb
 impl sdk__::typed::FromValid for KvValue { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KvValue, v__)? { 0 => ::core::option::Option::Some(Self::MapRef(<KvValue_MapRef as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapString(<KvValue_MapString as sdk__::typed::FromValid>::from_valid(v__)?)), 2 => ::core::option::Option::Some(Self::True(<KvValue_True as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for KvValue { fn wipe(&mut self) { match self { Self::MapRef(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapString(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::True(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KvValue { fn schema() -> &'static sdk__::schema::Node { &S__KvValue } }
-pub static S__KvValue: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__771, &P__778);
+pub static S__KvValue: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__797, &P__804);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KvValue_MapRef {
     pub r#ref: Id,
@@ -3256,7 +3357,7 @@ impl sdk__::typed::Encode for KvValue_MapRef { fn encode(&self, s__: &mut dyn sd
 impl sdk__::typed::FromValid for KvValue_MapRef { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { r#ref: <Id as sdk__::typed::FromValid>::from_valid(v__.get("ref")?)?, }) } }
 impl sdk__::wipe::Wipe for KvValue_MapRef { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.r#ref); } }
 impl sdk__::typed::Typed for KvValue_MapRef { fn schema() -> &'static sdk__::schema::Node { &S__KvValue_MapRef } }
-static S__KvValue_MapRef: sdk__::schema::Node = sdk__::schema::Node::Map(&F__779);
+static S__KvValue_MapRef: sdk__::schema::Node = sdk__::schema::Node::Map(&F__805);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KvValue_MapString {
     pub string: ::std::string::String,
@@ -3265,7 +3366,7 @@ impl sdk__::typed::Encode for KvValue_MapString { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for KvValue_MapString { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { string: ::std::string::String::from((v__.get("string")?).as_str()?), }) } }
 impl sdk__::wipe::Wipe for KvValue_MapString { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.string); } }
 impl sdk__::typed::Typed for KvValue_MapString { fn schema() -> &'static sdk__::schema::Node { &S__KvValue_MapString } }
-static S__KvValue_MapString: sdk__::schema::Node = sdk__::schema::Node::Map(&F__780);
+static S__KvValue_MapString: sdk__::schema::Node = sdk__::schema::Node::Map(&F__806);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KvValue_True {
 }
@@ -3273,7 +3374,7 @@ impl sdk__::typed::Encode for KvValue_True { fn encode(&self, s__: &mut dyn sdk_
 impl sdk__::typed::FromValid for KvValue_True { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for KvValue_True { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for KvValue_True { fn schema() -> &'static sdk__::schema::Node { &S__KvValue_True } }
-static S__KvValue_True: sdk__::schema::Node = sdk__::schema::Node::Map(&F__782);
+static S__KvValue_True: sdk__::schema::Node = sdk__::schema::Node::Map(&F__808);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LeaveSpaceRequest {
     pub space: Space,
@@ -3282,7 +3383,7 @@ impl sdk__::typed::Encode for LeaveSpaceRequest { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for LeaveSpaceRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for LeaveSpaceRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for LeaveSpaceRequest { fn schema() -> &'static sdk__::schema::Node { &S__LeaveSpaceRequest } }
-pub static S__LeaveSpaceRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__783);
+pub static S__LeaveSpaceRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__809);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LeaveSpaceResponse {
     Map(LeaveSpaceResponse_Map),
@@ -3292,7 +3393,7 @@ impl sdk__::typed::Encode for LeaveSpaceResponse { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for LeaveSpaceResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__LeaveSpaceResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<LeaveSpaceResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<LeaveSpaceResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for LeaveSpaceResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for LeaveSpaceResponse { fn schema() -> &'static sdk__::schema::Node { &S__LeaveSpaceResponse } }
-pub static S__LeaveSpaceResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__784, &P__788);
+pub static S__LeaveSpaceResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__810, &P__814);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LeaveSpaceResponse_Map {
 }
@@ -3300,7 +3401,7 @@ impl sdk__::typed::Encode for LeaveSpaceResponse_Map { fn encode(&self, s__: &mu
 impl sdk__::typed::FromValid for LeaveSpaceResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for LeaveSpaceResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for LeaveSpaceResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__LeaveSpaceResponse_Map } }
-static S__LeaveSpaceResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__789);
+static S__LeaveSpaceResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__815);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LeaveSpaceResponse_MapFailure {
     pub failure: Failure,
@@ -3309,7 +3410,7 @@ impl sdk__::typed::Encode for LeaveSpaceResponse_MapFailure { fn encode(&self, s
 impl sdk__::typed::FromValid for LeaveSpaceResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for LeaveSpaceResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for LeaveSpaceResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__LeaveSpaceResponse_MapFailure } }
-static S__LeaveSpaceResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__790);
+static S__LeaveSpaceResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__816);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ListSpacesRequest {
 }
@@ -3317,7 +3418,7 @@ impl sdk__::typed::Encode for ListSpacesRequest { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for ListSpacesRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for ListSpacesRequest { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for ListSpacesRequest { fn schema() -> &'static sdk__::schema::Node { &S__ListSpacesRequest } }
-pub static S__ListSpacesRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__791);
+pub static S__ListSpacesRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__817);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ListSpacesResponse {
     pub joined: ::std::vec::Vec<Space>,
@@ -3327,7 +3428,7 @@ impl sdk__::typed::Encode for ListSpacesResponse { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for ListSpacesResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { joined: { let xs1__ = (v__.get("joined")?).as_array()?; let mut o1__: ::std::vec::Vec<Space> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<Space as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, spaces: { let xs1__ = (v__.get("spaces")?).as_array()?; let mut o1__: ::std::vec::Vec<Space> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<Space as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, }) } }
 impl sdk__::wipe::Wipe for ListSpacesResponse { fn wipe(&mut self) { { let l1__ = &mut self.joined; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } { let l1__ = &mut self.spaces; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } } }
 impl sdk__::typed::Typed for ListSpacesResponse { fn schema() -> &'static sdk__::schema::Node { &S__ListSpacesResponse } }
-pub static S__ListSpacesResponse: sdk__::schema::Node = sdk__::schema::Node::Map(&F__794);
+pub static S__ListSpacesResponse: sdk__::schema::Node = sdk__::schema::Node::Map(&F__820);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Mark {
     pub kind: ::std::string::String,
@@ -3337,7 +3438,7 @@ impl sdk__::typed::Encode for Mark { fn encode(&self, s__: &mut dyn sdk__::cbor:
 impl sdk__::typed::FromValid for Mark { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { kind: ::std::string::String::from((v__.get("kind")?).as_str()?), values: { let xs1__ = (v__.get("values")?).as_array()?; let mut o1__: ::std::vec::Vec<::std::string::String> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(::std::string::String::from((x1__).as_str()?)); } o1__ }, }) } }
 impl sdk__::wipe::Wipe for Mark { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.kind); { let l1__ = &mut self.values; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } } }
 impl sdk__::typed::Typed for Mark { fn schema() -> &'static sdk__::schema::Node { &S__Mark } }
-pub static S__Mark: sdk__::schema::Node = sdk__::schema::Node::Map(&F__796);
+pub static S__Mark: sdk__::schema::Node = sdk__::schema::Node::Map(&F__822);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MarkRangeRequest {
     pub closed: ::core::option::Option<bool>,
@@ -3352,7 +3453,7 @@ impl sdk__::typed::Encode for MarkRangeRequest { fn encode(&self, s__: &mut dyn 
 impl sdk__::typed::FromValid for MarkRangeRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { closed: match v__.get("closed") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_bool()?), ::core::option::Option::None => ::core::option::Option::None }, end: <u32>::try_from((v__.get("end")?).as_u64()?).ok()?, kind: <sdk__::typed::BoundedText<1, 1024>>::new((v__.get("kind")?).as_str()?).ok()?, obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, start: <u32>::try_from((v__.get("start")?).as_u64()?).ok()?, value: <sdk__::typed::BoundedText<0, 65536>>::new((v__.get("value")?).as_str()?).ok()?, }) } }
 impl sdk__::wipe::Wipe for MarkRangeRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.closed { sdk__::wipe::Wipe::wipe(x1__); } self.closed = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.end); sdk__::wipe::Wipe::wipe(&mut self.kind); sdk__::wipe::Wipe::wipe(&mut self.obj); sdk__::wipe::Wipe::wipe(&mut self.space); sdk__::wipe::Wipe::wipe(&mut self.start); sdk__::wipe::Wipe::wipe(&mut self.value); } }
 impl sdk__::typed::Typed for MarkRangeRequest { fn schema() -> &'static sdk__::schema::Node { &S__MarkRangeRequest } }
-pub static S__MarkRangeRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__799);
+pub static S__MarkRangeRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__825);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum MarkRangeResponse {
     MapOp(MarkRangeResponse_MapOp),
@@ -3362,7 +3463,7 @@ impl sdk__::typed::Encode for MarkRangeResponse { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for MarkRangeResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__MarkRangeResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapOp(<MarkRangeResponse_MapOp as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<MarkRangeResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for MarkRangeResponse { fn wipe(&mut self) { match self { Self::MapOp(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for MarkRangeResponse { fn schema() -> &'static sdk__::schema::Node { &S__MarkRangeResponse } }
-pub static S__MarkRangeResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__800, &P__804);
+pub static S__MarkRangeResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__826, &P__830);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MarkRangeResponse_MapOp {
     pub op: Id,
@@ -3371,7 +3472,7 @@ impl sdk__::typed::Encode for MarkRangeResponse_MapOp { fn encode(&self, s__: &m
 impl sdk__::typed::FromValid for MarkRangeResponse_MapOp { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { op: <Id as sdk__::typed::FromValid>::from_valid(v__.get("op")?)?, }) } }
 impl sdk__::wipe::Wipe for MarkRangeResponse_MapOp { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.op); } }
 impl sdk__::typed::Typed for MarkRangeResponse_MapOp { fn schema() -> &'static sdk__::schema::Node { &S__MarkRangeResponse_MapOp } }
-static S__MarkRangeResponse_MapOp: sdk__::schema::Node = sdk__::schema::Node::Map(&F__805);
+static S__MarkRangeResponse_MapOp: sdk__::schema::Node = sdk__::schema::Node::Map(&F__831);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MarkRangeResponse_MapFailure {
     pub failure: Failure,
@@ -3380,7 +3481,7 @@ impl sdk__::typed::Encode for MarkRangeResponse_MapFailure { fn encode(&self, s_
 impl sdk__::typed::FromValid for MarkRangeResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for MarkRangeResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for MarkRangeResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__MarkRangeResponse_MapFailure } }
-static S__MarkRangeResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__806);
+static S__MarkRangeResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__832);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MarkedSpansRequest {
     pub obj: Id,
@@ -3390,7 +3491,7 @@ impl sdk__::typed::Encode for MarkedSpansRequest { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for MarkedSpansRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for MarkedSpansRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.obj); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for MarkedSpansRequest { fn schema() -> &'static sdk__::schema::Node { &S__MarkedSpansRequest } }
-pub static S__MarkedSpansRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__807);
+pub static S__MarkedSpansRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__833);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum MarkedSpansResponse {
     MapSpans(MarkedSpansResponse_MapSpans),
@@ -3400,7 +3501,7 @@ impl sdk__::typed::Encode for MarkedSpansResponse { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for MarkedSpansResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__MarkedSpansResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapSpans(<MarkedSpansResponse_MapSpans as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<MarkedSpansResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for MarkedSpansResponse { fn wipe(&mut self) { match self { Self::MapSpans(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for MarkedSpansResponse { fn schema() -> &'static sdk__::schema::Node { &S__MarkedSpansResponse } }
-pub static S__MarkedSpansResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__808, &P__812);
+pub static S__MarkedSpansResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__834, &P__838);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MarkedSpansResponse_MapSpans {
     pub spans: ::std::vec::Vec<Span>,
@@ -3409,7 +3510,7 @@ impl sdk__::typed::Encode for MarkedSpansResponse_MapSpans { fn encode(&self, s_
 impl sdk__::typed::FromValid for MarkedSpansResponse_MapSpans { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { spans: { let xs1__ = (v__.get("spans")?).as_array()?; let mut o1__: ::std::vec::Vec<Span> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<Span as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, }) } }
 impl sdk__::wipe::Wipe for MarkedSpansResponse_MapSpans { fn wipe(&mut self) { { let l1__ = &mut self.spans; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } } }
 impl sdk__::typed::Typed for MarkedSpansResponse_MapSpans { fn schema() -> &'static sdk__::schema::Node { &S__MarkedSpansResponse_MapSpans } }
-static S__MarkedSpansResponse_MapSpans: sdk__::schema::Node = sdk__::schema::Node::Map(&F__814);
+static S__MarkedSpansResponse_MapSpans: sdk__::schema::Node = sdk__::schema::Node::Map(&F__840);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MarkedSpansResponse_MapFailure {
     pub failure: Failure,
@@ -3418,7 +3519,7 @@ impl sdk__::typed::Encode for MarkedSpansResponse_MapFailure { fn encode(&self, 
 impl sdk__::typed::FromValid for MarkedSpansResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for MarkedSpansResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for MarkedSpansResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__MarkedSpansResponse_MapFailure } }
-static S__MarkedSpansResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__815);
+static S__MarkedSpansResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__841);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Member {
     pub chain: ::core::option::Option<ChainKey>,
@@ -3430,7 +3531,7 @@ impl sdk__::typed::Encode for Member { fn encode(&self, s__: &mut dyn sdk__::cbo
 impl sdk__::typed::FromValid for Member { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { chain: match v__.get("chain") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<ChainKey as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, key: <MemberKey as sdk__::typed::FromValid>::from_valid(v__.get("key")?)?, name: <sdk__::typed::BoundedText<0, 64>>::new((v__.get("name")?).as_str()?).ok()?, role: <Role as sdk__::typed::FromValid>::from_valid(v__.get("role")?)?, }) } }
 impl sdk__::wipe::Wipe for Member { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.chain { sdk__::wipe::Wipe::wipe(x1__); } self.chain = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.key); sdk__::wipe::Wipe::wipe(&mut self.name); sdk__::wipe::Wipe::wipe(&mut self.role); } }
 impl sdk__::typed::Typed for Member { fn schema() -> &'static sdk__::schema::Node { &S__Member } }
-pub static S__Member: sdk__::schema::Node = sdk__::schema::Node::Map(&F__817);
+pub static S__Member: sdk__::schema::Node = sdk__::schema::Node::Map(&F__843);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MemberKey(pub [u8; 32]);
 impl sdk__::typed::Encode for MemberKey { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_bytes(s__, &self.0); } }
@@ -3449,7 +3550,7 @@ impl sdk__::typed::Encode for MoveElementRequest { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for MoveElementRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { from: <u32>::try_from((v__.get("from")?).as_u64()?).ok()?, obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, to_slot: <u32>::try_from((v__.get("to_slot")?).as_u64()?).ok()?, }) } }
 impl sdk__::wipe::Wipe for MoveElementRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.from); sdk__::wipe::Wipe::wipe(&mut self.obj); sdk__::wipe::Wipe::wipe(&mut self.space); sdk__::wipe::Wipe::wipe(&mut self.to_slot); } }
 impl sdk__::typed::Typed for MoveElementRequest { fn schema() -> &'static sdk__::schema::Node { &S__MoveElementRequest } }
-pub static S__MoveElementRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__818);
+pub static S__MoveElementRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__844);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum MoveElementResponse {
     Map(MoveElementResponse_Map),
@@ -3459,7 +3560,7 @@ impl sdk__::typed::Encode for MoveElementResponse { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for MoveElementResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__MoveElementResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<MoveElementResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<MoveElementResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for MoveElementResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for MoveElementResponse { fn schema() -> &'static sdk__::schema::Node { &S__MoveElementResponse } }
-pub static S__MoveElementResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__819, &P__823);
+pub static S__MoveElementResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__845, &P__849);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MoveElementResponse_Map {
     pub op: ::core::option::Option<Id>,
@@ -3468,7 +3569,7 @@ impl sdk__::typed::Encode for MoveElementResponse_Map { fn encode(&self, s__: &m
 impl sdk__::typed::FromValid for MoveElementResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { op: match v__.get("op") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, }) } }
 impl sdk__::wipe::Wipe for MoveElementResponse_Map { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.op { sdk__::wipe::Wipe::wipe(x1__); } self.op = ::core::option::Option::None; } }
 impl sdk__::typed::Typed for MoveElementResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__MoveElementResponse_Map } }
-static S__MoveElementResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__824);
+static S__MoveElementResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__850);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MoveElementResponse_MapFailure {
     pub failure: Failure,
@@ -3477,7 +3578,7 @@ impl sdk__::typed::Encode for MoveElementResponse_MapFailure { fn encode(&self, 
 impl sdk__::typed::FromValid for MoveElementResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for MoveElementResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for MoveElementResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__MoveElementResponse_MapFailure } }
-static S__MoveElementResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__825);
+static S__MoveElementResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__851);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum NetworkState {
     Failed,
@@ -3493,7 +3594,7 @@ impl sdk__::typed::Encode for NetworkState { fn encode(&self, s__: &mut dyn sdk_
 impl sdk__::typed::FromValid for NetworkState { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__NetworkState, v__)? { 0 => ::core::option::Option::Some(Self::Failed), 1 => ::core::option::Option::Some(Self::Online), 2 => ::core::option::Option::Some(Self::Offline), 3 => ::core::option::Option::Some(Self::Stopped), 4 => ::core::option::Option::Some(Self::Unbound), 5 => ::core::option::Option::Some(Self::Degraded), 6 => ::core::option::Option::Some(Self::Starting), 7 => ::core::option::Option::Some(Self::Disconnected), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for NetworkState { fn wipe(&mut self) { match self { Self::Failed => {} Self::Online => {} Self::Offline => {} Self::Stopped => {} Self::Unbound => {} Self::Degraded => {} Self::Starting => {} Self::Disconnected => {} }} }
 impl sdk__::typed::Typed for NetworkState { fn schema() -> &'static sdk__::schema::Node { &S__NetworkState } }
-pub static S__NetworkState: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__834, &P__844);
+pub static S__NetworkState: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__860, &P__870);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NetworkStateChangedEvent {
     pub detail: ::core::option::Option<sdk__::typed::BoundedText<1, 512>>,
@@ -3504,7 +3605,7 @@ impl sdk__::typed::FromValid for NetworkStateChangedEvent { fn from_valid(v__: &
 impl sdk__::wipe::Wipe for NetworkStateChangedEvent { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.detail { sdk__::wipe::Wipe::wipe(x1__); } self.detail = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.network); } }
 impl sdk__::typed::Typed for NetworkStateChangedEvent { fn schema() -> &'static sdk__::schema::Node { &S__NetworkStateChangedEvent } }
 impl sdk__::provider::Event for NetworkStateChangedEvent { const EVENT_ID: &'static ::core::ffi::CStr = c"nool.network_state_changed_event"; }
-pub static S__NetworkStateChangedEvent: sdk__::schema::Node = sdk__::schema::Node::Map(&F__846);
+pub static S__NetworkStateChangedEvent: sdk__::schema::Node = sdk__::schema::Node::Map(&F__872);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ObjectKindRequest {
     pub obj: Id,
@@ -3514,7 +3615,7 @@ impl sdk__::typed::Encode for ObjectKindRequest { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for ObjectKindRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for ObjectKindRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.obj); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for ObjectKindRequest { fn schema() -> &'static sdk__::schema::Node { &S__ObjectKindRequest } }
-pub static S__ObjectKindRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__847);
+pub static S__ObjectKindRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__873);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ObjectKindResponse {
     Map(ObjectKindResponse_Map),
@@ -3524,7 +3625,7 @@ impl sdk__::typed::Encode for ObjectKindResponse { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for ObjectKindResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__ObjectKindResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<ObjectKindResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<ObjectKindResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for ObjectKindResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for ObjectKindResponse { fn schema() -> &'static sdk__::schema::Node { &S__ObjectKindResponse } }
-pub static S__ObjectKindResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__848, &P__852);
+pub static S__ObjectKindResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__874, &P__878);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ObjectKindResponse_Map {
     pub kind: ::core::option::Option<Kind>,
@@ -3533,7 +3634,7 @@ impl sdk__::typed::Encode for ObjectKindResponse_Map { fn encode(&self, s__: &mu
 impl sdk__::typed::FromValid for ObjectKindResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { kind: match v__.get("kind") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Kind as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, }) } }
 impl sdk__::wipe::Wipe for ObjectKindResponse_Map { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.kind { sdk__::wipe::Wipe::wipe(x1__); } self.kind = ::core::option::Option::None; } }
 impl sdk__::typed::Typed for ObjectKindResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__ObjectKindResponse_Map } }
-static S__ObjectKindResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__853);
+static S__ObjectKindResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__879);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ObjectKindResponse_MapFailure {
     pub failure: Failure,
@@ -3542,7 +3643,7 @@ impl sdk__::typed::Encode for ObjectKindResponse_MapFailure { fn encode(&self, s
 impl sdk__::typed::FromValid for ObjectKindResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for ObjectKindResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for ObjectKindResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__ObjectKindResponse_MapFailure } }
-static S__ObjectKindResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__854);
+static S__ObjectKindResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__880);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OpenObjectRequest {
     pub kind: Kind,
@@ -3553,7 +3654,7 @@ impl sdk__::typed::Encode for OpenObjectRequest { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for OpenObjectRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { kind: <Kind as sdk__::typed::FromValid>::from_valid(v__.get("kind")?)?, origin: <Id as sdk__::typed::FromValid>::from_valid(v__.get("origin")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for OpenObjectRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.kind); sdk__::wipe::Wipe::wipe(&mut self.origin); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for OpenObjectRequest { fn schema() -> &'static sdk__::schema::Node { &S__OpenObjectRequest } }
-pub static S__OpenObjectRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__855);
+pub static S__OpenObjectRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__881);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum OpenObjectResponse {
     MapObj(OpenObjectResponse_MapObj),
@@ -3563,7 +3664,7 @@ impl sdk__::typed::Encode for OpenObjectResponse { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for OpenObjectResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__OpenObjectResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapObj(<OpenObjectResponse_MapObj as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<OpenObjectResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for OpenObjectResponse { fn wipe(&mut self) { match self { Self::MapObj(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for OpenObjectResponse { fn schema() -> &'static sdk__::schema::Node { &S__OpenObjectResponse } }
-pub static S__OpenObjectResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__856, &P__860);
+pub static S__OpenObjectResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__882, &P__886);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OpenObjectResponse_MapObj {
     pub obj: Id,
@@ -3572,7 +3673,7 @@ impl sdk__::typed::Encode for OpenObjectResponse_MapObj { fn encode(&self, s__: 
 impl sdk__::typed::FromValid for OpenObjectResponse_MapObj { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, }) } }
 impl sdk__::wipe::Wipe for OpenObjectResponse_MapObj { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.obj); } }
 impl sdk__::typed::Typed for OpenObjectResponse_MapObj { fn schema() -> &'static sdk__::schema::Node { &S__OpenObjectResponse_MapObj } }
-static S__OpenObjectResponse_MapObj: sdk__::schema::Node = sdk__::schema::Node::Map(&F__861);
+static S__OpenObjectResponse_MapObj: sdk__::schema::Node = sdk__::schema::Node::Map(&F__887);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OpenObjectResponse_MapFailure {
     pub failure: Failure,
@@ -3581,7 +3682,7 @@ impl sdk__::typed::Encode for OpenObjectResponse_MapFailure { fn encode(&self, s
 impl sdk__::typed::FromValid for OpenObjectResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for OpenObjectResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for OpenObjectResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__OpenObjectResponse_MapFailure } }
-static S__OpenObjectResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__862);
+static S__OpenObjectResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__888);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PlaceRequest {
     pub obj: Id,
@@ -3592,7 +3693,7 @@ impl sdk__::typed::Encode for PlaceRequest { fn encode(&self, s__: &mut dyn sdk_
 impl sdk__::typed::FromValid for PlaceRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, placed_at: <Id as sdk__::typed::FromValid>::from_valid(v__.get("placed_at")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for PlaceRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.obj); sdk__::wipe::Wipe::wipe(&mut self.placed_at); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for PlaceRequest { fn schema() -> &'static sdk__::schema::Node { &S__PlaceRequest } }
-pub static S__PlaceRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__863);
+pub static S__PlaceRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__889);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PlaceResponse {
     MapOp(PlaceResponse_MapOp),
@@ -3602,7 +3703,7 @@ impl sdk__::typed::Encode for PlaceResponse { fn encode(&self, s__: &mut dyn sdk
 impl sdk__::typed::FromValid for PlaceResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__PlaceResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapOp(<PlaceResponse_MapOp as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<PlaceResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for PlaceResponse { fn wipe(&mut self) { match self { Self::MapOp(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for PlaceResponse { fn schema() -> &'static sdk__::schema::Node { &S__PlaceResponse } }
-pub static S__PlaceResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__864, &P__868);
+pub static S__PlaceResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__890, &P__894);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PlaceResponse_MapOp {
     pub op: Id,
@@ -3611,7 +3712,7 @@ impl sdk__::typed::Encode for PlaceResponse_MapOp { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for PlaceResponse_MapOp { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { op: <Id as sdk__::typed::FromValid>::from_valid(v__.get("op")?)?, }) } }
 impl sdk__::wipe::Wipe for PlaceResponse_MapOp { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.op); } }
 impl sdk__::typed::Typed for PlaceResponse_MapOp { fn schema() -> &'static sdk__::schema::Node { &S__PlaceResponse_MapOp } }
-static S__PlaceResponse_MapOp: sdk__::schema::Node = sdk__::schema::Node::Map(&F__869);
+static S__PlaceResponse_MapOp: sdk__::schema::Node = sdk__::schema::Node::Map(&F__895);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PlaceResponse_MapFailure {
     pub failure: Failure,
@@ -3620,7 +3721,7 @@ impl sdk__::typed::Encode for PlaceResponse_MapFailure { fn encode(&self, s__: &
 impl sdk__::typed::FromValid for PlaceResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for PlaceResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for PlaceResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__PlaceResponse_MapFailure } }
-static S__PlaceResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__870);
+static S__PlaceResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__896);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PlacementRequest {
     pub obj: Id,
@@ -3630,7 +3731,7 @@ impl sdk__::typed::Encode for PlacementRequest { fn encode(&self, s__: &mut dyn 
 impl sdk__::typed::FromValid for PlacementRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for PlacementRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.obj); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for PlacementRequest { fn schema() -> &'static sdk__::schema::Node { &S__PlacementRequest } }
-pub static S__PlacementRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__871);
+pub static S__PlacementRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__897);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PlacementResponse {
     MapFailure(PlacementResponse_MapFailure),
@@ -3640,7 +3741,7 @@ impl sdk__::typed::Encode for PlacementResponse { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for PlacementResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__PlacementResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapFailure(<PlacementResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapPlacement(<PlacementResponse_MapPlacement as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for PlacementResponse { fn wipe(&mut self) { match self { Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapPlacement(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for PlacementResponse { fn schema() -> &'static sdk__::schema::Node { &S__PlacementResponse } }
-pub static S__PlacementResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__872, &P__876);
+pub static S__PlacementResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__898, &P__902);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PlacementResponse_MapFailure {
     pub failure: Failure,
@@ -3649,7 +3750,7 @@ impl sdk__::typed::Encode for PlacementResponse_MapFailure { fn encode(&self, s_
 impl sdk__::typed::FromValid for PlacementResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for PlacementResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for PlacementResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__PlacementResponse_MapFailure } }
-static S__PlacementResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__877);
+static S__PlacementResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__903);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PlacementResponse_MapPlacement {
     pub placement: Register,
@@ -3658,7 +3759,7 @@ impl sdk__::typed::Encode for PlacementResponse_MapPlacement { fn encode(&self, 
 impl sdk__::typed::FromValid for PlacementResponse_MapPlacement { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { placement: <Register as sdk__::typed::FromValid>::from_valid(v__.get("placement")?)?, }) } }
 impl sdk__::wipe::Wipe for PlacementResponse_MapPlacement { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.placement); } }
 impl sdk__::typed::Typed for PlacementResponse_MapPlacement { fn schema() -> &'static sdk__::schema::Node { &S__PlacementResponse_MapPlacement } }
-static S__PlacementResponse_MapPlacement: sdk__::schema::Node = sdk__::schema::Node::Map(&F__878);
+static S__PlacementResponse_MapPlacement: sdk__::schema::Node = sdk__::schema::Node::Map(&F__904);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PositionOfRequest {
     pub element: Id,
@@ -3669,7 +3770,7 @@ impl sdk__::typed::Encode for PositionOfRequest { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for PositionOfRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { element: <Id as sdk__::typed::FromValid>::from_valid(v__.get("element")?)?, obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for PositionOfRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.element); sdk__::wipe::Wipe::wipe(&mut self.obj); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for PositionOfRequest { fn schema() -> &'static sdk__::schema::Node { &S__PositionOfRequest } }
-pub static S__PositionOfRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__879);
+pub static S__PositionOfRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__905);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PositionOfResponse {
     Map(PositionOfResponse_Map),
@@ -3679,7 +3780,7 @@ impl sdk__::typed::Encode for PositionOfResponse { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for PositionOfResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__PositionOfResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<PositionOfResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<PositionOfResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for PositionOfResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for PositionOfResponse { fn schema() -> &'static sdk__::schema::Node { &S__PositionOfResponse } }
-pub static S__PositionOfResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__880, &P__884);
+pub static S__PositionOfResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__906, &P__910);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PositionOfResponse_Map {
     pub index: ::core::option::Option<u32>,
@@ -3688,7 +3789,7 @@ impl sdk__::typed::Encode for PositionOfResponse_Map { fn encode(&self, s__: &mu
 impl sdk__::typed::FromValid for PositionOfResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { index: match v__.get("index") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<u32>::try_from((x1__).as_u64()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, }) } }
 impl sdk__::wipe::Wipe for PositionOfResponse_Map { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.index { sdk__::wipe::Wipe::wipe(x1__); } self.index = ::core::option::Option::None; } }
 impl sdk__::typed::Typed for PositionOfResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__PositionOfResponse_Map } }
-static S__PositionOfResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__885);
+static S__PositionOfResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__911);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PositionOfResponse_MapFailure {
     pub failure: Failure,
@@ -3697,7 +3798,7 @@ impl sdk__::typed::Encode for PositionOfResponse_MapFailure { fn encode(&self, s
 impl sdk__::typed::FromValid for PositionOfResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for PositionOfResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for PositionOfResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__PositionOfResponse_MapFailure } }
-static S__PositionOfResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__886);
+static S__PositionOfResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__912);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PresenceRequest {
     pub space: Space,
@@ -3706,7 +3807,7 @@ impl sdk__::typed::Encode for PresenceRequest { fn encode(&self, s__: &mut dyn s
 impl sdk__::typed::FromValid for PresenceRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for PresenceRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for PresenceRequest { fn schema() -> &'static sdk__::schema::Node { &S__PresenceRequest } }
-pub static S__PresenceRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__887);
+pub static S__PresenceRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__913);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PresenceResponse {
     MapPeers(PresenceResponse_MapPeers),
@@ -3716,7 +3817,7 @@ impl sdk__::typed::Encode for PresenceResponse { fn encode(&self, s__: &mut dyn 
 impl sdk__::typed::FromValid for PresenceResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__PresenceResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapPeers(<PresenceResponse_MapPeers as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<PresenceResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for PresenceResponse { fn wipe(&mut self) { match self { Self::MapPeers(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for PresenceResponse { fn schema() -> &'static sdk__::schema::Node { &S__PresenceResponse } }
-pub static S__PresenceResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__888, &P__892);
+pub static S__PresenceResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__914, &P__918);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PresenceResponse_MapPeers {
     pub peers: ::std::vec::Vec<::std::string::String>,
@@ -3725,7 +3826,7 @@ impl sdk__::typed::Encode for PresenceResponse_MapPeers { fn encode(&self, s__: 
 impl sdk__::typed::FromValid for PresenceResponse_MapPeers { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { peers: { let xs1__ = (v__.get("peers")?).as_array()?; let mut o1__: ::std::vec::Vec<::std::string::String> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(::std::string::String::from((x1__).as_str()?)); } o1__ }, }) } }
 impl sdk__::wipe::Wipe for PresenceResponse_MapPeers { fn wipe(&mut self) { { let l1__ = &mut self.peers; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } } }
 impl sdk__::typed::Typed for PresenceResponse_MapPeers { fn schema() -> &'static sdk__::schema::Node { &S__PresenceResponse_MapPeers } }
-static S__PresenceResponse_MapPeers: sdk__::schema::Node = sdk__::schema::Node::Map(&F__894);
+static S__PresenceResponse_MapPeers: sdk__::schema::Node = sdk__::schema::Node::Map(&F__920);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PresenceResponse_MapFailure {
     pub failure: Failure,
@@ -3734,7 +3835,7 @@ impl sdk__::typed::Encode for PresenceResponse_MapFailure { fn encode(&self, s__
 impl sdk__::typed::FromValid for PresenceResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for PresenceResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for PresenceResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__PresenceResponse_MapFailure } }
-static S__PresenceResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__895);
+static S__PresenceResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__921);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ProvideBytesRequest {
     pub bytes: sdk__::typed::BoundedBytes<0, 16777216>,
@@ -3744,7 +3845,7 @@ impl sdk__::typed::Encode for ProvideBytesRequest { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for ProvideBytesRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { bytes: <sdk__::typed::BoundedBytes<0, 16777216>>::new((v__.get("bytes")?).as_bytes()?).ok()?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for ProvideBytesRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.bytes); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for ProvideBytesRequest { fn schema() -> &'static sdk__::schema::Node { &S__ProvideBytesRequest } }
-pub static S__ProvideBytesRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__897);
+pub static S__ProvideBytesRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__923);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ProvideBytesResponse {
     MapFailure(ProvideBytesResponse_MapFailure),
@@ -3754,7 +3855,7 @@ impl sdk__::typed::Encode for ProvideBytesResponse { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for ProvideBytesResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__ProvideBytesResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapFailure(<ProvideBytesResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapArtifact(<ProvideBytesResponse_MapArtifact as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for ProvideBytesResponse { fn wipe(&mut self) { match self { Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapArtifact(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for ProvideBytesResponse { fn schema() -> &'static sdk__::schema::Node { &S__ProvideBytesResponse } }
-pub static S__ProvideBytesResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__898, &P__902);
+pub static S__ProvideBytesResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__924, &P__928);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ProvideBytesResponse_MapFailure {
     pub failure: Failure,
@@ -3763,7 +3864,7 @@ impl sdk__::typed::Encode for ProvideBytesResponse_MapFailure { fn encode(&self,
 impl sdk__::typed::FromValid for ProvideBytesResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for ProvideBytesResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for ProvideBytesResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__ProvideBytesResponse_MapFailure } }
-static S__ProvideBytesResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__903);
+static S__ProvideBytesResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__929);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ProvideBytesResponse_MapArtifact {
     pub artifact: Id,
@@ -3772,7 +3873,7 @@ impl sdk__::typed::Encode for ProvideBytesResponse_MapArtifact { fn encode(&self
 impl sdk__::typed::FromValid for ProvideBytesResponse_MapArtifact { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { artifact: <Id as sdk__::typed::FromValid>::from_valid(v__.get("artifact")?)?, }) } }
 impl sdk__::wipe::Wipe for ProvideBytesResponse_MapArtifact { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.artifact); } }
 impl sdk__::typed::Typed for ProvideBytesResponse_MapArtifact { fn schema() -> &'static sdk__::schema::Node { &S__ProvideBytesResponse_MapArtifact } }
-static S__ProvideBytesResponse_MapArtifact: sdk__::schema::Node = sdk__::schema::Node::Map(&F__904);
+static S__ProvideBytesResponse_MapArtifact: sdk__::schema::Node = sdk__::schema::Node::Map(&F__930);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PutRequest {
     pub key: sdk__::typed::BoundedText<0, 65536>,
@@ -3784,7 +3885,7 @@ impl sdk__::typed::Encode for PutRequest { fn encode(&self, s__: &mut dyn sdk__:
 impl sdk__::typed::FromValid for PutRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { key: <sdk__::typed::BoundedText<0, 65536>>::new((v__.get("key")?).as_str()?).ok()?, obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, value: <PutValue as sdk__::typed::FromValid>::from_valid(v__.get("value")?)?, }) } }
 impl sdk__::wipe::Wipe for PutRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.key); sdk__::wipe::Wipe::wipe(&mut self.obj); sdk__::wipe::Wipe::wipe(&mut self.space); sdk__::wipe::Wipe::wipe(&mut self.value); } }
 impl sdk__::typed::Typed for PutRequest { fn schema() -> &'static sdk__::schema::Node { &S__PutRequest } }
-pub static S__PutRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__906);
+pub static S__PutRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__932);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PutResponse {
     MapOp(PutResponse_MapOp),
@@ -3794,7 +3895,7 @@ impl sdk__::typed::Encode for PutResponse { fn encode(&self, s__: &mut dyn sdk__
 impl sdk__::typed::FromValid for PutResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__PutResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapOp(<PutResponse_MapOp as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<PutResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for PutResponse { fn wipe(&mut self) { match self { Self::MapOp(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for PutResponse { fn schema() -> &'static sdk__::schema::Node { &S__PutResponse } }
-pub static S__PutResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__907, &P__911);
+pub static S__PutResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__933, &P__937);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PutResponse_MapOp {
     pub op: Id,
@@ -3803,7 +3904,7 @@ impl sdk__::typed::Encode for PutResponse_MapOp { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for PutResponse_MapOp { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { op: <Id as sdk__::typed::FromValid>::from_valid(v__.get("op")?)?, }) } }
 impl sdk__::wipe::Wipe for PutResponse_MapOp { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.op); } }
 impl sdk__::typed::Typed for PutResponse_MapOp { fn schema() -> &'static sdk__::schema::Node { &S__PutResponse_MapOp } }
-static S__PutResponse_MapOp: sdk__::schema::Node = sdk__::schema::Node::Map(&F__912);
+static S__PutResponse_MapOp: sdk__::schema::Node = sdk__::schema::Node::Map(&F__938);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PutResponse_MapFailure {
     pub failure: Failure,
@@ -3812,7 +3913,7 @@ impl sdk__::typed::Encode for PutResponse_MapFailure { fn encode(&self, s__: &mu
 impl sdk__::typed::FromValid for PutResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for PutResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for PutResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__PutResponse_MapFailure } }
-static S__PutResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__913);
+static S__PutResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__939);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PutValue {
     MapRef(PutValue_MapRef),
@@ -3822,7 +3923,7 @@ impl sdk__::typed::Encode for PutValue { fn encode(&self, s__: &mut dyn sdk__::c
 impl sdk__::typed::FromValid for PutValue { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__PutValue, v__)? { 0 => ::core::option::Option::Some(Self::MapRef(<PutValue_MapRef as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapString(<PutValue_MapString as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for PutValue { fn wipe(&mut self) { match self { Self::MapRef(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapString(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for PutValue { fn schema() -> &'static sdk__::schema::Node { &S__PutValue } }
-pub static S__PutValue: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__914, &P__918);
+pub static S__PutValue: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__940, &P__944);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PutValue_MapRef {
     pub r#ref: Id,
@@ -3831,7 +3932,7 @@ impl sdk__::typed::Encode for PutValue_MapRef { fn encode(&self, s__: &mut dyn s
 impl sdk__::typed::FromValid for PutValue_MapRef { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { r#ref: <Id as sdk__::typed::FromValid>::from_valid(v__.get("ref")?)?, }) } }
 impl sdk__::wipe::Wipe for PutValue_MapRef { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.r#ref); } }
 impl sdk__::typed::Typed for PutValue_MapRef { fn schema() -> &'static sdk__::schema::Node { &S__PutValue_MapRef } }
-static S__PutValue_MapRef: sdk__::schema::Node = sdk__::schema::Node::Map(&F__919);
+static S__PutValue_MapRef: sdk__::schema::Node = sdk__::schema::Node::Map(&F__945);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PutValue_MapString {
     pub string: sdk__::typed::BoundedText<0, 1048576>,
@@ -3840,7 +3941,7 @@ impl sdk__::typed::Encode for PutValue_MapString { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for PutValue_MapString { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { string: <sdk__::typed::BoundedText<0, 1048576>>::new((v__.get("string")?).as_str()?).ok()?, }) } }
 impl sdk__::wipe::Wipe for PutValue_MapString { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.string); } }
 impl sdk__::typed::Typed for PutValue_MapString { fn schema() -> &'static sdk__::schema::Node { &S__PutValue_MapString } }
-static S__PutValue_MapString: sdk__::schema::Node = sdk__::schema::Node::Map(&F__921);
+static S__PutValue_MapString: sdk__::schema::Node = sdk__::schema::Node::Map(&F__947);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReadKeyRequest {
     pub key: sdk__::typed::BoundedText<0, 65536>,
@@ -3851,7 +3952,7 @@ impl sdk__::typed::Encode for ReadKeyRequest { fn encode(&self, s__: &mut dyn sd
 impl sdk__::typed::FromValid for ReadKeyRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { key: <sdk__::typed::BoundedText<0, 65536>>::new((v__.get("key")?).as_str()?).ok()?, obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for ReadKeyRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.key); sdk__::wipe::Wipe::wipe(&mut self.obj); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for ReadKeyRequest { fn schema() -> &'static sdk__::schema::Node { &S__ReadKeyRequest } }
-pub static S__ReadKeyRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__923);
+pub static S__ReadKeyRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__949);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ReadKeyResponse {
     MapValues(ReadKeyResponse_MapValues),
@@ -3861,7 +3962,7 @@ impl sdk__::typed::Encode for ReadKeyResponse { fn encode(&self, s__: &mut dyn s
 impl sdk__::typed::FromValid for ReadKeyResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__ReadKeyResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapValues(<ReadKeyResponse_MapValues as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<ReadKeyResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for ReadKeyResponse { fn wipe(&mut self) { match self { Self::MapValues(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for ReadKeyResponse { fn schema() -> &'static sdk__::schema::Node { &S__ReadKeyResponse } }
-pub static S__ReadKeyResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__924, &P__928);
+pub static S__ReadKeyResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__950, &P__954);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReadKeyResponse_MapValues {
     pub values: ::std::vec::Vec<KvValue>,
@@ -3870,7 +3971,7 @@ impl sdk__::typed::Encode for ReadKeyResponse_MapValues { fn encode(&self, s__: 
 impl sdk__::typed::FromValid for ReadKeyResponse_MapValues { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { values: { let xs1__ = (v__.get("values")?).as_array()?; let mut o1__: ::std::vec::Vec<KvValue> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<KvValue as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, }) } }
 impl sdk__::wipe::Wipe for ReadKeyResponse_MapValues { fn wipe(&mut self) { { let l1__ = &mut self.values; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } } }
 impl sdk__::typed::Typed for ReadKeyResponse_MapValues { fn schema() -> &'static sdk__::schema::Node { &S__ReadKeyResponse_MapValues } }
-static S__ReadKeyResponse_MapValues: sdk__::schema::Node = sdk__::schema::Node::Map(&F__930);
+static S__ReadKeyResponse_MapValues: sdk__::schema::Node = sdk__::schema::Node::Map(&F__956);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReadKeyResponse_MapFailure {
     pub failure: Failure,
@@ -3879,7 +3980,7 @@ impl sdk__::typed::Encode for ReadKeyResponse_MapFailure { fn encode(&self, s__:
 impl sdk__::typed::FromValid for ReadKeyResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for ReadKeyResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for ReadKeyResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__ReadKeyResponse_MapFailure } }
-static S__ReadKeyResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__931);
+static S__ReadKeyResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__957);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Register {
     pub chain: ::std::vec::Vec<Id>,
@@ -3891,7 +3992,7 @@ impl sdk__::typed::Encode for Register { fn encode(&self, s__: &mut dyn sdk__::c
 impl sdk__::typed::FromValid for Register { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { chain: { let xs1__ = (v__.get("chain")?).as_array()?; let mut o1__: ::std::vec::Vec<Id> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<Id as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, conflicted: (v__.get("conflicted")?).as_bool()?, empty: (v__.get("empty")?).as_bool()?, heads: { let xs1__ = (v__.get("heads")?).as_array()?; let mut o1__: ::std::vec::Vec<Id> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<Id as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, }) } }
 impl sdk__::wipe::Wipe for Register { fn wipe(&mut self) { { let l1__ = &mut self.chain; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } sdk__::wipe::Wipe::wipe(&mut self.conflicted); sdk__::wipe::Wipe::wipe(&mut self.empty); { let l1__ = &mut self.heads; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } } }
 impl sdk__::typed::Typed for Register { fn schema() -> &'static sdk__::schema::Node { &S__Register } }
-pub static S__Register: sdk__::schema::Node = sdk__::schema::Node::Map(&F__934);
+pub static S__Register: sdk__::schema::Node = sdk__::schema::Node::Map(&F__960);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ResolveArtifactRequest {
     pub artifact: Id,
@@ -3901,7 +4002,7 @@ impl sdk__::typed::Encode for ResolveArtifactRequest { fn encode(&self, s__: &mu
 impl sdk__::typed::FromValid for ResolveArtifactRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { artifact: <Id as sdk__::typed::FromValid>::from_valid(v__.get("artifact")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for ResolveArtifactRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.artifact); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for ResolveArtifactRequest { fn schema() -> &'static sdk__::schema::Node { &S__ResolveArtifactRequest } }
-pub static S__ResolveArtifactRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__935);
+pub static S__ResolveArtifactRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__961);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ResolveArtifactResponse {
     MapFailure(ResolveArtifactResponse_MapFailure),
@@ -3911,7 +4012,7 @@ impl sdk__::typed::Encode for ResolveArtifactResponse { fn encode(&self, s__: &m
 impl sdk__::typed::FromValid for ResolveArtifactResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__ResolveArtifactResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapFailure(<ResolveArtifactResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::Map(<ResolveArtifactResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for ResolveArtifactResponse { fn wipe(&mut self) { match self { Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for ResolveArtifactResponse { fn schema() -> &'static sdk__::schema::Node { &S__ResolveArtifactResponse } }
-pub static S__ResolveArtifactResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__936, &P__940);
+pub static S__ResolveArtifactResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__962, &P__966);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ResolveArtifactResponse_MapFailure {
     pub failure: Failure,
@@ -3920,7 +4021,7 @@ impl sdk__::typed::Encode for ResolveArtifactResponse_MapFailure { fn encode(&se
 impl sdk__::typed::FromValid for ResolveArtifactResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for ResolveArtifactResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for ResolveArtifactResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__ResolveArtifactResponse_MapFailure } }
-static S__ResolveArtifactResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__941);
+static S__ResolveArtifactResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__967);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ResolveArtifactResponse_Map {
     pub artifact: ::core::option::Option<::std::vec::Vec<u8>>,
@@ -3929,7 +4030,7 @@ impl sdk__::typed::Encode for ResolveArtifactResponse_Map { fn encode(&self, s__
 impl sdk__::typed::FromValid for ResolveArtifactResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { artifact: match v__.get("artifact") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_bytes()?.to_vec()), ::core::option::Option::None => ::core::option::Option::None }, }) } }
 impl sdk__::wipe::Wipe for ResolveArtifactResponse_Map { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.artifact { sdk__::wipe::Wipe::wipe(x1__); } self.artifact = ::core::option::Option::None; } }
 impl sdk__::typed::Typed for ResolveArtifactResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__ResolveArtifactResponse_Map } }
-static S__ResolveArtifactResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__942);
+static S__ResolveArtifactResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__968);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ResolveBytesRequest {
     pub artifact: Id,
@@ -3939,7 +4040,7 @@ impl sdk__::typed::Encode for ResolveBytesRequest { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for ResolveBytesRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { artifact: <Id as sdk__::typed::FromValid>::from_valid(v__.get("artifact")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for ResolveBytesRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.artifact); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for ResolveBytesRequest { fn schema() -> &'static sdk__::schema::Node { &S__ResolveBytesRequest } }
-pub static S__ResolveBytesRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__943);
+pub static S__ResolveBytesRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__969);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ResolveBytesResponse {
     Map(ResolveBytesResponse_Map),
@@ -3949,7 +4050,7 @@ impl sdk__::typed::Encode for ResolveBytesResponse { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for ResolveBytesResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__ResolveBytesResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<ResolveBytesResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<ResolveBytesResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for ResolveBytesResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for ResolveBytesResponse { fn schema() -> &'static sdk__::schema::Node { &S__ResolveBytesResponse } }
-pub static S__ResolveBytesResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__944, &P__948);
+pub static S__ResolveBytesResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__970, &P__974);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ResolveBytesResponse_Map {
     pub bytes: ::core::option::Option<::std::vec::Vec<u8>>,
@@ -3958,7 +4059,7 @@ impl sdk__::typed::Encode for ResolveBytesResponse_Map { fn encode(&self, s__: &
 impl sdk__::typed::FromValid for ResolveBytesResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { bytes: match v__.get("bytes") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_bytes()?.to_vec()), ::core::option::Option::None => ::core::option::Option::None }, }) } }
 impl sdk__::wipe::Wipe for ResolveBytesResponse_Map { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.bytes { sdk__::wipe::Wipe::wipe(x1__); } self.bytes = ::core::option::Option::None; } }
 impl sdk__::typed::Typed for ResolveBytesResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__ResolveBytesResponse_Map } }
-static S__ResolveBytesResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__949);
+static S__ResolveBytesResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__975);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ResolveBytesResponse_MapFailure {
     pub failure: Failure,
@@ -3967,7 +4068,7 @@ impl sdk__::typed::Encode for ResolveBytesResponse_MapFailure { fn encode(&self,
 impl sdk__::typed::FromValid for ResolveBytesResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for ResolveBytesResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for ResolveBytesResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__ResolveBytesResponse_MapFailure } }
-static S__ResolveBytesResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__950);
+static S__ResolveBytesResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__976);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Role {
     Admin,
@@ -3977,7 +4078,7 @@ impl sdk__::typed::Encode for Role { fn encode(&self, s__: &mut dyn sdk__::cbor:
 impl sdk__::typed::FromValid for Role { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__Role, v__)? { 0 => ::core::option::Option::Some(Self::Admin), 1 => ::core::option::Option::Some(Self::Editor), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for Role { fn wipe(&mut self) { match self { Self::Admin => {} Self::Editor => {} }} }
 impl sdk__::typed::Typed for Role { fn schema() -> &'static sdk__::schema::Node { &S__Role } }
-pub static S__Role: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__953, &P__957);
+pub static S__Role: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__979, &P__983);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SetOfflineRequest {
     pub offline: bool,
@@ -3986,7 +4087,7 @@ impl sdk__::typed::Encode for SetOfflineRequest { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for SetOfflineRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { offline: (v__.get("offline")?).as_bool()?, }) } }
 impl sdk__::wipe::Wipe for SetOfflineRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.offline); } }
 impl sdk__::typed::Typed for SetOfflineRequest { fn schema() -> &'static sdk__::schema::Node { &S__SetOfflineRequest } }
-pub static S__SetOfflineRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__958);
+pub static S__SetOfflineRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__984);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SetOfflineResponse {
     pub offline: bool,
@@ -3995,7 +4096,7 @@ impl sdk__::typed::Encode for SetOfflineResponse { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for SetOfflineResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { offline: (v__.get("offline")?).as_bool()?, }) } }
 impl sdk__::wipe::Wipe for SetOfflineResponse { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.offline); } }
 impl sdk__::typed::Typed for SetOfflineResponse { fn schema() -> &'static sdk__::schema::Node { &S__SetOfflineResponse } }
-pub static S__SetOfflineResponse: sdk__::schema::Node = sdk__::schema::Node::Map(&F__959);
+pub static S__SetOfflineResponse: sdk__::schema::Node = sdk__::schema::Node::Map(&F__985);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SnapshotRequest {
     pub space: Space,
@@ -4004,7 +4105,7 @@ impl sdk__::typed::Encode for SnapshotRequest { fn encode(&self, s__: &mut dyn s
 impl sdk__::typed::FromValid for SnapshotRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for SnapshotRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for SnapshotRequest { fn schema() -> &'static sdk__::schema::Node { &S__SnapshotRequest } }
-pub static S__SnapshotRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__960);
+pub static S__SnapshotRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__986);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SnapshotResponse {
     MapFailure(SnapshotResponse_MapFailure),
@@ -4014,7 +4115,7 @@ impl sdk__::typed::Encode for SnapshotResponse { fn encode(&self, s__: &mut dyn 
 impl sdk__::typed::FromValid for SnapshotResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__SnapshotResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapFailure(<SnapshotResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapSnapshot(<SnapshotResponse_MapSnapshot as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for SnapshotResponse { fn wipe(&mut self) { match self { Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapSnapshot(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for SnapshotResponse { fn schema() -> &'static sdk__::schema::Node { &S__SnapshotResponse } }
-pub static S__SnapshotResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__961, &P__965);
+pub static S__SnapshotResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__987, &P__991);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SnapshotResponse_MapFailure {
     pub failure: Failure,
@@ -4023,7 +4124,7 @@ impl sdk__::typed::Encode for SnapshotResponse_MapFailure { fn encode(&self, s__
 impl sdk__::typed::FromValid for SnapshotResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for SnapshotResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for SnapshotResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__SnapshotResponse_MapFailure } }
-static S__SnapshotResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__966);
+static S__SnapshotResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__992);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SnapshotResponse_MapSnapshot {
     pub snapshot: ::std::vec::Vec<u8>,
@@ -4032,7 +4133,7 @@ impl sdk__::typed::Encode for SnapshotResponse_MapSnapshot { fn encode(&self, s_
 impl sdk__::typed::FromValid for SnapshotResponse_MapSnapshot { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { snapshot: (v__.get("snapshot")?).as_bytes()?.to_vec(), }) } }
 impl sdk__::wipe::Wipe for SnapshotResponse_MapSnapshot { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.snapshot); } }
 impl sdk__::typed::Typed for SnapshotResponse_MapSnapshot { fn schema() -> &'static sdk__::schema::Node { &S__SnapshotResponse_MapSnapshot } }
-static S__SnapshotResponse_MapSnapshot: sdk__::schema::Node = sdk__::schema::Node::Map(&F__967);
+static S__SnapshotResponse_MapSnapshot: sdk__::schema::Node = sdk__::schema::Node::Map(&F__993);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Space(pub sdk__::typed::BoundedText<1, 64>);
 impl sdk__::typed::Encode for Space { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_text(s__, (&self.0).as_str()); } }
@@ -4048,7 +4149,7 @@ impl sdk__::typed::Encode for SpaceAccessRequest { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for SpaceAccessRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceAccessRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for SpaceAccessRequest { fn schema() -> &'static sdk__::schema::Node { &S__SpaceAccessRequest } }
-pub static S__SpaceAccessRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__968);
+pub static S__SpaceAccessRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__994);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SpaceAccessResponse {
     MapFailure(SpaceAccessResponse_MapFailure),
@@ -4058,7 +4159,7 @@ impl sdk__::typed::Encode for SpaceAccessResponse { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for SpaceAccessResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__SpaceAccessResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapFailure(<SpaceAccessResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapModeRequests(<SpaceAccessResponse_MapModeRequests as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for SpaceAccessResponse { fn wipe(&mut self) { match self { Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapModeRequests(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for SpaceAccessResponse { fn schema() -> &'static sdk__::schema::Node { &S__SpaceAccessResponse } }
-pub static S__SpaceAccessResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__969, &P__973);
+pub static S__SpaceAccessResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__995, &P__999);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceAccessResponse_MapFailure {
     pub failure: Failure,
@@ -4067,7 +4168,7 @@ impl sdk__::typed::Encode for SpaceAccessResponse_MapFailure { fn encode(&self, 
 impl sdk__::typed::FromValid for SpaceAccessResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceAccessResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for SpaceAccessResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__SpaceAccessResponse_MapFailure } }
-static S__SpaceAccessResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__974);
+static S__SpaceAccessResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1000);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceAccessResponse_MapModeRequests {
     pub asked_ms: ::core::option::Option<u64>,
@@ -4081,7 +4182,7 @@ impl sdk__::typed::Encode for SpaceAccessResponse_MapModeRequests { fn encode(&s
 impl sdk__::typed::FromValid for SpaceAccessResponse_MapModeRequests { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { asked_ms: match v__.get("asked_ms") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_u64()?), ::core::option::Option::None => ::core::option::Option::None }, chain: match v__.get("chain") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<SpaceChain as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, members: match v__.get("members") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some({ let xs2__ = (x1__).as_array()?; let mut o2__: ::std::vec::Vec<Member> = ::std::vec::Vec::with_capacity(xs2__.len()); for x2__ in xs2__ { o2__.push(<Member as sdk__::typed::FromValid>::from_valid(x2__)?); } o2__ }), ::core::option::Option::None => ::core::option::Option::None }, mode: <AccessMode as sdk__::typed::FromValid>::from_valid(v__.get("mode")?)?, requests: { let xs1__ = (v__.get("requests")?).as_array()?; let mut o1__: ::std::vec::Vec<Asker> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<Asker as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, role: match v__.get("role") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Role as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, }) } }
 impl sdk__::wipe::Wipe for SpaceAccessResponse_MapModeRequests { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.asked_ms { sdk__::wipe::Wipe::wipe(x1__); } self.asked_ms = ::core::option::Option::None; if let ::core::option::Option::Some(x1__) = &mut self.chain { sdk__::wipe::Wipe::wipe(x1__); } self.chain = ::core::option::Option::None; if let ::core::option::Option::Some(x1__) = &mut self.members { { let l2__ = x1__; for x2__ in l2__.iter_mut() { sdk__::wipe::Wipe::wipe(x2__); } sdk__::typed::wipe_storage(l2__); } } self.members = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.mode); { let l1__ = &mut self.requests; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } if let ::core::option::Option::Some(x1__) = &mut self.role { sdk__::wipe::Wipe::wipe(x1__); } self.role = ::core::option::Option::None; } }
 impl sdk__::typed::Typed for SpaceAccessResponse_MapModeRequests { fn schema() -> &'static sdk__::schema::Node { &S__SpaceAccessResponse_MapModeRequests } }
-static S__SpaceAccessResponse_MapModeRequests: sdk__::schema::Node = sdk__::schema::Node::Map(&F__977);
+static S__SpaceAccessResponse_MapModeRequests: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1003);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceAccessSetRequest {
     pub members: ::core::option::Option<::std::vec::Vec<Member>>,
@@ -4091,7 +4192,7 @@ impl sdk__::typed::Encode for SpaceAccessSetRequest { fn encode(&self, s__: &mut
 impl sdk__::typed::FromValid for SpaceAccessSetRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { members: match v__.get("members") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some({ let xs2__ = (x1__).as_array()?; let mut o2__: ::std::vec::Vec<Member> = ::std::vec::Vec::with_capacity(xs2__.len()); for x2__ in xs2__ { o2__.push(<Member as sdk__::typed::FromValid>::from_valid(x2__)?); } o2__ }), ::core::option::Option::None => ::core::option::Option::None }, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceAccessSetRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.members { { let l2__ = x1__; for x2__ in l2__.iter_mut() { sdk__::wipe::Wipe::wipe(x2__); } sdk__::typed::wipe_storage(l2__); } } self.members = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for SpaceAccessSetRequest { fn schema() -> &'static sdk__::schema::Node { &S__SpaceAccessSetRequest } }
-pub static S__SpaceAccessSetRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__979);
+pub static S__SpaceAccessSetRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1005);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SpaceAccessSetResponse {
     MapMode(SpaceAccessSetResponse_MapMode),
@@ -4101,7 +4202,7 @@ impl sdk__::typed::Encode for SpaceAccessSetResponse { fn encode(&self, s__: &mu
 impl sdk__::typed::FromValid for SpaceAccessSetResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__SpaceAccessSetResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapMode(<SpaceAccessSetResponse_MapMode as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<SpaceAccessSetResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for SpaceAccessSetResponse { fn wipe(&mut self) { match self { Self::MapMode(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for SpaceAccessSetResponse { fn schema() -> &'static sdk__::schema::Node { &S__SpaceAccessSetResponse } }
-pub static S__SpaceAccessSetResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__980, &P__984);
+pub static S__SpaceAccessSetResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1006, &P__1010);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceAccessSetResponse_MapMode {
     pub mode: AccessMode,
@@ -4110,7 +4211,7 @@ impl sdk__::typed::Encode for SpaceAccessSetResponse_MapMode { fn encode(&self, 
 impl sdk__::typed::FromValid for SpaceAccessSetResponse_MapMode { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { mode: <AccessMode as sdk__::typed::FromValid>::from_valid(v__.get("mode")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceAccessSetResponse_MapMode { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.mode); } }
 impl sdk__::typed::Typed for SpaceAccessSetResponse_MapMode { fn schema() -> &'static sdk__::schema::Node { &S__SpaceAccessSetResponse_MapMode } }
-static S__SpaceAccessSetResponse_MapMode: sdk__::schema::Node = sdk__::schema::Node::Map(&F__985);
+static S__SpaceAccessSetResponse_MapMode: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1011);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceAccessSetResponse_MapFailure {
     pub failure: Failure,
@@ -4119,7 +4220,7 @@ impl sdk__::typed::Encode for SpaceAccessSetResponse_MapFailure { fn encode(&sel
 impl sdk__::typed::FromValid for SpaceAccessSetResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceAccessSetResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for SpaceAccessSetResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__SpaceAccessSetResponse_MapFailure } }
-static S__SpaceAccessSetResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__986);
+static S__SpaceAccessSetResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1012);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceAskRequest {
     pub name: sdk__::typed::BoundedText<0, 64>,
@@ -4129,7 +4230,7 @@ impl sdk__::typed::Encode for SpaceAskRequest { fn encode(&self, s__: &mut dyn s
 impl sdk__::typed::FromValid for SpaceAskRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { name: <sdk__::typed::BoundedText<0, 64>>::new((v__.get("name")?).as_str()?).ok()?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceAskRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.name); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for SpaceAskRequest { fn schema() -> &'static sdk__::schema::Node { &S__SpaceAskRequest } }
-pub static S__SpaceAskRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__988);
+pub static S__SpaceAskRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1014);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SpaceAskResponse {
     Map(SpaceAskResponse_Map),
@@ -4139,7 +4240,7 @@ impl sdk__::typed::Encode for SpaceAskResponse { fn encode(&self, s__: &mut dyn 
 impl sdk__::typed::FromValid for SpaceAskResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__SpaceAskResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<SpaceAskResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<SpaceAskResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for SpaceAskResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for SpaceAskResponse { fn schema() -> &'static sdk__::schema::Node { &S__SpaceAskResponse } }
-pub static S__SpaceAskResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__989, &P__993);
+pub static S__SpaceAskResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1015, &P__1019);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceAskResponse_Map {
 }
@@ -4147,7 +4248,7 @@ impl sdk__::typed::Encode for SpaceAskResponse_Map { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for SpaceAskResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for SpaceAskResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for SpaceAskResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__SpaceAskResponse_Map } }
-static S__SpaceAskResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__994);
+static S__SpaceAskResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1020);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceAskResponse_MapFailure {
     pub failure: Failure,
@@ -4156,7 +4257,7 @@ impl sdk__::typed::Encode for SpaceAskResponse_MapFailure { fn encode(&self, s__
 impl sdk__::typed::FromValid for SpaceAskResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceAskResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for SpaceAskResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__SpaceAskResponse_MapFailure } }
-static S__SpaceAskResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__995);
+static S__SpaceAskResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1021);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceChain {
     pub channel: Channel,
@@ -4169,7 +4270,7 @@ impl sdk__::typed::Encode for SpaceChain { fn encode(&self, s__: &mut dyn sdk__:
 impl sdk__::typed::FromValid for SpaceChain { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { channel: <Channel as sdk__::typed::FromValid>::from_valid(v__.get("channel")?)?, problem: match v__.get("problem") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<sdk__::typed::BoundedText<1, 512>>::new((x1__).as_str()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, refused: match v__.get("refused") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<sdk__::typed::BoundedText<1, 512>>::new((x1__).as_str()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, settled: (v__.get("settled")?).as_bool()?, waiting: (v__.get("waiting")?).as_u64()?, }) } }
 impl sdk__::wipe::Wipe for SpaceChain { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.channel); if let ::core::option::Option::Some(x1__) = &mut self.problem { sdk__::wipe::Wipe::wipe(x1__); } self.problem = ::core::option::Option::None; if let ::core::option::Option::Some(x1__) = &mut self.refused { sdk__::wipe::Wipe::wipe(x1__); } self.refused = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.settled); sdk__::wipe::Wipe::wipe(&mut self.waiting); } }
 impl sdk__::typed::Typed for SpaceChain { fn schema() -> &'static sdk__::schema::Node { &S__SpaceChain } }
-pub static S__SpaceChain: sdk__::schema::Node = sdk__::schema::Node::Map(&F__998);
+pub static S__SpaceChain: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1024);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceGuardRequest {
     pub guarded: bool,
@@ -4181,7 +4282,7 @@ impl sdk__::typed::Encode for SpaceGuardRequest { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for SpaceGuardRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { guarded: (v__.get("guarded")?).as_bool()?, name: match v__.get("name") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<sdk__::typed::BoundedText<0, 64>>::new((x1__).as_str()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, shared: match v__.get("shared") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_bool()?), ::core::option::Option::None => ::core::option::Option::None }, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceGuardRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.guarded); if let ::core::option::Option::Some(x1__) = &mut self.name { sdk__::wipe::Wipe::wipe(x1__); } self.name = ::core::option::Option::None; if let ::core::option::Option::Some(x1__) = &mut self.shared { sdk__::wipe::Wipe::wipe(x1__); } self.shared = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for SpaceGuardRequest { fn schema() -> &'static sdk__::schema::Node { &S__SpaceGuardRequest } }
-pub static S__SpaceGuardRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1000);
+pub static S__SpaceGuardRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1026);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SpaceGuardResponse {
     MapMode(SpaceGuardResponse_MapMode),
@@ -4191,7 +4292,7 @@ impl sdk__::typed::Encode for SpaceGuardResponse { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for SpaceGuardResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__SpaceGuardResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapMode(<SpaceGuardResponse_MapMode as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<SpaceGuardResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for SpaceGuardResponse { fn wipe(&mut self) { match self { Self::MapMode(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for SpaceGuardResponse { fn schema() -> &'static sdk__::schema::Node { &S__SpaceGuardResponse } }
-pub static S__SpaceGuardResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1001, &P__1005);
+pub static S__SpaceGuardResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1027, &P__1031);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceGuardResponse_MapMode {
     pub mode: AccessMode,
@@ -4200,7 +4301,7 @@ impl sdk__::typed::Encode for SpaceGuardResponse_MapMode { fn encode(&self, s__:
 impl sdk__::typed::FromValid for SpaceGuardResponse_MapMode { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { mode: <AccessMode as sdk__::typed::FromValid>::from_valid(v__.get("mode")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceGuardResponse_MapMode { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.mode); } }
 impl sdk__::typed::Typed for SpaceGuardResponse_MapMode { fn schema() -> &'static sdk__::schema::Node { &S__SpaceGuardResponse_MapMode } }
-static S__SpaceGuardResponse_MapMode: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1006);
+static S__SpaceGuardResponse_MapMode: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1032);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceGuardResponse_MapFailure {
     pub failure: Failure,
@@ -4209,7 +4310,7 @@ impl sdk__::typed::Encode for SpaceGuardResponse_MapFailure { fn encode(&self, s
 impl sdk__::typed::FromValid for SpaceGuardResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceGuardResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for SpaceGuardResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__SpaceGuardResponse_MapFailure } }
-static S__SpaceGuardResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1007);
+static S__SpaceGuardResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1033);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceHealth {
     pub access: AccessMode,
@@ -4227,7 +4328,7 @@ impl sdk__::typed::Encode for SpaceHealth { fn encode(&self, s__: &mut dyn sdk__
 impl sdk__::typed::FromValid for SpaceHealth { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { access: <AccessMode as sdk__::typed::FromValid>::from_valid(v__.get("access")?)?, asking: (v__.get("asking")?).as_u64()?, catching_up: (v__.get("catching_up")?).as_bool()?, cursors: (v__.get("cursors")?).as_u64()?, dropped_frames: (v__.get("dropped_frames")?).as_u64()?, last_dropped_bytes: (v__.get("last_dropped_bytes")?).as_u64()?, objects: (v__.get("objects")?).as_u64()?, peers: (v__.get("peers")?).as_u64()?, refused_frames: (v__.get("refused_frames")?).as_u64()?, send_failures: (v__.get("send_failures")?).as_u64()?, }) } }
 impl sdk__::wipe::Wipe for SpaceHealth { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.access); sdk__::wipe::Wipe::wipe(&mut self.asking); sdk__::wipe::Wipe::wipe(&mut self.catching_up); sdk__::wipe::Wipe::wipe(&mut self.cursors); sdk__::wipe::Wipe::wipe(&mut self.dropped_frames); sdk__::wipe::Wipe::wipe(&mut self.last_dropped_bytes); sdk__::wipe::Wipe::wipe(&mut self.objects); sdk__::wipe::Wipe::wipe(&mut self.peers); sdk__::wipe::Wipe::wipe(&mut self.refused_frames); sdk__::wipe::Wipe::wipe(&mut self.send_failures); } }
 impl sdk__::typed::Typed for SpaceHealth { fn schema() -> &'static sdk__::schema::Node { &S__SpaceHealth } }
-pub static S__SpaceHealth: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1008);
+pub static S__SpaceHealth: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1034);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceJoinedEvent {
     pub space: Space,
@@ -4237,7 +4338,7 @@ impl sdk__::typed::FromValid for SpaceJoinedEvent { fn from_valid(v__: &sdk__::c
 impl sdk__::wipe::Wipe for SpaceJoinedEvent { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for SpaceJoinedEvent { fn schema() -> &'static sdk__::schema::Node { &S__SpaceJoinedEvent } }
 impl sdk__::provider::Event for SpaceJoinedEvent { const EVENT_ID: &'static ::core::ffi::CStr = c"nool.space_joined_event"; }
-pub static S__SpaceJoinedEvent: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1009);
+pub static S__SpaceJoinedEvent: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1035);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceMemberRemoveRequest {
     pub key: MemberKey,
@@ -4247,7 +4348,7 @@ impl sdk__::typed::Encode for SpaceMemberRemoveRequest { fn encode(&self, s__: &
 impl sdk__::typed::FromValid for SpaceMemberRemoveRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { key: <MemberKey as sdk__::typed::FromValid>::from_valid(v__.get("key")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceMemberRemoveRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.key); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for SpaceMemberRemoveRequest { fn schema() -> &'static sdk__::schema::Node { &S__SpaceMemberRemoveRequest } }
-pub static S__SpaceMemberRemoveRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1010);
+pub static S__SpaceMemberRemoveRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1036);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SpaceMemberRemoveResponse {
     MapMode(SpaceMemberRemoveResponse_MapMode),
@@ -4257,7 +4358,7 @@ impl sdk__::typed::Encode for SpaceMemberRemoveResponse { fn encode(&self, s__: 
 impl sdk__::typed::FromValid for SpaceMemberRemoveResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__SpaceMemberRemoveResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapMode(<SpaceMemberRemoveResponse_MapMode as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<SpaceMemberRemoveResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for SpaceMemberRemoveResponse { fn wipe(&mut self) { match self { Self::MapMode(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for SpaceMemberRemoveResponse { fn schema() -> &'static sdk__::schema::Node { &S__SpaceMemberRemoveResponse } }
-pub static S__SpaceMemberRemoveResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1011, &P__1015);
+pub static S__SpaceMemberRemoveResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1037, &P__1041);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceMemberRemoveResponse_MapMode {
     pub mode: AccessMode,
@@ -4266,7 +4367,7 @@ impl sdk__::typed::Encode for SpaceMemberRemoveResponse_MapMode { fn encode(&sel
 impl sdk__::typed::FromValid for SpaceMemberRemoveResponse_MapMode { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { mode: <AccessMode as sdk__::typed::FromValid>::from_valid(v__.get("mode")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceMemberRemoveResponse_MapMode { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.mode); } }
 impl sdk__::typed::Typed for SpaceMemberRemoveResponse_MapMode { fn schema() -> &'static sdk__::schema::Node { &S__SpaceMemberRemoveResponse_MapMode } }
-static S__SpaceMemberRemoveResponse_MapMode: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1016);
+static S__SpaceMemberRemoveResponse_MapMode: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1042);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceMemberRemoveResponse_MapFailure {
     pub failure: Failure,
@@ -4275,7 +4376,7 @@ impl sdk__::typed::Encode for SpaceMemberRemoveResponse_MapFailure { fn encode(&
 impl sdk__::typed::FromValid for SpaceMemberRemoveResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceMemberRemoveResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for SpaceMemberRemoveResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__SpaceMemberRemoveResponse_MapFailure } }
-static S__SpaceMemberRemoveResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1017);
+static S__SpaceMemberRemoveResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1043);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceMemberSetRequest {
     pub member: Member,
@@ -4285,7 +4386,7 @@ impl sdk__::typed::Encode for SpaceMemberSetRequest { fn encode(&self, s__: &mut
 impl sdk__::typed::FromValid for SpaceMemberSetRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { member: <Member as sdk__::typed::FromValid>::from_valid(v__.get("member")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceMemberSetRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.member); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for SpaceMemberSetRequest { fn schema() -> &'static sdk__::schema::Node { &S__SpaceMemberSetRequest } }
-pub static S__SpaceMemberSetRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1018);
+pub static S__SpaceMemberSetRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1044);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SpaceMemberSetResponse {
     MapMode(SpaceMemberSetResponse_MapMode),
@@ -4295,7 +4396,7 @@ impl sdk__::typed::Encode for SpaceMemberSetResponse { fn encode(&self, s__: &mu
 impl sdk__::typed::FromValid for SpaceMemberSetResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__SpaceMemberSetResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapMode(<SpaceMemberSetResponse_MapMode as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<SpaceMemberSetResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for SpaceMemberSetResponse { fn wipe(&mut self) { match self { Self::MapMode(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for SpaceMemberSetResponse { fn schema() -> &'static sdk__::schema::Node { &S__SpaceMemberSetResponse } }
-pub static S__SpaceMemberSetResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1019, &P__1023);
+pub static S__SpaceMemberSetResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1045, &P__1049);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceMemberSetResponse_MapMode {
     pub mode: AccessMode,
@@ -4304,7 +4405,7 @@ impl sdk__::typed::Encode for SpaceMemberSetResponse_MapMode { fn encode(&self, 
 impl sdk__::typed::FromValid for SpaceMemberSetResponse_MapMode { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { mode: <AccessMode as sdk__::typed::FromValid>::from_valid(v__.get("mode")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceMemberSetResponse_MapMode { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.mode); } }
 impl sdk__::typed::Typed for SpaceMemberSetResponse_MapMode { fn schema() -> &'static sdk__::schema::Node { &S__SpaceMemberSetResponse_MapMode } }
-static S__SpaceMemberSetResponse_MapMode: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1024);
+static S__SpaceMemberSetResponse_MapMode: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1050);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceMemberSetResponse_MapFailure {
     pub failure: Failure,
@@ -4313,7 +4414,7 @@ impl sdk__::typed::Encode for SpaceMemberSetResponse_MapFailure { fn encode(&sel
 impl sdk__::typed::FromValid for SpaceMemberSetResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceMemberSetResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for SpaceMemberSetResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__SpaceMemberSetResponse_MapFailure } }
-static S__SpaceMemberSetResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1025);
+static S__SpaceMemberSetResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1051);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceRequestDismissRequest {
     pub key: MemberKey,
@@ -4323,7 +4424,7 @@ impl sdk__::typed::Encode for SpaceRequestDismissRequest { fn encode(&self, s__:
 impl sdk__::typed::FromValid for SpaceRequestDismissRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { key: <MemberKey as sdk__::typed::FromValid>::from_valid(v__.get("key")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceRequestDismissRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.key); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for SpaceRequestDismissRequest { fn schema() -> &'static sdk__::schema::Node { &S__SpaceRequestDismissRequest } }
-pub static S__SpaceRequestDismissRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1026);
+pub static S__SpaceRequestDismissRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1052);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SpaceRequestDismissResponse {
     Map(SpaceRequestDismissResponse_Map),
@@ -4333,7 +4434,7 @@ impl sdk__::typed::Encode for SpaceRequestDismissResponse { fn encode(&self, s__
 impl sdk__::typed::FromValid for SpaceRequestDismissResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__SpaceRequestDismissResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<SpaceRequestDismissResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<SpaceRequestDismissResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for SpaceRequestDismissResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for SpaceRequestDismissResponse { fn schema() -> &'static sdk__::schema::Node { &S__SpaceRequestDismissResponse } }
-pub static S__SpaceRequestDismissResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1027, &P__1031);
+pub static S__SpaceRequestDismissResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1053, &P__1057);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceRequestDismissResponse_Map {
 }
@@ -4341,7 +4442,7 @@ impl sdk__::typed::Encode for SpaceRequestDismissResponse_Map { fn encode(&self,
 impl sdk__::typed::FromValid for SpaceRequestDismissResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for SpaceRequestDismissResponse_Map { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for SpaceRequestDismissResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__SpaceRequestDismissResponse_Map } }
-static S__SpaceRequestDismissResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1032);
+static S__SpaceRequestDismissResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1058);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceRequestDismissResponse_MapFailure {
     pub failure: Failure,
@@ -4350,7 +4451,7 @@ impl sdk__::typed::Encode for SpaceRequestDismissResponse_MapFailure { fn encode
 impl sdk__::typed::FromValid for SpaceRequestDismissResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceRequestDismissResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for SpaceRequestDismissResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__SpaceRequestDismissResponse_MapFailure } }
-static S__SpaceRequestDismissResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1033);
+static S__SpaceRequestDismissResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1059);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceStatusRequest {
     pub space: Space,
@@ -4359,7 +4460,7 @@ impl sdk__::typed::Encode for SpaceStatusRequest { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for SpaceStatusRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceStatusRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for SpaceStatusRequest { fn schema() -> &'static sdk__::schema::Node { &S__SpaceStatusRequest } }
-pub static S__SpaceStatusRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1034);
+pub static S__SpaceStatusRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1060);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SpaceStatusResponse {
     MapStatus(SpaceStatusResponse_MapStatus),
@@ -4369,7 +4470,7 @@ impl sdk__::typed::Encode for SpaceStatusResponse { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for SpaceStatusResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__SpaceStatusResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapStatus(<SpaceStatusResponse_MapStatus as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<SpaceStatusResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for SpaceStatusResponse { fn wipe(&mut self) { match self { Self::MapStatus(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for SpaceStatusResponse { fn schema() -> &'static sdk__::schema::Node { &S__SpaceStatusResponse } }
-pub static S__SpaceStatusResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1035, &P__1039);
+pub static S__SpaceStatusResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1061, &P__1065);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceStatusResponse_MapStatus {
     pub status: SpaceHealth,
@@ -4378,7 +4479,7 @@ impl sdk__::typed::Encode for SpaceStatusResponse_MapStatus { fn encode(&self, s
 impl sdk__::typed::FromValid for SpaceStatusResponse_MapStatus { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { status: <SpaceHealth as sdk__::typed::FromValid>::from_valid(v__.get("status")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceStatusResponse_MapStatus { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.status); } }
 impl sdk__::typed::Typed for SpaceStatusResponse_MapStatus { fn schema() -> &'static sdk__::schema::Node { &S__SpaceStatusResponse_MapStatus } }
-static S__SpaceStatusResponse_MapStatus: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1040);
+static S__SpaceStatusResponse_MapStatus: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1066);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SpaceStatusResponse_MapFailure {
     pub failure: Failure,
@@ -4387,7 +4488,7 @@ impl sdk__::typed::Encode for SpaceStatusResponse_MapFailure { fn encode(&self, 
 impl sdk__::typed::FromValid for SpaceStatusResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for SpaceStatusResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for SpaceStatusResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__SpaceStatusResponse_MapFailure } }
-static S__SpaceStatusResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1041);
+static S__SpaceStatusResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1067);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Span {
     pub marks: ::std::vec::Vec<Mark>,
@@ -4397,7 +4498,7 @@ impl sdk__::typed::Encode for Span { fn encode(&self, s__: &mut dyn sdk__::cbor:
 impl sdk__::typed::FromValid for Span { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { marks: { let xs1__ = (v__.get("marks")?).as_array()?; let mut o1__: ::std::vec::Vec<Mark> = ::std::vec::Vec::with_capacity(xs1__.len()); for x1__ in xs1__ { o1__.push(<Mark as sdk__::typed::FromValid>::from_valid(x1__)?); } o1__ }, text: ::std::string::String::from((v__.get("text")?).as_str()?), }) } }
 impl sdk__::wipe::Wipe for Span { fn wipe(&mut self) { { let l1__ = &mut self.marks; for x1__ in l1__.iter_mut() { sdk__::wipe::Wipe::wipe(x1__); } sdk__::typed::wipe_storage(l1__); } sdk__::wipe::Wipe::wipe(&mut self.text); } }
 impl sdk__::typed::Typed for Span { fn schema() -> &'static sdk__::schema::Node { &S__Span } }
-pub static S__Span: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1043);
+pub static S__Span: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1069);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StatusRequest {
 }
@@ -4405,7 +4506,7 @@ impl sdk__::typed::Encode for StatusRequest { fn encode(&self, s__: &mut dyn sdk
 impl sdk__::typed::FromValid for StatusRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { }) } }
 impl sdk__::wipe::Wipe for StatusRequest { fn wipe(&mut self) { } }
 impl sdk__::typed::Typed for StatusRequest { fn schema() -> &'static sdk__::schema::Node { &S__StatusRequest } }
-pub static S__StatusRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1044);
+pub static S__StatusRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1070);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StatusResponse {
     pub detail: ::core::option::Option<sdk__::typed::BoundedText<1, 512>>,
@@ -4419,7 +4520,7 @@ impl sdk__::typed::Encode for StatusResponse { fn encode(&self, s__: &mut dyn sd
 impl sdk__::typed::FromValid for StatusResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { detail: match v__.get("detail") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<sdk__::typed::BoundedText<1, 512>>::new((x1__).as_str()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, dropped_frames: (v__.get("dropped_frames")?).as_u64()?, joined: (v__.get("joined")?).as_u64()?, max_frame: (v__.get("max_frame")?).as_u64()?, network: <NetworkState as sdk__::typed::FromValid>::from_valid(v__.get("network")?)?, send_failures: (v__.get("send_failures")?).as_u64()?, }) } }
 impl sdk__::wipe::Wipe for StatusResponse { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.detail { sdk__::wipe::Wipe::wipe(x1__); } self.detail = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.dropped_frames); sdk__::wipe::Wipe::wipe(&mut self.joined); sdk__::wipe::Wipe::wipe(&mut self.max_frame); sdk__::wipe::Wipe::wipe(&mut self.network); sdk__::wipe::Wipe::wipe(&mut self.send_failures); } }
 impl sdk__::typed::Typed for StatusResponse { fn schema() -> &'static sdk__::schema::Node { &S__StatusResponse } }
-pub static S__StatusResponse: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1046);
+pub static S__StatusResponse: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1072);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TextInsertRequest {
     pub index: u32,
@@ -4431,7 +4532,7 @@ impl sdk__::typed::Encode for TextInsertRequest { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for TextInsertRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { index: <u32>::try_from((v__.get("index")?).as_u64()?).ok()?, obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, text: <sdk__::typed::BoundedText<1, 1048576>>::new((v__.get("text")?).as_str()?).ok()?, }) } }
 impl sdk__::wipe::Wipe for TextInsertRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.index); sdk__::wipe::Wipe::wipe(&mut self.obj); sdk__::wipe::Wipe::wipe(&mut self.space); sdk__::wipe::Wipe::wipe(&mut self.text); } }
 impl sdk__::typed::Typed for TextInsertRequest { fn schema() -> &'static sdk__::schema::Node { &S__TextInsertRequest } }
-pub static S__TextInsertRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1048);
+pub static S__TextInsertRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1074);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TextInsertResponse {
     MapOp(TextInsertResponse_MapOp),
@@ -4441,7 +4542,7 @@ impl sdk__::typed::Encode for TextInsertResponse { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for TextInsertResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__TextInsertResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapOp(<TextInsertResponse_MapOp as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<TextInsertResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for TextInsertResponse { fn wipe(&mut self) { match self { Self::MapOp(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for TextInsertResponse { fn schema() -> &'static sdk__::schema::Node { &S__TextInsertResponse } }
-pub static S__TextInsertResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1049, &P__1053);
+pub static S__TextInsertResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1075, &P__1079);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TextInsertResponse_MapOp {
     pub op: Id,
@@ -4450,7 +4551,7 @@ impl sdk__::typed::Encode for TextInsertResponse_MapOp { fn encode(&self, s__: &
 impl sdk__::typed::FromValid for TextInsertResponse_MapOp { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { op: <Id as sdk__::typed::FromValid>::from_valid(v__.get("op")?)?, }) } }
 impl sdk__::wipe::Wipe for TextInsertResponse_MapOp { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.op); } }
 impl sdk__::typed::Typed for TextInsertResponse_MapOp { fn schema() -> &'static sdk__::schema::Node { &S__TextInsertResponse_MapOp } }
-static S__TextInsertResponse_MapOp: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1054);
+static S__TextInsertResponse_MapOp: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1080);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TextInsertResponse_MapFailure {
     pub failure: Failure,
@@ -4459,7 +4560,7 @@ impl sdk__::typed::Encode for TextInsertResponse_MapFailure { fn encode(&self, s
 impl sdk__::typed::FromValid for TextInsertResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for TextInsertResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for TextInsertResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__TextInsertResponse_MapFailure } }
-static S__TextInsertResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1055);
+static S__TextInsertResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1081);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TextRemoveRequest {
     pub index: u32,
@@ -4471,7 +4572,7 @@ impl sdk__::typed::Encode for TextRemoveRequest { fn encode(&self, s__: &mut dyn
 impl sdk__::typed::FromValid for TextRemoveRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { index: <u32>::try_from((v__.get("index")?).as_u64()?).ok()?, len: <u32>::try_from((v__.get("len")?).as_u64()?).ok()?, obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for TextRemoveRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.index); sdk__::wipe::Wipe::wipe(&mut self.len); sdk__::wipe::Wipe::wipe(&mut self.obj); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for TextRemoveRequest { fn schema() -> &'static sdk__::schema::Node { &S__TextRemoveRequest } }
-pub static S__TextRemoveRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1056);
+pub static S__TextRemoveRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1082);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TextRemoveResponse {
     Map(TextRemoveResponse_Map),
@@ -4481,7 +4582,7 @@ impl sdk__::typed::Encode for TextRemoveResponse { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for TextRemoveResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__TextRemoveResponse, v__)? { 0 => ::core::option::Option::Some(Self::Map(<TextRemoveResponse_Map as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<TextRemoveResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for TextRemoveResponse { fn wipe(&mut self) { match self { Self::Map(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for TextRemoveResponse { fn schema() -> &'static sdk__::schema::Node { &S__TextRemoveResponse } }
-pub static S__TextRemoveResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1057, &P__1061);
+pub static S__TextRemoveResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1083, &P__1087);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TextRemoveResponse_Map {
     pub op: ::core::option::Option<Id>,
@@ -4490,7 +4591,7 @@ impl sdk__::typed::Encode for TextRemoveResponse_Map { fn encode(&self, s__: &mu
 impl sdk__::typed::FromValid for TextRemoveResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { op: match v__.get("op") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, }) } }
 impl sdk__::wipe::Wipe for TextRemoveResponse_Map { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.op { sdk__::wipe::Wipe::wipe(x1__); } self.op = ::core::option::Option::None; } }
 impl sdk__::typed::Typed for TextRemoveResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__TextRemoveResponse_Map } }
-static S__TextRemoveResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1062);
+static S__TextRemoveResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1088);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TextRemoveResponse_MapFailure {
     pub failure: Failure,
@@ -4499,7 +4600,7 @@ impl sdk__::typed::Encode for TextRemoveResponse_MapFailure { fn encode(&self, s
 impl sdk__::typed::FromValid for TextRemoveResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for TextRemoveResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for TextRemoveResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__TextRemoveResponse_MapFailure } }
-static S__TextRemoveResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1063);
+static S__TextRemoveResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1089);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TextRequest {
     pub obj: Id,
@@ -4509,7 +4610,7 @@ impl sdk__::typed::Encode for TextRequest { fn encode(&self, s__: &mut dyn sdk__
 impl sdk__::typed::FromValid for TextRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
 impl sdk__::wipe::Wipe for TextRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.obj); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for TextRequest { fn schema() -> &'static sdk__::schema::Node { &S__TextRequest } }
-pub static S__TextRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1064);
+pub static S__TextRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1090);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TextResponse {
     MapText(TextResponse_MapText),
@@ -4519,7 +4620,7 @@ impl sdk__::typed::Encode for TextResponse { fn encode(&self, s__: &mut dyn sdk_
 impl sdk__::typed::FromValid for TextResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__TextResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapText(<TextResponse_MapText as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<TextResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for TextResponse { fn wipe(&mut self) { match self { Self::MapText(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for TextResponse { fn schema() -> &'static sdk__::schema::Node { &S__TextResponse } }
-pub static S__TextResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1065, &P__1069);
+pub static S__TextResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1091, &P__1095);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TextResponse_MapText {
     pub text: ::std::string::String,
@@ -4528,7 +4629,7 @@ impl sdk__::typed::Encode for TextResponse_MapText { fn encode(&self, s__: &mut 
 impl sdk__::typed::FromValid for TextResponse_MapText { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { text: ::std::string::String::from((v__.get("text")?).as_str()?), }) } }
 impl sdk__::wipe::Wipe for TextResponse_MapText { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.text); } }
 impl sdk__::typed::Typed for TextResponse_MapText { fn schema() -> &'static sdk__::schema::Node { &S__TextResponse_MapText } }
-static S__TextResponse_MapText: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1070);
+static S__TextResponse_MapText: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1096);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TextResponse_MapFailure {
     pub failure: Failure,
@@ -4537,7 +4638,7 @@ impl sdk__::typed::Encode for TextResponse_MapFailure { fn encode(&self, s__: &m
 impl sdk__::typed::FromValid for TextResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for TextResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for TextResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__TextResponse_MapFailure } }
-static S__TextResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1071);
+static S__TextResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1097);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct UnmarkRangeRequest {
     pub end: u32,
@@ -4550,7 +4651,7 @@ impl sdk__::typed::Encode for UnmarkRangeRequest { fn encode(&self, s__: &mut dy
 impl sdk__::typed::FromValid for UnmarkRangeRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { end: <u32>::try_from((v__.get("end")?).as_u64()?).ok()?, kind: <sdk__::typed::BoundedText<1, 1024>>::new((v__.get("kind")?).as_str()?).ok()?, obj: <Id as sdk__::typed::FromValid>::from_valid(v__.get("obj")?)?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, start: <u32>::try_from((v__.get("start")?).as_u64()?).ok()?, }) } }
 impl sdk__::wipe::Wipe for UnmarkRangeRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.end); sdk__::wipe::Wipe::wipe(&mut self.kind); sdk__::wipe::Wipe::wipe(&mut self.obj); sdk__::wipe::Wipe::wipe(&mut self.space); sdk__::wipe::Wipe::wipe(&mut self.start); } }
 impl sdk__::typed::Typed for UnmarkRangeRequest { fn schema() -> &'static sdk__::schema::Node { &S__UnmarkRangeRequest } }
-pub static S__UnmarkRangeRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1073);
+pub static S__UnmarkRangeRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1099);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum UnmarkRangeResponse {
     MapOp(UnmarkRangeResponse_MapOp),
@@ -4560,7 +4661,7 @@ impl sdk__::typed::Encode for UnmarkRangeResponse { fn encode(&self, s__: &mut d
 impl sdk__::typed::FromValid for UnmarkRangeResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__UnmarkRangeResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapOp(<UnmarkRangeResponse_MapOp as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapFailure(<UnmarkRangeResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
 impl sdk__::wipe::Wipe for UnmarkRangeResponse { fn wipe(&mut self) { match self { Self::MapOp(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for UnmarkRangeResponse { fn schema() -> &'static sdk__::schema::Node { &S__UnmarkRangeResponse } }
-pub static S__UnmarkRangeResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1074, &P__1078);
+pub static S__UnmarkRangeResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__1100, &P__1104);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct UnmarkRangeResponse_MapOp {
     pub op: Id,
@@ -4569,7 +4670,7 @@ impl sdk__::typed::Encode for UnmarkRangeResponse_MapOp { fn encode(&self, s__: 
 impl sdk__::typed::FromValid for UnmarkRangeResponse_MapOp { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { op: <Id as sdk__::typed::FromValid>::from_valid(v__.get("op")?)?, }) } }
 impl sdk__::wipe::Wipe for UnmarkRangeResponse_MapOp { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.op); } }
 impl sdk__::typed::Typed for UnmarkRangeResponse_MapOp { fn schema() -> &'static sdk__::schema::Node { &S__UnmarkRangeResponse_MapOp } }
-static S__UnmarkRangeResponse_MapOp: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1079);
+static S__UnmarkRangeResponse_MapOp: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1105);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct UnmarkRangeResponse_MapFailure {
     pub failure: Failure,
@@ -4578,7 +4679,7 @@ impl sdk__::typed::Encode for UnmarkRangeResponse_MapFailure { fn encode(&self, 
 impl sdk__::typed::FromValid for UnmarkRangeResponse_MapFailure { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { failure: <Failure as sdk__::typed::FromValid>::from_valid(v__.get("failure")?)?, }) } }
 impl sdk__::wipe::Wipe for UnmarkRangeResponse_MapFailure { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.failure); } }
 impl sdk__::typed::Typed for UnmarkRangeResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__UnmarkRangeResponse_MapFailure } }
-static S__UnmarkRangeResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1080);
+static S__UnmarkRangeResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__1106);
 static N__1: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("edit"));
 static N__2: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("open"));
 static N__3: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("read"));
@@ -4885,780 +4986,806 @@ static B__303: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sd
 static P__304: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__303);
 static F__305: [sdk__::schema::Field; 0] = [];
 static F__306: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__307: [sdk__::schema::Field; 5] = [sdk__::schema::Field { name: "dir", optional: false, node: &S__KbDropBlockRequest_Dir }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "src", optional: false, node: &S__Id }, sdk__::schema::Field { name: "target", optional: false, node: &S__Id }];
-static N__308: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("top"));
-static N__309: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("left"));
-static N__310: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("right"));
-static N__311: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("bottom"));
-static I__312: [&sdk__::schema::Node; 4] = [&N__308, &N__309, &N__310, &N__311];
-static P__313: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__314: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static P__315: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(2);
-static P__316: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(3);
-static B__317: [sdk__::schema::Branch; 6] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("top")), next: ::core::option::Option::Some(&P__313) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("left")), next: ::core::option::Option::Some(&P__314) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("right")), next: ::core::option::Option::Some(&P__315) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("bottom")), next: ::core::option::Option::Some(&P__316) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__318: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::ScalarLiteral, "", &B__317);
-static I__319: [&sdk__::schema::Node; 2] = [&S__KbDropBlockResponse_Map, &S__KbDropBlockResponse_MapFailure];
-static P__320: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__321: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__322: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__320) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__321) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__323: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__322);
-static F__324: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "focus", optional: true, node: &S__KbFocus }];
-static F__325: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__326: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "src", optional: false, node: &S__Id }];
-static I__327: [&sdk__::schema::Node; 2] = [&S__KbDropToEndResponse_Map, &S__KbDropToEndResponse_MapFailure];
+static F__307: [sdk__::schema::Field; 8] = [sdk__::schema::Field { name: "at_ms", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "author", optional: false, node: &sdk__::schema::TSTR }, sdk__::schema::Field { name: "body", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "edited", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "kind", optional: false, node: &S__KbDeletedPage_Kind }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "parent", optional: true, node: &S__Id }, sdk__::schema::Field { name: "title", optional: false, node: &sdk__::schema::TSTR }];
+static N__308: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("doc"));
+static N__309: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("board"));
+static I__310: [&sdk__::schema::Node; 2] = [&N__308, &N__309];
+static P__311: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__312: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__313: [sdk__::schema::Branch; 4] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("doc")), next: ::core::option::Option::Some(&P__311) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("board")), next: ::core::option::Option::Some(&P__312) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__314: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::ScalarLiteral, "", &B__313);
+static F__315: [sdk__::schema::Field; 5] = [sdk__::schema::Field { name: "dir", optional: false, node: &S__KbDropBlockRequest_Dir }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "src", optional: false, node: &S__Id }, sdk__::schema::Field { name: "target", optional: false, node: &S__Id }];
+static N__316: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("top"));
+static N__317: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("left"));
+static N__318: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("right"));
+static N__319: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("bottom"));
+static I__320: [&sdk__::schema::Node; 4] = [&N__316, &N__317, &N__318, &N__319];
+static P__321: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__322: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__323: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(2);
+static P__324: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(3);
+static B__325: [sdk__::schema::Branch; 6] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("top")), next: ::core::option::Option::Some(&P__321) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("left")), next: ::core::option::Option::Some(&P__322) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("right")), next: ::core::option::Option::Some(&P__323) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("bottom")), next: ::core::option::Option::Some(&P__324) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__326: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::ScalarLiteral, "", &B__325);
+static I__327: [&sdk__::schema::Node; 2] = [&S__KbDropBlockResponse_Map, &S__KbDropBlockResponse_MapFailure];
 static P__328: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static P__329: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
 static B__330: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__328) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__329) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
 static P__331: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__330);
-static F__332: [sdk__::schema::Field; 0] = [];
+static F__332: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "focus", optional: true, node: &S__KbFocus }];
 static F__333: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__334: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 1048576 });
-static F__335: [sdk__::schema::Field; 7] = [sdk__::schema::Field { name: "base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "inserted", optional: false, node: &N__334 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "pos", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "removed", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__336: [&sdk__::schema::Node; 2] = [&S__KbEditResponse_MapRev, &S__KbEditResponse_MapFailure];
-static P__337: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__338: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__339: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__337) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__338) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__340: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__339);
-static F__341: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "rev", optional: false, node: &sdk__::schema::UINT64 }];
-static F__342: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static I__343: [&sdk__::schema::Node; 3] = [&S__KbEmbed_MapIndexKindPayload, &S__KbEmbed_Page, &S__KbEmbed_Table];
-static P__344: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__345: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static P__346: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__347: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(2);
-static P__348: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static B__349: [sdk__::schema::Branch; 8] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("chip")), next: ::core::option::Option::Some(&P__344) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("page")), next: ::core::option::Option::Some(&P__345) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("image")), next: ::core::option::Option::Some(&P__346) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("table")), next: ::core::option::Option::Some(&P__347) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("pending")), next: ::core::option::Option::Some(&P__348) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__350: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "kind", &B__349);
-static F__351: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "index", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "kind", optional: false, node: &S__KbEmbed_MapIndexKindPayload_Kind }, sdk__::schema::Field { name: "payload", optional: false, node: &S__Id }];
-static N__352: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("chip"));
-static N__353: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("image"));
-static N__354: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("pending"));
-static I__355: [&sdk__::schema::Node; 3] = [&N__352, &N__353, &N__354];
+static F__334: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "src", optional: false, node: &S__Id }];
+static I__335: [&sdk__::schema::Node; 2] = [&S__KbDropToEndResponse_Map, &S__KbDropToEndResponse_MapFailure];
+static P__336: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__337: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__338: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__336) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__337) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__339: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__338);
+static F__340: [sdk__::schema::Field; 0] = [];
+static F__341: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__342: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 1048576 });
+static F__343: [sdk__::schema::Field; 7] = [sdk__::schema::Field { name: "base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "inserted", optional: false, node: &N__342 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "pos", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "removed", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__344: [&sdk__::schema::Node; 2] = [&S__KbEditResponse_MapRev, &S__KbEditResponse_MapFailure];
+static P__345: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__346: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__347: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__345) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__346) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__348: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__347);
+static F__349: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "rev", optional: false, node: &sdk__::schema::UINT64 }];
+static F__350: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static I__351: [&sdk__::schema::Node; 3] = [&S__KbEmbed_MapIndexKindPayload, &S__KbEmbed_Page, &S__KbEmbed_Table];
+static P__352: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__353: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__354: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__355: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(2);
 static P__356: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__357: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static P__358: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(2);
-static B__359: [sdk__::schema::Branch; 5] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("chip")), next: ::core::option::Option::Some(&P__356) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("image")), next: ::core::option::Option::Some(&P__357) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("pending")), next: ::core::option::Option::Some(&P__358) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__360: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::ScalarLiteral, "", &B__359);
-static N__361: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("page"));
-static F__362: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "index", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "kind", optional: false, node: &N__361 }, sdk__::schema::Field { name: "payload", optional: false, node: &S__Id }, sdk__::schema::Field { name: "title", optional: false, node: &sdk__::schema::TSTR }];
-static N__363: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("table"));
-static N__364: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbCell);
-static N__365: sdk__::schema::Node = sdk__::schema::Node::List(&N__364);
-static F__366: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "index", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "kind", optional: false, node: &N__363 }, sdk__::schema::Field { name: "payload", optional: false, node: &S__Id }, sdk__::schema::Field { name: "rows", optional: false, node: &N__365 }];
-static F__367: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "caret", optional: false, node: &sdk__::schema::UINT32 }];
-static F__368: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "end", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "quote", optional: false, node: &sdk__::schema::TSTR }, sdk__::schema::Field { name: "start", optional: false, node: &sdk__::schema::UINT32 }];
-static N__369: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 32 });
-static F__370: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "act", optional: false, node: &N__369 }, sdk__::schema::Field { name: "after", optional: true, node: &S__Id }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__371: [&sdk__::schema::Node; 2] = [&S__KbInsertBlockResponse_MapFocus, &S__KbInsertBlockResponse_MapFailure];
-static P__372: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__373: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__374: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__372) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__373) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__375: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__374);
-static F__376: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "focus", optional: false, node: &S__KbFocus }];
-static F__377: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__378: sdk__::schema::Node = sdk__::schema::Node::Bytes(sdk__::schema::Size { min: 1, max: 16777216 });
-static F__379: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "bytes", optional: false, node: &N__378 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__380: [&sdk__::schema::Node; 2] = [&S__KbInsertImageResponse_MapFailure, &S__KbInsertImageResponse_MapArtifact];
-static P__381: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__382: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__383: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__381) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__382) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__384: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "artifact", &B__383);
+static B__357: [sdk__::schema::Branch; 8] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("chip")), next: ::core::option::Option::Some(&P__352) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("page")), next: ::core::option::Option::Some(&P__353) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("image")), next: ::core::option::Option::Some(&P__354) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("table")), next: ::core::option::Option::Some(&P__355) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("pending")), next: ::core::option::Option::Some(&P__356) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__358: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "kind", &B__357);
+static F__359: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "index", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "kind", optional: false, node: &S__KbEmbed_MapIndexKindPayload_Kind }, sdk__::schema::Field { name: "payload", optional: false, node: &S__Id }];
+static N__360: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("chip"));
+static N__361: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("image"));
+static N__362: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("pending"));
+static I__363: [&sdk__::schema::Node; 3] = [&N__360, &N__361, &N__362];
+static P__364: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__365: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__366: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(2);
+static B__367: [sdk__::schema::Branch; 5] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("chip")), next: ::core::option::Option::Some(&P__364) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("image")), next: ::core::option::Option::Some(&P__365) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("pending")), next: ::core::option::Option::Some(&P__366) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__368: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::ScalarLiteral, "", &B__367);
+static N__369: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("page"));
+static F__370: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "index", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "kind", optional: false, node: &N__369 }, sdk__::schema::Field { name: "payload", optional: false, node: &S__Id }, sdk__::schema::Field { name: "title", optional: false, node: &sdk__::schema::TSTR }];
+static N__371: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("table"));
+static N__372: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbCell);
+static N__373: sdk__::schema::Node = sdk__::schema::Node::List(&N__372);
+static F__374: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "index", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "kind", optional: false, node: &N__371 }, sdk__::schema::Field { name: "payload", optional: false, node: &S__Id }, sdk__::schema::Field { name: "rows", optional: false, node: &N__373 }];
+static F__375: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "caret", optional: false, node: &sdk__::schema::UINT32 }];
+static F__376: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "end", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "quote", optional: false, node: &sdk__::schema::TSTR }, sdk__::schema::Field { name: "start", optional: false, node: &sdk__::schema::UINT32 }];
+static N__377: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 32 });
+static F__378: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "act", optional: false, node: &N__377 }, sdk__::schema::Field { name: "after", optional: true, node: &S__Id }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__379: [&sdk__::schema::Node; 2] = [&S__KbInsertBlockResponse_MapFocus, &S__KbInsertBlockResponse_MapFailure];
+static P__380: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__381: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__382: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__380) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__381) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__383: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__382);
+static F__384: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "focus", optional: false, node: &S__KbFocus }];
 static F__385: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__386: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "artifact", optional: false, node: &S__Id }];
-static F__387: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "pos", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "target", optional: false, node: &S__Id }];
-static I__388: [&sdk__::schema::Node; 2] = [&S__KbInsertPageLinkResponse_Map, &S__KbInsertPageLinkResponse_MapFailure];
+static N__386: sdk__::schema::Node = sdk__::schema::Node::Bytes(sdk__::schema::Size { min: 1, max: 16777216 });
+static F__387: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "bytes", optional: false, node: &N__386 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__388: [&sdk__::schema::Node; 2] = [&S__KbInsertImageResponse_MapFailure, &S__KbInsertImageResponse_MapArtifact];
 static P__389: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static P__390: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
 static B__391: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__389) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__390) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__392: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__391);
-static F__393: [sdk__::schema::Field; 0] = [];
-static F__394: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__395: [sdk__::schema::Field; 5] = [sdk__::schema::Field { name: "base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "pos", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__396: [&sdk__::schema::Node; 2] = [&S__KbInsertTableResponse_Map, &S__KbInsertTableResponse_MapFailure];
+static P__392: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "artifact", &B__391);
+static F__393: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__394: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "artifact", optional: false, node: &S__Id }];
+static F__395: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "pos", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "target", optional: false, node: &S__Id }];
+static I__396: [&sdk__::schema::Node; 2] = [&S__KbInsertPageLinkResponse_Map, &S__KbInsertPageLinkResponse_MapFailure];
 static P__397: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static P__398: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
 static B__399: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__397) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__398) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
 static P__400: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__399);
 static F__401: [sdk__::schema::Field; 0] = [];
 static F__402: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__403: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "into", optional: false, node: &S__Id }, sdk__::schema::Field { name: "into_base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__404: [&sdk__::schema::Node; 2] = [&S__KbJoinBlockResponse_MapRev, &S__KbJoinBlockResponse_MapFailure];
+static F__403: [sdk__::schema::Field; 5] = [sdk__::schema::Field { name: "base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "pos", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__404: [&sdk__::schema::Node; 2] = [&S__KbInsertTableResponse_Map, &S__KbInsertTableResponse_MapFailure];
 static P__405: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static P__406: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
 static B__407: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__405) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__406) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
 static P__408: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__407);
-static F__409: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "rev", optional: false, node: &sdk__::schema::UINT64 }];
+static F__409: [sdk__::schema::Field; 0] = [];
 static F__410: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__411: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbEmbed);
-static N__412: sdk__::schema::Node = sdk__::schema::Node::List(&S__Span);
-static F__413: [sdk__::schema::Field; 7] = [sdk__::schema::Field { name: "block", optional: false, node: &S__KbBlock }, sdk__::schema::Field { name: "embeds", optional: false, node: &N__411 }, sdk__::schema::Field { name: "kind", optional: false, node: &sdk__::schema::TSTR }, sdk__::schema::Field { name: "number", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "rev", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "spans", optional: false, node: &N__412 }, sdk__::schema::Field { name: "text", optional: false, node: &sdk__::schema::TSTR }];
-static F__414: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__415: [&sdk__::schema::Node; 2] = [&S__KbMakeHeadingResponse_Map, &S__KbMakeHeadingResponse_MapFailure];
-static P__416: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__417: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__418: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__416) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__417) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__419: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__418);
-static F__420: [sdk__::schema::Field; 0] = [];
-static F__421: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__422: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "kind", optional: false, node: &S__KbMakeRegionRequest_Kind }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static N__423: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("eqblock"));
-static N__424: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("codeblock"));
-static I__425: [&sdk__::schema::Node; 2] = [&N__423, &N__424];
-static P__426: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__427: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__428: [sdk__::schema::Branch; 4] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("eqblock")), next: ::core::option::Option::Some(&P__426) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("codeblock")), next: ::core::option::Option::Some(&P__427) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__429: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::ScalarLiteral, "", &B__428);
-static I__430: [&sdk__::schema::Node; 2] = [&S__KbMakeRegionResponse_Map, &S__KbMakeRegionResponse_MapFailure];
-static P__431: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__432: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__433: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__431) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__432) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__434: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__433);
-static F__435: [sdk__::schema::Field; 0] = [];
-static F__436: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__437: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
-static N__438: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 1024 });
-static F__439: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "author", optional: true, node: &N__437 }, sdk__::schema::Field { name: "note", optional: true, node: &N__438 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__440: [&sdk__::schema::Node; 2] = [&S__KbMarkReadyResponse_MapFailure, &S__KbMarkReadyResponse_MapVersion];
-static P__441: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static P__442: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static B__443: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__441) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__442) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__444: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__443);
-static F__445: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__446: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "version", optional: false, node: &S__Id }];
-static N__447: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 1024 });
-static N__448: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 65536 });
-static F__449: [sdk__::schema::Field; 8] = [sdk__::schema::Field { name: "base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "end", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "kind", optional: false, node: &N__447 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "start", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "value", optional: false, node: &N__448 }];
-static I__450: [&sdk__::schema::Node; 2] = [&S__KbMarkResponse_Map, &S__KbMarkResponse_MapFailure];
-static P__451: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__452: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__453: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__451) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__452) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__454: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__453);
-static F__455: [sdk__::schema::Field; 0] = [];
-static F__456: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__457: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "author", optional: false, node: &sdk__::schema::TSTR }, sdk__::schema::Field { name: "text", optional: false, node: &sdk__::schema::TSTR }];
-static F__458: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "delta", optional: false, node: &sdk__::schema::INT32 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__459: [&sdk__::schema::Node; 2] = [&S__KbMoveBlockResponse_Map, &S__KbMoveBlockResponse_MapFailure];
-static P__460: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__461: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__462: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__460) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__461) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__463: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__462);
-static F__464: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "focus", optional: true, node: &S__KbFocus }];
-static F__465: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__466: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "target", optional: false, node: &S__Id }, sdk__::schema::Field { name: "zone", optional: false, node: &S__KbMovePageRequest_Zone }];
-static N__467: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("into"));
-static N__468: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("above"));
-static N__469: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("below"));
-static I__470: [&sdk__::schema::Node; 3] = [&N__467, &N__468, &N__469];
-static P__471: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__472: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static P__473: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(2);
-static B__474: [sdk__::schema::Branch; 5] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("into")), next: ::core::option::Option::Some(&P__471) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("above")), next: ::core::option::Option::Some(&P__472) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("below")), next: ::core::option::Option::Some(&P__473) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__475: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::ScalarLiteral, "", &B__474);
-static I__476: [&sdk__::schema::Node; 2] = [&S__KbMovePageResponse_Map, &S__KbMovePageResponse_MapFailure];
-static P__477: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__478: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__479: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__477) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__478) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__480: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__479);
-static F__481: [sdk__::schema::Field; 0] = [];
-static F__482: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static I__483: [&sdk__::schema::Node; 2] = [&S__KbNode_MapLeaf, &S__KbNode_MapChildrenContainer];
-static P__484: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__485: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__486: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__484) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__485) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__487: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "children", &B__486);
-static F__488: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "leaf", optional: false, node: &S__KbLeaf }];
-static N__489: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbNode);
-static F__490: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "children", optional: false, node: &N__489 }, sdk__::schema::Field { name: "container", optional: false, node: &S__KbBlock }];
-static F__491: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "after", optional: true, node: &S__Id }, sdk__::schema::Field { name: "origin", optional: false, node: &S__Id }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__492: [&sdk__::schema::Node; 2] = [&S__KbOpenBlockResponse_MapBlock, &S__KbOpenBlockResponse_MapFailure];
+static F__411: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "into", optional: false, node: &S__Id }, sdk__::schema::Field { name: "into_base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__412: [&sdk__::schema::Node; 2] = [&S__KbJoinBlockResponse_MapRev, &S__KbJoinBlockResponse_MapFailure];
+static P__413: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__414: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__415: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__413) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__414) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__416: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__415);
+static F__417: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "rev", optional: false, node: &sdk__::schema::UINT64 }];
+static F__418: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__419: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbEmbed);
+static N__420: sdk__::schema::Node = sdk__::schema::Node::List(&S__Span);
+static F__421: [sdk__::schema::Field; 7] = [sdk__::schema::Field { name: "block", optional: false, node: &S__KbBlock }, sdk__::schema::Field { name: "embeds", optional: false, node: &N__419 }, sdk__::schema::Field { name: "kind", optional: false, node: &sdk__::schema::TSTR }, sdk__::schema::Field { name: "number", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "rev", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "spans", optional: false, node: &N__420 }, sdk__::schema::Field { name: "text", optional: false, node: &sdk__::schema::TSTR }];
+static F__422: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__423: [&sdk__::schema::Node; 2] = [&S__KbMakeHeadingResponse_Map, &S__KbMakeHeadingResponse_MapFailure];
+static P__424: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__425: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__426: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__424) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__425) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__427: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__426);
+static F__428: [sdk__::schema::Field; 0] = [];
+static F__429: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__430: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "kind", optional: false, node: &S__KbMakeRegionRequest_Kind }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static N__431: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("eqblock"));
+static N__432: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("codeblock"));
+static I__433: [&sdk__::schema::Node; 2] = [&N__431, &N__432];
+static P__434: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__435: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__436: [sdk__::schema::Branch; 4] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("eqblock")), next: ::core::option::Option::Some(&P__434) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("codeblock")), next: ::core::option::Option::Some(&P__435) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__437: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::ScalarLiteral, "", &B__436);
+static I__438: [&sdk__::schema::Node; 2] = [&S__KbMakeRegionResponse_Map, &S__KbMakeRegionResponse_MapFailure];
+static P__439: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__440: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__441: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__439) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__440) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__442: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__441);
+static F__443: [sdk__::schema::Field; 0] = [];
+static F__444: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__445: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
+static N__446: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 1024 });
+static F__447: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "author", optional: true, node: &N__445 }, sdk__::schema::Field { name: "note", optional: true, node: &N__446 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__448: [&sdk__::schema::Node; 2] = [&S__KbMarkReadyResponse_MapFailure, &S__KbMarkReadyResponse_MapVersion];
+static P__449: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__450: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static B__451: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__449) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__450) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__452: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__451);
+static F__453: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__454: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "version", optional: false, node: &S__Id }];
+static N__455: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 1024 });
+static N__456: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 65536 });
+static F__457: [sdk__::schema::Field; 8] = [sdk__::schema::Field { name: "base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "end", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "kind", optional: false, node: &N__455 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "start", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "value", optional: false, node: &N__456 }];
+static I__458: [&sdk__::schema::Node; 2] = [&S__KbMarkResponse_Map, &S__KbMarkResponse_MapFailure];
+static P__459: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__460: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__461: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__459) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__460) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__462: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__461);
+static F__463: [sdk__::schema::Field; 0] = [];
+static F__464: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__465: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "author", optional: false, node: &sdk__::schema::TSTR }, sdk__::schema::Field { name: "text", optional: false, node: &sdk__::schema::TSTR }];
+static F__466: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "delta", optional: false, node: &sdk__::schema::INT32 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__467: [&sdk__::schema::Node; 2] = [&S__KbMoveBlockResponse_Map, &S__KbMoveBlockResponse_MapFailure];
+static P__468: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__469: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__470: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__468) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__469) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__471: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__470);
+static F__472: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "focus", optional: true, node: &S__KbFocus }];
+static F__473: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__474: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "target", optional: false, node: &S__Id }, sdk__::schema::Field { name: "zone", optional: false, node: &S__KbMovePageRequest_Zone }];
+static N__475: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("into"));
+static N__476: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("above"));
+static N__477: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("below"));
+static I__478: [&sdk__::schema::Node; 3] = [&N__475, &N__476, &N__477];
+static P__479: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__480: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__481: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(2);
+static B__482: [sdk__::schema::Branch; 5] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("into")), next: ::core::option::Option::Some(&P__479) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("above")), next: ::core::option::Option::Some(&P__480) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("below")), next: ::core::option::Option::Some(&P__481) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__483: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::ScalarLiteral, "", &B__482);
+static I__484: [&sdk__::schema::Node; 2] = [&S__KbMovePageResponse_Map, &S__KbMovePageResponse_MapFailure];
+static P__485: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__486: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__487: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__485) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__486) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__488: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__487);
+static F__489: [sdk__::schema::Field; 0] = [];
+static F__490: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static I__491: [&sdk__::schema::Node; 2] = [&S__KbNode_MapLeaf, &S__KbNode_MapChildrenContainer];
+static P__492: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static P__493: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static P__494: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static B__495: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__493) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__494) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__496: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "block", &B__495);
-static F__497: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "block", optional: false, node: &S__Id }];
-static F__498: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__499: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__500: [&sdk__::schema::Node; 2] = [&S__KbOpenPageResponse_Map, &S__KbOpenPageResponse_MapFailure];
-static P__501: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__502: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__494: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__492) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__493) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__495: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "children", &B__494);
+static F__496: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "leaf", optional: false, node: &S__KbLeaf }];
+static N__497: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbNode);
+static F__498: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "children", optional: false, node: &N__497 }, sdk__::schema::Field { name: "container", optional: false, node: &S__KbBlock }];
+static F__499: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "after", optional: true, node: &S__Id }, sdk__::schema::Field { name: "origin", optional: false, node: &S__Id }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__500: [&sdk__::schema::Node; 2] = [&S__KbOpenBlockResponse_MapBlock, &S__KbOpenBlockResponse_MapFailure];
+static P__501: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__502: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static B__503: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__501) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__502) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__504: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__503);
-static F__505: [sdk__::schema::Field; 0] = [];
+static P__504: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "block", &B__503);
+static F__505: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "block", optional: false, node: &S__Id }];
 static F__506: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__507: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbOutlineLine);
-static F__508: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "artifact", optional: true, node: &S__Id }, sdk__::schema::Field { name: "children", optional: true, node: &N__507 }, sdk__::schema::Field { name: "kind", optional: false, node: &S__KbOutlineLine_Kind }, sdk__::schema::Field { name: "text", optional: false, node: &sdk__::schema::TSTR }];
-static N__509: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("p"));
-static N__510: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("h1"));
-static N__511: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("h2"));
-static N__512: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("li"));
-static N__513: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("col"));
-static N__514: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("img"));
-static N__515: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("row"));
-static N__516: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("code"));
-static I__517: [&sdk__::schema::Node; 8] = [&N__509, &N__510, &N__511, &N__512, &N__513, &N__514, &N__515, &N__516];
-static P__518: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__519: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static P__520: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(2);
-static P__521: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(3);
-static P__522: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(4);
-static P__523: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(5);
-static P__524: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(6);
-static P__525: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(7);
-static B__526: [sdk__::schema::Branch; 10] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("p")), next: ::core::option::Option::Some(&P__518) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("h1")), next: ::core::option::Option::Some(&P__519) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("h2")), next: ::core::option::Option::Some(&P__520) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("li")), next: ::core::option::Option::Some(&P__521) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("col")), next: ::core::option::Option::Some(&P__522) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("img")), next: ::core::option::Option::Some(&P__523) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("row")), next: ::core::option::Option::Some(&P__524) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("code")), next: ::core::option::Option::Some(&P__525) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__527: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::ScalarLiteral, "", &B__526);
-static N__528: sdk__::schema::Node = sdk__::schema::Node::List(&sdk__::schema::TSTR);
-static F__529: [sdk__::schema::Field; 11] = [sdk__::schema::Field { name: "atom", optional: true, node: &S__Id }, sdk__::schema::Field { name: "conflicted", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "depth", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "list_obj", optional: true, node: &S__Id }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "origin", optional: false, node: &S__Id }, sdk__::schema::Field { name: "orphan", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "parent", optional: true, node: &S__Id }, sdk__::schema::Field { name: "raw_idx", optional: true, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "title", optional: false, node: &sdk__::schema::TSTR }, sdk__::schema::Field { name: "title_conflict", optional: false, node: &N__528 }];
-static F__530: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "version", optional: true, node: &S__Id }];
-static I__531: [&sdk__::schema::Node; 2] = [&S__KbPageBlocksResponse_MapPage, &S__KbPageBlocksResponse_MapFailure];
-static P__532: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__533: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__534: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__532) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__533) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__535: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__534);
-static F__536: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "page", optional: false, node: &S__KbPageRender }];
-static F__537: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__538: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "from", optional: true, node: &S__Id }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "to", optional: true, node: &S__Id }];
-static I__539: [&sdk__::schema::Node; 2] = [&S__KbPageChangesResponse_MapChanges, &S__KbPageChangesResponse_MapFailure];
-static P__540: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static P__541: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static F__507: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__508: [&sdk__::schema::Node; 2] = [&S__KbOpenPageResponse_Map, &S__KbOpenPageResponse_MapFailure];
+static P__509: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__510: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__511: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__509) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__510) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__512: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__511);
+static F__513: [sdk__::schema::Field; 0] = [];
+static F__514: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__515: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbOutlineLine);
+static F__516: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "artifact", optional: true, node: &S__Id }, sdk__::schema::Field { name: "children", optional: true, node: &N__515 }, sdk__::schema::Field { name: "kind", optional: false, node: &S__KbOutlineLine_Kind }, sdk__::schema::Field { name: "text", optional: false, node: &sdk__::schema::TSTR }];
+static N__517: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("p"));
+static N__518: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("h1"));
+static N__519: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("h2"));
+static N__520: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("li"));
+static N__521: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("col"));
+static N__522: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("img"));
+static N__523: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("row"));
+static N__524: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("code"));
+static I__525: [&sdk__::schema::Node; 8] = [&N__517, &N__518, &N__519, &N__520, &N__521, &N__522, &N__523, &N__524];
+static P__526: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__527: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__528: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(2);
+static P__529: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(3);
+static P__530: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(4);
+static P__531: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(5);
+static P__532: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(6);
+static P__533: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(7);
+static B__534: [sdk__::schema::Branch; 10] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("p")), next: ::core::option::Option::Some(&P__526) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("h1")), next: ::core::option::Option::Some(&P__527) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("h2")), next: ::core::option::Option::Some(&P__528) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("li")), next: ::core::option::Option::Some(&P__529) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("col")), next: ::core::option::Option::Some(&P__530) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("img")), next: ::core::option::Option::Some(&P__531) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("row")), next: ::core::option::Option::Some(&P__532) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("code")), next: ::core::option::Option::Some(&P__533) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__535: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::ScalarLiteral, "", &B__534);
+static N__536: sdk__::schema::Node = sdk__::schema::Node::List(&sdk__::schema::TSTR);
+static F__537: [sdk__::schema::Field; 11] = [sdk__::schema::Field { name: "atom", optional: true, node: &S__Id }, sdk__::schema::Field { name: "conflicted", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "depth", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "list_obj", optional: true, node: &S__Id }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "origin", optional: false, node: &S__Id }, sdk__::schema::Field { name: "orphan", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "parent", optional: true, node: &S__Id }, sdk__::schema::Field { name: "raw_idx", optional: true, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "title", optional: false, node: &sdk__::schema::TSTR }, sdk__::schema::Field { name: "title_conflict", optional: false, node: &N__536 }];
+static F__538: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "version", optional: true, node: &S__Id }];
+static I__539: [&sdk__::schema::Node; 2] = [&S__KbPageBlocksResponse_MapPage, &S__KbPageBlocksResponse_MapFailure];
+static P__540: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__541: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
 static B__542: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__540) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__541) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__543: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "changes", &B__542);
-static N__544: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbChange);
-static F__545: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "changes", optional: false, node: &N__544 }];
-static F__546: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__547: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__548: [&sdk__::schema::Node; 2] = [&S__KbPageCommitsResponse_MapCommits, &S__KbPageCommitsResponse_MapFailure];
-static P__549: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static P__550: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static B__551: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__549) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__550) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__552: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "commits", &B__551);
-static N__553: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbCommit);
-static F__554: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "commits", optional: false, node: &N__553 }];
-static F__555: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__556: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "max_nodes", optional: true, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__557: [&sdk__::schema::Node; 2] = [&S__KbPageDagResponse_MapDag, &S__KbPageDagResponse_MapFailure];
-static P__558: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static P__559: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static B__560: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__558) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__559) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__561: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "dag", &B__560);
-static F__562: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "dag", optional: false, node: &S__KbDag }];
+static P__543: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__542);
+static F__544: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "page", optional: false, node: &S__KbPageRender }];
+static F__545: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__546: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "from", optional: true, node: &S__Id }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "to", optional: true, node: &S__Id }];
+static I__547: [&sdk__::schema::Node; 2] = [&S__KbPageChangesResponse_MapChanges, &S__KbPageChangesResponse_MapFailure];
+static P__548: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__549: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static B__550: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__548) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__549) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__551: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "changes", &B__550);
+static N__552: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbChange);
+static F__553: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "changes", optional: false, node: &N__552 }];
+static F__554: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__555: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__556: [&sdk__::schema::Node; 2] = [&S__KbPageCommitsResponse_MapCommits, &S__KbPageCommitsResponse_MapFailure];
+static P__557: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__558: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static B__559: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__557) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__558) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__560: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "commits", &B__559);
+static N__561: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbCommit);
+static F__562: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "commits", optional: false, node: &N__561 }];
 static F__563: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__564: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbLeaf);
-static N__565: sdk__::schema::Node = sdk__::schema::Node::List(&sdk__::schema::TSTR);
-static N__566: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbNode);
-static F__567: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "body_obj", optional: true, node: &S__Id }, sdk__::schema::Field { name: "body_origin", optional: true, node: &S__Id }, sdk__::schema::Field { name: "leaves", optional: false, node: &N__564 }, sdk__::schema::Field { name: "title", optional: false, node: &sdk__::schema::TSTR }, sdk__::schema::Field { name: "title_conflict", optional: false, node: &N__565 }, sdk__::schema::Field { name: "tree", optional: false, node: &N__566 }];
-static F__568: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__569: [&sdk__::schema::Node; 2] = [&S__KbPageReviewResponse_MapReview, &S__KbPageReviewResponse_MapFailure];
-static P__570: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__571: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__572: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__570) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__571) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__573: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__572);
-static F__574: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "review", optional: false, node: &S__KbReview }];
-static F__575: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__576: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "committed", optional: true, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__577: [&sdk__::schema::Node; 2] = [&S__KbPageTreeResponse_MapPages, &S__KbPageTreeResponse_MapFailure];
+static F__564: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "max_nodes", optional: true, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__565: [&sdk__::schema::Node; 2] = [&S__KbPageDagResponse_MapDag, &S__KbPageDagResponse_MapFailure];
+static P__566: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__567: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static B__568: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__566) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__567) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__569: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "dag", &B__568);
+static F__570: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "dag", optional: false, node: &S__KbDag }];
+static F__571: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__572: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbLeaf);
+static N__573: sdk__::schema::Node = sdk__::schema::Node::List(&sdk__::schema::TSTR);
+static N__574: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbNode);
+static F__575: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "body_obj", optional: true, node: &S__Id }, sdk__::schema::Field { name: "body_origin", optional: true, node: &S__Id }, sdk__::schema::Field { name: "leaves", optional: false, node: &N__572 }, sdk__::schema::Field { name: "title", optional: false, node: &sdk__::schema::TSTR }, sdk__::schema::Field { name: "title_conflict", optional: false, node: &N__573 }, sdk__::schema::Field { name: "tree", optional: false, node: &N__574 }];
+static F__576: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__577: [&sdk__::schema::Node; 2] = [&S__KbPageReviewResponse_MapReview, &S__KbPageReviewResponse_MapFailure];
 static P__578: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static P__579: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
 static B__580: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__578) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__579) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
 static P__581: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__580);
-static N__582: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbPage);
-static F__583: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "pages", optional: false, node: &N__582 }];
-static F__584: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__585: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 1048576 });
-static F__586: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "caret", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "md", optional: false, node: &N__585 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__587: [&sdk__::schema::Node; 2] = [&S__KbPasteMarkdownResponse_MapFocus, &S__KbPasteMarkdownResponse_MapFailure];
-static P__588: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__589: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__590: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__588) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__589) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__591: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__590);
-static F__592: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "focus", optional: false, node: &S__KbFocus }];
-static F__593: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__594: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
-static F__595: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "author", optional: true, node: &N__594 }, sdk__::schema::Field { name: "board", optional: false, node: &S__Id }, sdk__::schema::Field { name: "doc", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__596: [&sdk__::schema::Node; 2] = [&S__KbRemoveRefResponse_Map, &S__KbRemoveRefResponse_MapFailure];
-static P__597: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__598: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__599: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__597) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__598) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__600: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__599);
-static F__601: [sdk__::schema::Field; 0] = [];
-static F__602: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__603: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
-static F__604: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "author", optional: true, node: &N__603 }, sdk__::schema::Field { name: "board", optional: false, node: &S__Id }, sdk__::schema::Field { name: "node", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "x", optional: false, node: &sdk__::schema::INT32 }, sdk__::schema::Field { name: "y", optional: false, node: &sdk__::schema::INT32 }];
-static I__605: [&sdk__::schema::Node; 2] = [&S__KbReparentResponse_Map, &S__KbReparentResponse_MapFailure];
-static P__606: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__607: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__608: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__606) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__607) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__609: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__608);
-static F__610: [sdk__::schema::Field; 0] = [];
-static F__611: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__612: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
-static N__613: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 65536 });
-static F__614: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "author", optional: true, node: &N__612 }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "tag", optional: false, node: &S__Id }, sdk__::schema::Field { name: "text", optional: false, node: &N__613 }];
-static I__615: [&sdk__::schema::Node; 2] = [&S__KbReplyCommentResponse_Map, &S__KbReplyCommentResponse_MapFailure];
-static P__616: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__617: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__618: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__616) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__617) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__619: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__618);
-static F__620: [sdk__::schema::Field; 0] = [];
-static F__621: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__622: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "tag", optional: false, node: &S__Id }];
-static I__623: [&sdk__::schema::Node; 2] = [&S__KbResolveCommentResponse_Map, &S__KbResolveCommentResponse_MapFailure];
-static P__624: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__625: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__626: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__624) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__625) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__627: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__626);
-static F__628: [sdk__::schema::Field; 0] = [];
-static F__629: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__630: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "commits", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "committed", optional: true, node: &S__KbCommit }, sdk__::schema::Field { name: "draft", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "ready", optional: true, node: &S__KbCommit }];
-static N__631: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 256 });
-static F__632: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "kind", optional: false, node: &N__631 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__633: [&sdk__::schema::Node; 2] = [&S__KbSetBlockKindResponse_Map, &S__KbSetBlockKindResponse_MapFailure];
-static P__634: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__635: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__636: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__634) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__635) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__637: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__636);
-static F__638: [sdk__::schema::Field; 0] = [];
-static F__639: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__640: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
-static F__641: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "author", optional: true, node: &N__640 }, sdk__::schema::Field { name: "board", optional: false, node: &S__Id }, sdk__::schema::Field { name: "child", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "x", optional: false, node: &sdk__::schema::INT32 }, sdk__::schema::Field { name: "y", optional: false, node: &sdk__::schema::INT32 }];
-static I__642: [&sdk__::schema::Node; 2] = [&S__KbSetPosResponse_Map, &S__KbSetPosResponse_MapFailure];
-static P__643: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__644: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__645: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__643) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__644) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__646: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__645);
-static F__647: [sdk__::schema::Field; 0] = [];
-static F__648: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__649: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
-static N__650: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 4096 });
-static F__651: [sdk__::schema::Field; 5] = [sdk__::schema::Field { name: "author", optional: true, node: &N__649 }, sdk__::schema::Field { name: "canvas", optional: true, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "title", optional: false, node: &N__650 }];
-static I__652: [&sdk__::schema::Node; 2] = [&S__KbSetTitleResponse_Map, &S__KbSetTitleResponse_MapFailure];
-static P__653: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__654: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__655: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__653) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__654) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__656: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__655);
-static F__657: [sdk__::schema::Field; 0] = [];
-static F__658: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__659: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 16 });
-static F__660: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "layer", optional: false, node: &N__659 }, sdk__::schema::Field { name: "ops", optional: false, node: &sdk__::schema::UINT32 }];
-static N__661: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbSpaceDagLayer);
-static N__662: sdk__::schema::Node = sdk__::schema::Node::List(&sdk__::schema::UINT32);
-static N__663: sdk__::schema::Node = sdk__::schema::Node::List(&sdk__::schema::UINT32);
-static N__664: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 256 });
-static F__665: [sdk__::schema::Field; 8] = [sdk__::schema::Field { name: "board", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "layers", optional: false, node: &N__661 }, sdk__::schema::Field { name: "links", optional: false, node: &N__662 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "objects", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "parent", optional: true, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "refs", optional: false, node: &N__663 }, sdk__::schema::Field { name: "title", optional: false, node: &N__664 }];
-static F__666: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__667: [&sdk__::schema::Node; 2] = [&S__KbSpaceDagResponse_MapPages, &S__KbSpaceDagResponse_MapFailure];
-static P__668: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__669: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__670: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__668) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__669) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__671: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__670);
-static N__672: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbSpaceDagPage);
-static F__673: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "pages", optional: false, node: &N__672 }];
-static F__674: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__675: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "caret", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "origin", optional: false, node: &S__Id }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__676: [&sdk__::schema::Node; 2] = [&S__KbSplitBlockResponse_MapFailure, &S__KbSplitBlockResponse_MapMadeMadeRevRev];
-static P__677: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static P__678: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static B__679: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__677) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__678) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__680: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__679);
-static F__681: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__682: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "made", optional: false, node: &S__Id }, sdk__::schema::Field { name: "made_rev", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "rev", optional: false, node: &sdk__::schema::UINT64 }];
-static F__683: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "table", optional: false, node: &S__Id }];
-static I__684: [&sdk__::schema::Node; 2] = [&S__KbTableAddColResponse_Map, &S__KbTableAddColResponse_MapFailure];
+static F__582: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "review", optional: false, node: &S__KbReview }];
+static F__583: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__584: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "committed", optional: true, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__585: [&sdk__::schema::Node; 2] = [&S__KbPageTreeResponse_MapPages, &S__KbPageTreeResponse_MapFailure];
+static P__586: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__587: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__588: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__586) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__587) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__589: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__588);
+static N__590: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbPage);
+static F__591: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "pages", optional: false, node: &N__590 }];
+static F__592: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__593: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 1048576 });
+static F__594: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "caret", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "md", optional: false, node: &N__593 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__595: [&sdk__::schema::Node; 2] = [&S__KbPasteMarkdownResponse_MapFocus, &S__KbPasteMarkdownResponse_MapFailure];
+static P__596: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__597: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__598: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__596) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__597) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__599: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__598);
+static F__600: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "focus", optional: false, node: &S__KbFocus }];
+static F__601: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__602: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
+static F__603: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "author", optional: true, node: &N__602 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__604: [&sdk__::schema::Node; 2] = [&S__KbPutBackResponse_Map, &S__KbPutBackResponse_MapFailure];
+static P__605: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__606: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__607: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__605) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__606) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__608: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__607);
+static F__609: [sdk__::schema::Field; 0] = [];
+static F__610: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__611: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
+static F__612: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "author", optional: true, node: &N__611 }, sdk__::schema::Field { name: "board", optional: false, node: &S__Id }, sdk__::schema::Field { name: "doc", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__613: [&sdk__::schema::Node; 2] = [&S__KbRemoveRefResponse_Map, &S__KbRemoveRefResponse_MapFailure];
+static P__614: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__615: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__616: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__614) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__615) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__617: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__616);
+static F__618: [sdk__::schema::Field; 0] = [];
+static F__619: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__620: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
+static F__621: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "author", optional: true, node: &N__620 }, sdk__::schema::Field { name: "board", optional: false, node: &S__Id }, sdk__::schema::Field { name: "node", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "x", optional: false, node: &sdk__::schema::INT32 }, sdk__::schema::Field { name: "y", optional: false, node: &sdk__::schema::INT32 }];
+static I__622: [&sdk__::schema::Node; 2] = [&S__KbReparentResponse_Map, &S__KbReparentResponse_MapFailure];
+static P__623: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__624: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__625: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__623) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__624) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__626: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__625);
+static F__627: [sdk__::schema::Field; 0] = [];
+static F__628: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__629: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
+static N__630: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 65536 });
+static F__631: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "author", optional: true, node: &N__629 }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "tag", optional: false, node: &S__Id }, sdk__::schema::Field { name: "text", optional: false, node: &N__630 }];
+static I__632: [&sdk__::schema::Node; 2] = [&S__KbReplyCommentResponse_Map, &S__KbReplyCommentResponse_MapFailure];
+static P__633: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__634: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__635: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__633) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__634) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__636: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__635);
+static F__637: [sdk__::schema::Field; 0] = [];
+static F__638: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__639: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "tag", optional: false, node: &S__Id }];
+static I__640: [&sdk__::schema::Node; 2] = [&S__KbResolveCommentResponse_Map, &S__KbResolveCommentResponse_MapFailure];
+static P__641: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__642: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__643: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__641) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__642) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__644: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__643);
+static F__645: [sdk__::schema::Field; 0] = [];
+static F__646: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__647: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "commits", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "committed", optional: true, node: &S__KbCommit }, sdk__::schema::Field { name: "draft", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "ready", optional: true, node: &S__KbCommit }];
+static N__648: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 256 });
+static F__649: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "kind", optional: false, node: &N__648 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__650: [&sdk__::schema::Node; 2] = [&S__KbSetBlockKindResponse_Map, &S__KbSetBlockKindResponse_MapFailure];
+static P__651: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__652: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__653: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__651) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__652) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__654: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__653);
+static F__655: [sdk__::schema::Field; 0] = [];
+static F__656: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__657: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
+static F__658: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "author", optional: true, node: &N__657 }, sdk__::schema::Field { name: "board", optional: false, node: &S__Id }, sdk__::schema::Field { name: "child", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "x", optional: false, node: &sdk__::schema::INT32 }, sdk__::schema::Field { name: "y", optional: false, node: &sdk__::schema::INT32 }];
+static I__659: [&sdk__::schema::Node; 2] = [&S__KbSetPosResponse_Map, &S__KbSetPosResponse_MapFailure];
+static P__660: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__661: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__662: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__660) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__661) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__663: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__662);
+static F__664: [sdk__::schema::Field; 0] = [];
+static F__665: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__666: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
+static N__667: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 4096 });
+static F__668: [sdk__::schema::Field; 5] = [sdk__::schema::Field { name: "author", optional: true, node: &N__666 }, sdk__::schema::Field { name: "canvas", optional: true, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "title", optional: false, node: &N__667 }];
+static I__669: [&sdk__::schema::Node; 2] = [&S__KbSetTitleResponse_Map, &S__KbSetTitleResponse_MapFailure];
+static P__670: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__671: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__672: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__670) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__671) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__673: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__672);
+static F__674: [sdk__::schema::Field; 0] = [];
+static F__675: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__676: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 16 });
+static F__677: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "layer", optional: false, node: &N__676 }, sdk__::schema::Field { name: "ops", optional: false, node: &sdk__::schema::UINT32 }];
+static N__678: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbSpaceDagLayer);
+static N__679: sdk__::schema::Node = sdk__::schema::Node::List(&sdk__::schema::UINT32);
+static N__680: sdk__::schema::Node = sdk__::schema::Node::List(&sdk__::schema::UINT32);
+static N__681: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 256 });
+static F__682: [sdk__::schema::Field; 8] = [sdk__::schema::Field { name: "board", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "layers", optional: false, node: &N__678 }, sdk__::schema::Field { name: "links", optional: false, node: &N__679 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "objects", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "parent", optional: true, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "refs", optional: false, node: &N__680 }, sdk__::schema::Field { name: "title", optional: false, node: &N__681 }];
+static F__683: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__684: [&sdk__::schema::Node; 2] = [&S__KbSpaceDagResponse_MapPages, &S__KbSpaceDagResponse_MapFailure];
 static P__685: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static P__686: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
 static B__687: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__685) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__686) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
 static P__688: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__687);
-static F__689: [sdk__::schema::Field; 0] = [];
-static F__690: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__691: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "table", optional: false, node: &S__Id }];
-static I__692: [&sdk__::schema::Node; 2] = [&S__KbTableAddRowResponse_Map, &S__KbTableAddRowResponse_MapFailure];
-static P__693: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static N__689: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbSpaceDagPage);
+static F__690: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "pages", optional: false, node: &N__689 }];
+static F__691: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__692: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "caret", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "origin", optional: false, node: &S__Id }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__693: [&sdk__::schema::Node; 2] = [&S__KbSplitBlockResponse_MapFailure, &S__KbSplitBlockResponse_MapMadeMadeRevRev];
 static P__694: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__695: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__693) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__694) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__696: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__695);
-static F__697: [sdk__::schema::Field; 0] = [];
+static P__695: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static B__696: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__694) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__695) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__697: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__696);
 static F__698: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__699: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbFragment);
-static N__700: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbMessage);
-static F__701: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "fragments", optional: false, node: &N__699 }, sdk__::schema::Field { name: "messages", optional: false, node: &N__700 }, sdk__::schema::Field { name: "tag", optional: false, node: &S__Id }, sdk__::schema::Field { name: "thread_obj", optional: false, node: &S__Id }];
-static N__702: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
-static F__703: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "author", optional: true, node: &N__702 }, sdk__::schema::Field { name: "board", optional: true, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__704: [&sdk__::schema::Node; 2] = [&S__KbTidyResponse_Map, &S__KbTidyResponse_MapFailure];
-static P__705: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__706: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__707: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__705) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__706) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__708: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__707);
-static F__709: [sdk__::schema::Field; 0] = [];
-static F__710: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__711: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "on", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__712: [&sdk__::schema::Node; 2] = [&S__KbUndoGroupResponse_Map, &S__KbUndoGroupResponse_MapFailure];
-static P__713: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__714: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__715: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__713) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__714) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__716: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__715);
-static F__717: [sdk__::schema::Field; 0] = [];
-static F__718: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__719: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "page", optional: true, node: &S__Id }, sdk__::schema::Field { name: "redo", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__720: [&sdk__::schema::Node; 2] = [&S__KbUndoResponse_MapFailure, &S__KbUndoResponse_MapDid];
-static P__721: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__722: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__723: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__721) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__722) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__724: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "did", &B__723);
-static F__725: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__726: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "did", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "focus", optional: true, node: &S__KbFocus }, sdk__::schema::Field { name: "node", optional: true, node: &S__Id }];
-static N__727: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 1024 });
-static F__728: [sdk__::schema::Field; 7] = [sdk__::schema::Field { name: "base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "end", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "kind", optional: false, node: &N__727 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "start", optional: false, node: &sdk__::schema::UINT32 }];
-static I__729: [&sdk__::schema::Node; 2] = [&S__KbUnmarkResponse_Map, &S__KbUnmarkResponse_MapFailure];
+static F__699: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "made", optional: false, node: &S__Id }, sdk__::schema::Field { name: "made_rev", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "rev", optional: false, node: &sdk__::schema::UINT64 }];
+static F__700: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "table", optional: false, node: &S__Id }];
+static I__701: [&sdk__::schema::Node; 2] = [&S__KbTableAddColResponse_Map, &S__KbTableAddColResponse_MapFailure];
+static P__702: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__703: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__704: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__702) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__703) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__705: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__704);
+static F__706: [sdk__::schema::Field; 0] = [];
+static F__707: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__708: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "table", optional: false, node: &S__Id }];
+static I__709: [&sdk__::schema::Node; 2] = [&S__KbTableAddRowResponse_Map, &S__KbTableAddRowResponse_MapFailure];
+static P__710: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__711: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__712: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__710) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__711) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__713: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__712);
+static F__714: [sdk__::schema::Field; 0] = [];
+static F__715: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__716: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbFragment);
+static N__717: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbMessage);
+static F__718: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "fragments", optional: false, node: &N__716 }, sdk__::schema::Field { name: "messages", optional: false, node: &N__717 }, sdk__::schema::Field { name: "tag", optional: false, node: &S__Id }, sdk__::schema::Field { name: "thread_obj", optional: false, node: &S__Id }];
+static N__719: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
+static F__720: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "author", optional: true, node: &N__719 }, sdk__::schema::Field { name: "board", optional: true, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__721: [&sdk__::schema::Node; 2] = [&S__KbTidyResponse_Map, &S__KbTidyResponse_MapFailure];
+static P__722: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__723: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__724: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__722) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__723) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__725: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__724);
+static F__726: [sdk__::schema::Field; 0] = [];
+static F__727: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__728: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__729: [&sdk__::schema::Node; 2] = [&S__KbTrashResponse_MapPages, &S__KbTrashResponse_MapFailure];
 static P__730: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static P__731: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
 static B__732: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__730) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__731) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
 static P__733: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__732);
-static F__734: [sdk__::schema::Field; 0] = [];
-static F__735: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__736: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
-static F__737: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "author", optional: true, node: &N__736 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__738: [&sdk__::schema::Node; 2] = [&S__KbWithdrawReadyResponse_Map, &S__KbWithdrawReadyResponse_MapFailure];
+static N__734: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbDeletedPage);
+static F__735: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "pages", optional: false, node: &N__734 }];
+static F__736: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__737: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "on", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__738: [&sdk__::schema::Node; 2] = [&S__KbUndoGroupResponse_Map, &S__KbUndoGroupResponse_MapFailure];
 static P__739: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static P__740: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
 static B__741: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__739) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__740) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
 static P__742: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__741);
 static F__743: [sdk__::schema::Field; 0] = [];
 static F__744: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__745: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__746: [&sdk__::schema::Node; 2] = [&S__KeysResponse_MapKeys, &S__KeysResponse_MapFailure];
+static F__745: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "page", optional: true, node: &S__Id }, sdk__::schema::Field { name: "redo", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__746: [&sdk__::schema::Node; 2] = [&S__KbUndoResponse_MapFailure, &S__KbUndoResponse_MapDid];
 static P__747: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static P__748: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
 static B__749: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__747) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__748) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__750: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__749);
-static N__751: sdk__::schema::Node = sdk__::schema::Node::List(&sdk__::schema::TSTR);
-static F__752: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "keys", optional: false, node: &N__751 }];
-static F__753: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__754: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("kv"));
-static N__755: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("seq"));
-static I__756: [&sdk__::schema::Node; 2] = [&N__754, &N__755];
-static P__757: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__758: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__759: [sdk__::schema::Branch; 4] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("kv")), next: ::core::option::Option::Some(&P__757) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("seq")), next: ::core::option::Option::Some(&P__758) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__760: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::ScalarLiteral, "", &B__759);
-static F__761: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "origin", optional: false, node: &S__Id }];
-static F__762: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__763: [&sdk__::schema::Node; 2] = [&S__KvObjectsResponse_MapFailure, &S__KvObjectsResponse_MapObjects];
-static P__764: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__750: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "did", &B__749);
+static F__751: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__752: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "did", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "focus", optional: true, node: &S__KbFocus }, sdk__::schema::Field { name: "node", optional: true, node: &S__Id }];
+static N__753: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 1024 });
+static F__754: [sdk__::schema::Field; 7] = [sdk__::schema::Field { name: "base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "end", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "kind", optional: false, node: &N__753 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "start", optional: false, node: &sdk__::schema::UINT32 }];
+static I__755: [&sdk__::schema::Node; 2] = [&S__KbUnmarkResponse_Map, &S__KbUnmarkResponse_MapFailure];
+static P__756: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__757: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__758: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__756) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__757) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__759: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__758);
+static F__760: [sdk__::schema::Field; 0] = [];
+static F__761: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__762: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
+static F__763: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "author", optional: true, node: &N__762 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__764: [&sdk__::schema::Node; 2] = [&S__KbWithdrawReadyResponse_Map, &S__KbWithdrawReadyResponse_MapFailure];
 static P__765: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static B__766: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__764) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__765) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__767: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__766);
-static F__768: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__769: sdk__::schema::Node = sdk__::schema::Node::List(&S__KvObject);
-static F__770: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "objects", optional: false, node: &N__769 }];
-static I__771: [&sdk__::schema::Node; 3] = [&S__KvValue_MapRef, &S__KvValue_MapString, &S__KvValue_True];
-static P__772: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__766: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__767: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__765) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__766) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__768: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__767);
+static F__769: [sdk__::schema::Field; 0] = [];
+static F__770: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__771: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__772: [&sdk__::schema::Node; 2] = [&S__KeysResponse_MapKeys, &S__KeysResponse_MapFailure];
 static P__773: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static B__774: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__772) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__773) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__775: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "ref", &B__774);
-static P__776: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(2);
-static B__777: [sdk__::schema::Branch; 4] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__775) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Bool(true)), next: ::core::option::Option::Some(&P__776) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__778: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "deleted", &B__777);
-static F__779: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "ref", optional: false, node: &S__Id }];
-static F__780: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "string", optional: false, node: &sdk__::schema::TSTR }];
-static N__781: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Bool(true));
-static F__782: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "deleted", optional: false, node: &N__781 }];
-static F__783: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__784: [&sdk__::schema::Node; 2] = [&S__LeaveSpaceResponse_Map, &S__LeaveSpaceResponse_MapFailure];
-static P__785: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__786: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__787: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__785) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__786) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__788: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__787);
-static F__789: [sdk__::schema::Field; 0] = [];
-static F__790: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__791: [sdk__::schema::Field; 0] = [];
-static N__792: sdk__::schema::Node = sdk__::schema::Node::List(&S__Space);
-static N__793: sdk__::schema::Node = sdk__::schema::Node::List(&S__Space);
-static F__794: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "joined", optional: false, node: &N__792 }, sdk__::schema::Field { name: "spaces", optional: false, node: &N__793 }];
-static N__795: sdk__::schema::Node = sdk__::schema::Node::List(&sdk__::schema::TSTR);
-static F__796: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "kind", optional: false, node: &sdk__::schema::TSTR }, sdk__::schema::Field { name: "values", optional: false, node: &N__795 }];
-static N__797: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 1024 });
-static N__798: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 65536 });
-static F__799: [sdk__::schema::Field; 7] = [sdk__::schema::Field { name: "closed", optional: true, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "end", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "kind", optional: false, node: &N__797 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "start", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "value", optional: false, node: &N__798 }];
-static I__800: [&sdk__::schema::Node; 2] = [&S__MarkRangeResponse_MapOp, &S__MarkRangeResponse_MapFailure];
-static P__801: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__802: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__803: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__801) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__802) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__804: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__803);
-static F__805: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "op", optional: false, node: &S__Id }];
-static F__806: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__807: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__808: [&sdk__::schema::Node; 2] = [&S__MarkedSpansResponse_MapSpans, &S__MarkedSpansResponse_MapFailure];
-static P__809: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__810: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__811: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__809) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__810) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__812: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__811);
-static N__813: sdk__::schema::Node = sdk__::schema::Node::List(&S__Span);
-static F__814: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "spans", optional: false, node: &N__813 }];
-static F__815: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__816: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
-static F__817: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "chain", optional: true, node: &S__ChainKey }, sdk__::schema::Field { name: "key", optional: false, node: &S__MemberKey }, sdk__::schema::Field { name: "name", optional: false, node: &N__816 }, sdk__::schema::Field { name: "role", optional: false, node: &S__Role }];
-static F__818: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "from", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "to_slot", optional: false, node: &sdk__::schema::UINT32 }];
-static I__819: [&sdk__::schema::Node; 2] = [&S__MoveElementResponse_Map, &S__MoveElementResponse_MapFailure];
-static P__820: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__821: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__822: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__820) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__821) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__823: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__822);
-static F__824: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "op", optional: true, node: &S__Id }];
-static F__825: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__826: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("failed"));
-static N__827: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("online"));
-static N__828: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("offline"));
-static N__829: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("stopped"));
-static N__830: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("unbound"));
-static N__831: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("degraded"));
-static N__832: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("starting"));
-static N__833: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("disconnected"));
-static I__834: [&sdk__::schema::Node; 8] = [&N__826, &N__827, &N__828, &N__829, &N__830, &N__831, &N__832, &N__833];
+static P__774: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__775: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__773) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__774) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__776: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__775);
+static N__777: sdk__::schema::Node = sdk__::schema::Node::List(&sdk__::schema::TSTR);
+static F__778: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "keys", optional: false, node: &N__777 }];
+static F__779: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__780: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("kv"));
+static N__781: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("seq"));
+static I__782: [&sdk__::schema::Node; 2] = [&N__780, &N__781];
+static P__783: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__784: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__785: [sdk__::schema::Branch; 4] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("kv")), next: ::core::option::Option::Some(&P__783) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("seq")), next: ::core::option::Option::Some(&P__784) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__786: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::ScalarLiteral, "", &B__785);
+static F__787: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "origin", optional: false, node: &S__Id }];
+static F__788: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__789: [&sdk__::schema::Node; 2] = [&S__KvObjectsResponse_MapFailure, &S__KvObjectsResponse_MapObjects];
+static P__790: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__791: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static B__792: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__790) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__791) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__793: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__792);
+static F__794: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__795: sdk__::schema::Node = sdk__::schema::Node::List(&S__KvObject);
+static F__796: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "objects", optional: false, node: &N__795 }];
+static I__797: [&sdk__::schema::Node; 3] = [&S__KvValue_MapRef, &S__KvValue_MapString, &S__KvValue_True];
+static P__798: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__799: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static B__800: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__798) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__799) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__801: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "ref", &B__800);
+static P__802: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(2);
+static B__803: [sdk__::schema::Branch; 4] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__801) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Bool(true)), next: ::core::option::Option::Some(&P__802) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__804: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "deleted", &B__803);
+static F__805: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "ref", optional: false, node: &S__Id }];
+static F__806: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "string", optional: false, node: &sdk__::schema::TSTR }];
+static N__807: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Bool(true));
+static F__808: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "deleted", optional: false, node: &N__807 }];
+static F__809: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__810: [&sdk__::schema::Node; 2] = [&S__LeaveSpaceResponse_Map, &S__LeaveSpaceResponse_MapFailure];
+static P__811: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__812: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__813: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__811) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__812) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__814: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__813);
+static F__815: [sdk__::schema::Field; 0] = [];
+static F__816: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__817: [sdk__::schema::Field; 0] = [];
+static N__818: sdk__::schema::Node = sdk__::schema::Node::List(&S__Space);
+static N__819: sdk__::schema::Node = sdk__::schema::Node::List(&S__Space);
+static F__820: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "joined", optional: false, node: &N__818 }, sdk__::schema::Field { name: "spaces", optional: false, node: &N__819 }];
+static N__821: sdk__::schema::Node = sdk__::schema::Node::List(&sdk__::schema::TSTR);
+static F__822: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "kind", optional: false, node: &sdk__::schema::TSTR }, sdk__::schema::Field { name: "values", optional: false, node: &N__821 }];
+static N__823: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 1024 });
+static N__824: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 65536 });
+static F__825: [sdk__::schema::Field; 7] = [sdk__::schema::Field { name: "closed", optional: true, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "end", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "kind", optional: false, node: &N__823 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "start", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "value", optional: false, node: &N__824 }];
+static I__826: [&sdk__::schema::Node; 2] = [&S__MarkRangeResponse_MapOp, &S__MarkRangeResponse_MapFailure];
+static P__827: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__828: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__829: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__827) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__828) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__830: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__829);
+static F__831: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "op", optional: false, node: &S__Id }];
+static F__832: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__833: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__834: [&sdk__::schema::Node; 2] = [&S__MarkedSpansResponse_MapSpans, &S__MarkedSpansResponse_MapFailure];
 static P__835: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static P__836: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static P__837: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(2);
-static P__838: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(3);
-static P__839: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(4);
-static P__840: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(5);
-static P__841: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(6);
-static P__842: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(7);
-static B__843: [sdk__::schema::Branch; 10] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("failed")), next: ::core::option::Option::Some(&P__835) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("online")), next: ::core::option::Option::Some(&P__836) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("offline")), next: ::core::option::Option::Some(&P__837) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("stopped")), next: ::core::option::Option::Some(&P__838) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("unbound")), next: ::core::option::Option::Some(&P__839) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("degraded")), next: ::core::option::Option::Some(&P__840) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("starting")), next: ::core::option::Option::Some(&P__841) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("disconnected")), next: ::core::option::Option::Some(&P__842) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__844: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::ScalarLiteral, "", &B__843);
-static N__845: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 512 });
-static F__846: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "detail", optional: true, node: &N__845 }, sdk__::schema::Field { name: "network", optional: false, node: &S__NetworkState }];
-static F__847: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__848: [&sdk__::schema::Node; 2] = [&S__ObjectKindResponse_Map, &S__ObjectKindResponse_MapFailure];
-static P__849: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__850: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__851: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__849) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__850) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__852: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__851);
-static F__853: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "kind", optional: true, node: &S__Kind }];
-static F__854: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__855: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "kind", optional: false, node: &S__Kind }, sdk__::schema::Field { name: "origin", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__856: [&sdk__::schema::Node; 2] = [&S__OpenObjectResponse_MapObj, &S__OpenObjectResponse_MapFailure];
-static P__857: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__858: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__859: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__857) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__858) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__860: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__859);
-static F__861: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }];
-static F__862: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__863: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "placed_at", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__864: [&sdk__::schema::Node; 2] = [&S__PlaceResponse_MapOp, &S__PlaceResponse_MapFailure];
-static P__865: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__866: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__867: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__865) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__866) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__868: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__867);
-static F__869: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "op", optional: false, node: &S__Id }];
-static F__870: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__871: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__872: [&sdk__::schema::Node; 2] = [&S__PlacementResponse_MapFailure, &S__PlacementResponse_MapPlacement];
-static P__873: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static P__874: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static B__875: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__873) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__874) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__876: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__875);
-static F__877: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__878: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "placement", optional: false, node: &S__Register }];
-static F__879: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "element", optional: false, node: &S__Id }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__880: [&sdk__::schema::Node; 2] = [&S__PositionOfResponse_Map, &S__PositionOfResponse_MapFailure];
-static P__881: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__882: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__883: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__881) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__882) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__884: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__883);
-static F__885: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "index", optional: true, node: &sdk__::schema::UINT32 }];
-static F__886: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__887: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__888: [&sdk__::schema::Node; 2] = [&S__PresenceResponse_MapPeers, &S__PresenceResponse_MapFailure];
-static P__889: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__890: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__891: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__889) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__890) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__892: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__891);
-static N__893: sdk__::schema::Node = sdk__::schema::Node::List(&sdk__::schema::TSTR);
-static F__894: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "peers", optional: false, node: &N__893 }];
-static F__895: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__896: sdk__::schema::Node = sdk__::schema::Node::Bytes(sdk__::schema::Size { min: 0, max: 16777216 });
-static F__897: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "bytes", optional: false, node: &N__896 }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__898: [&sdk__::schema::Node; 2] = [&S__ProvideBytesResponse_MapFailure, &S__ProvideBytesResponse_MapArtifact];
-static P__899: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__900: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__837: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__835) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__836) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__838: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__837);
+static N__839: sdk__::schema::Node = sdk__::schema::Node::List(&S__Span);
+static F__840: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "spans", optional: false, node: &N__839 }];
+static F__841: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__842: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
+static F__843: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "chain", optional: true, node: &S__ChainKey }, sdk__::schema::Field { name: "key", optional: false, node: &S__MemberKey }, sdk__::schema::Field { name: "name", optional: false, node: &N__842 }, sdk__::schema::Field { name: "role", optional: false, node: &S__Role }];
+static F__844: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "from", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "to_slot", optional: false, node: &sdk__::schema::UINT32 }];
+static I__845: [&sdk__::schema::Node; 2] = [&S__MoveElementResponse_Map, &S__MoveElementResponse_MapFailure];
+static P__846: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__847: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__848: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__846) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__847) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__849: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__848);
+static F__850: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "op", optional: true, node: &S__Id }];
+static F__851: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__852: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("failed"));
+static N__853: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("online"));
+static N__854: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("offline"));
+static N__855: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("stopped"));
+static N__856: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("unbound"));
+static N__857: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("degraded"));
+static N__858: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("starting"));
+static N__859: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("disconnected"));
+static I__860: [&sdk__::schema::Node; 8] = [&N__852, &N__853, &N__854, &N__855, &N__856, &N__857, &N__858, &N__859];
+static P__861: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__862: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__863: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(2);
+static P__864: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(3);
+static P__865: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(4);
+static P__866: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(5);
+static P__867: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(6);
+static P__868: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(7);
+static B__869: [sdk__::schema::Branch; 10] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("failed")), next: ::core::option::Option::Some(&P__861) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("online")), next: ::core::option::Option::Some(&P__862) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("offline")), next: ::core::option::Option::Some(&P__863) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("stopped")), next: ::core::option::Option::Some(&P__864) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("unbound")), next: ::core::option::Option::Some(&P__865) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("degraded")), next: ::core::option::Option::Some(&P__866) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("starting")), next: ::core::option::Option::Some(&P__867) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("disconnected")), next: ::core::option::Option::Some(&P__868) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__870: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::ScalarLiteral, "", &B__869);
+static N__871: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 512 });
+static F__872: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "detail", optional: true, node: &N__871 }, sdk__::schema::Field { name: "network", optional: false, node: &S__NetworkState }];
+static F__873: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__874: [&sdk__::schema::Node; 2] = [&S__ObjectKindResponse_Map, &S__ObjectKindResponse_MapFailure];
+static P__875: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__876: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__877: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__875) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__876) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__878: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__877);
+static F__879: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "kind", optional: true, node: &S__Kind }];
+static F__880: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__881: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "kind", optional: false, node: &S__Kind }, sdk__::schema::Field { name: "origin", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__882: [&sdk__::schema::Node; 2] = [&S__OpenObjectResponse_MapObj, &S__OpenObjectResponse_MapFailure];
+static P__883: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__884: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__885: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__883) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__884) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__886: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__885);
+static F__887: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }];
+static F__888: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__889: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "placed_at", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__890: [&sdk__::schema::Node; 2] = [&S__PlaceResponse_MapOp, &S__PlaceResponse_MapFailure];
+static P__891: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__892: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__893: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__891) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__892) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__894: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__893);
+static F__895: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "op", optional: false, node: &S__Id }];
+static F__896: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__897: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__898: [&sdk__::schema::Node; 2] = [&S__PlacementResponse_MapFailure, &S__PlacementResponse_MapPlacement];
+static P__899: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__900: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static B__901: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__899) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__900) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__902: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "artifact", &B__901);
+static P__902: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__901);
 static F__903: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__904: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "artifact", optional: false, node: &S__Id }];
-static N__905: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 65536 });
-static F__906: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "key", optional: false, node: &N__905 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "value", optional: false, node: &S__PutValue }];
-static I__907: [&sdk__::schema::Node; 2] = [&S__PutResponse_MapOp, &S__PutResponse_MapFailure];
-static P__908: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__909: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__910: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__908) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__909) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__911: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__910);
-static F__912: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "op", optional: false, node: &S__Id }];
-static F__913: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static I__914: [&sdk__::schema::Node; 2] = [&S__PutValue_MapRef, &S__PutValue_MapString];
-static P__915: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static P__916: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static F__904: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "placement", optional: false, node: &S__Register }];
+static F__905: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "element", optional: false, node: &S__Id }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__906: [&sdk__::schema::Node; 2] = [&S__PositionOfResponse_Map, &S__PositionOfResponse_MapFailure];
+static P__907: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__908: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__909: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__907) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__908) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__910: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__909);
+static F__911: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "index", optional: true, node: &sdk__::schema::UINT32 }];
+static F__912: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__913: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__914: [&sdk__::schema::Node; 2] = [&S__PresenceResponse_MapPeers, &S__PresenceResponse_MapFailure];
+static P__915: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__916: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
 static B__917: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__915) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__916) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__918: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "ref", &B__917);
-static F__919: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "ref", optional: false, node: &S__Id }];
-static N__920: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 1048576 });
-static F__921: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "string", optional: false, node: &N__920 }];
-static N__922: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 65536 });
-static F__923: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "key", optional: false, node: &N__922 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__924: [&sdk__::schema::Node; 2] = [&S__ReadKeyResponse_MapValues, &S__ReadKeyResponse_MapFailure];
+static P__918: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__917);
+static N__919: sdk__::schema::Node = sdk__::schema::Node::List(&sdk__::schema::TSTR);
+static F__920: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "peers", optional: false, node: &N__919 }];
+static F__921: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__922: sdk__::schema::Node = sdk__::schema::Node::Bytes(sdk__::schema::Size { min: 0, max: 16777216 });
+static F__923: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "bytes", optional: false, node: &N__922 }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__924: [&sdk__::schema::Node; 2] = [&S__ProvideBytesResponse_MapFailure, &S__ProvideBytesResponse_MapArtifact];
 static P__925: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static P__926: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
 static B__927: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__925) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__926) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__928: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__927);
-static N__929: sdk__::schema::Node = sdk__::schema::Node::List(&S__KvValue);
-static F__930: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "values", optional: false, node: &N__929 }];
-static F__931: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__932: sdk__::schema::Node = sdk__::schema::Node::List(&S__Id);
-static N__933: sdk__::schema::Node = sdk__::schema::Node::List(&S__Id);
-static F__934: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "chain", optional: false, node: &N__932 }, sdk__::schema::Field { name: "conflicted", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "empty", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "heads", optional: false, node: &N__933 }];
-static F__935: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "artifact", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__936: [&sdk__::schema::Node; 2] = [&S__ResolveArtifactResponse_MapFailure, &S__ResolveArtifactResponse_Map];
-static P__937: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static P__938: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static B__939: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__937) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__938) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__940: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__939);
-static F__941: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__942: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "artifact", optional: true, node: &sdk__::schema::BSTR }];
-static F__943: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "artifact", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__944: [&sdk__::schema::Node; 2] = [&S__ResolveBytesResponse_Map, &S__ResolveBytesResponse_MapFailure];
-static P__945: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__946: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__947: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__945) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__946) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__948: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__947);
-static F__949: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "bytes", optional: true, node: &sdk__::schema::BSTR }];
-static F__950: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__951: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("admin"));
-static N__952: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("editor"));
-static I__953: [&sdk__::schema::Node; 2] = [&N__951, &N__952];
-static P__954: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__955: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__956: [sdk__::schema::Branch; 4] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("admin")), next: ::core::option::Option::Some(&P__954) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("editor")), next: ::core::option::Option::Some(&P__955) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__957: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::ScalarLiteral, "", &B__956);
-static F__958: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "offline", optional: false, node: &sdk__::schema::BOOL }];
-static F__959: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "offline", optional: false, node: &sdk__::schema::BOOL }];
-static F__960: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__961: [&sdk__::schema::Node; 2] = [&S__SnapshotResponse_MapFailure, &S__SnapshotResponse_MapSnapshot];
-static P__962: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static P__963: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static B__964: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__962) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__963) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__965: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__964);
-static F__966: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__967: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "snapshot", optional: false, node: &sdk__::schema::BSTR }];
-static F__968: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__969: [&sdk__::schema::Node; 2] = [&S__SpaceAccessResponse_MapFailure, &S__SpaceAccessResponse_MapModeRequests];
-static P__970: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__928: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "artifact", &B__927);
+static F__929: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__930: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "artifact", optional: false, node: &S__Id }];
+static N__931: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 65536 });
+static F__932: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "key", optional: false, node: &N__931 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "value", optional: false, node: &S__PutValue }];
+static I__933: [&sdk__::schema::Node; 2] = [&S__PutResponse_MapOp, &S__PutResponse_MapFailure];
+static P__934: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__935: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__936: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__934) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__935) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__937: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__936);
+static F__938: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "op", optional: false, node: &S__Id }];
+static F__939: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static I__940: [&sdk__::schema::Node; 2] = [&S__PutValue_MapRef, &S__PutValue_MapString];
+static P__941: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__942: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static B__943: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__941) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__942) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__944: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "ref", &B__943);
+static F__945: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "ref", optional: false, node: &S__Id }];
+static N__946: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 1048576 });
+static F__947: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "string", optional: false, node: &N__946 }];
+static N__948: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 65536 });
+static F__949: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "key", optional: false, node: &N__948 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__950: [&sdk__::schema::Node; 2] = [&S__ReadKeyResponse_MapValues, &S__ReadKeyResponse_MapFailure];
+static P__951: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__952: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__953: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__951) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__952) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__954: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__953);
+static N__955: sdk__::schema::Node = sdk__::schema::Node::List(&S__KvValue);
+static F__956: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "values", optional: false, node: &N__955 }];
+static F__957: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__958: sdk__::schema::Node = sdk__::schema::Node::List(&S__Id);
+static N__959: sdk__::schema::Node = sdk__::schema::Node::List(&S__Id);
+static F__960: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "chain", optional: false, node: &N__958 }, sdk__::schema::Field { name: "conflicted", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "empty", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "heads", optional: false, node: &N__959 }];
+static F__961: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "artifact", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__962: [&sdk__::schema::Node; 2] = [&S__ResolveArtifactResponse_MapFailure, &S__ResolveArtifactResponse_Map];
+static P__963: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__964: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static B__965: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__963) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__964) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__966: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__965);
+static F__967: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__968: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "artifact", optional: true, node: &sdk__::schema::BSTR }];
+static F__969: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "artifact", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__970: [&sdk__::schema::Node; 2] = [&S__ResolveBytesResponse_Map, &S__ResolveBytesResponse_MapFailure];
 static P__971: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static B__972: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__970) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__971) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__973: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__972);
-static F__974: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__975: sdk__::schema::Node = sdk__::schema::Node::List(&S__Member);
-static N__976: sdk__::schema::Node = sdk__::schema::Node::List(&S__Asker);
-static F__977: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "asked_ms", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "chain", optional: true, node: &S__SpaceChain }, sdk__::schema::Field { name: "members", optional: true, node: &N__975 }, sdk__::schema::Field { name: "mode", optional: false, node: &S__AccessMode }, sdk__::schema::Field { name: "requests", optional: false, node: &N__976 }, sdk__::schema::Field { name: "role", optional: true, node: &S__Role }];
-static N__978: sdk__::schema::Node = sdk__::schema::Node::List(&S__Member);
-static F__979: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "members", optional: true, node: &N__978 }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__980: [&sdk__::schema::Node; 2] = [&S__SpaceAccessSetResponse_MapMode, &S__SpaceAccessSetResponse_MapFailure];
-static P__981: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__982: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__983: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__981) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__982) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__984: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__983);
-static F__985: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "mode", optional: false, node: &S__AccessMode }];
-static F__986: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__987: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
-static F__988: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "name", optional: false, node: &N__987 }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__989: [&sdk__::schema::Node; 2] = [&S__SpaceAskResponse_Map, &S__SpaceAskResponse_MapFailure];
-static P__990: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__991: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__992: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__990) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__991) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__993: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__992);
-static F__994: [sdk__::schema::Field; 0] = [];
-static F__995: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__996: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 512 });
-static N__997: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 512 });
-static F__998: [sdk__::schema::Field; 5] = [sdk__::schema::Field { name: "channel", optional: false, node: &S__Channel }, sdk__::schema::Field { name: "problem", optional: true, node: &N__996 }, sdk__::schema::Field { name: "refused", optional: true, node: &N__997 }, sdk__::schema::Field { name: "settled", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "waiting", optional: false, node: &sdk__::schema::UINT64 }];
-static N__999: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
-static F__1000: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "guarded", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "name", optional: true, node: &N__999 }, sdk__::schema::Field { name: "shared", optional: true, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__1001: [&sdk__::schema::Node; 2] = [&S__SpaceGuardResponse_MapMode, &S__SpaceGuardResponse_MapFailure];
-static P__1002: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__1003: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__1004: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1002) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1003) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__1005: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1004);
-static F__1006: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "mode", optional: false, node: &S__AccessMode }];
-static F__1007: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__1008: [sdk__::schema::Field; 10] = [sdk__::schema::Field { name: "access", optional: false, node: &S__AccessMode }, sdk__::schema::Field { name: "asking", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "catching_up", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "cursors", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "dropped_frames", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "last_dropped_bytes", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "objects", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "peers", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "refused_frames", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "send_failures", optional: false, node: &sdk__::schema::UINT64 }];
-static F__1009: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static F__1010: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "key", optional: false, node: &S__MemberKey }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__1011: [&sdk__::schema::Node; 2] = [&S__SpaceMemberRemoveResponse_MapMode, &S__SpaceMemberRemoveResponse_MapFailure];
-static P__1012: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__1013: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__1014: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1012) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1013) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__1015: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1014);
-static F__1016: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "mode", optional: false, node: &S__AccessMode }];
-static F__1017: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__1018: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "member", optional: false, node: &S__Member }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__1019: [&sdk__::schema::Node; 2] = [&S__SpaceMemberSetResponse_MapMode, &S__SpaceMemberSetResponse_MapFailure];
-static P__1020: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__1021: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__1022: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1020) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1021) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__1023: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1022);
-static F__1024: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "mode", optional: false, node: &S__AccessMode }];
-static F__1025: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__1026: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "key", optional: false, node: &S__MemberKey }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__1027: [&sdk__::schema::Node; 2] = [&S__SpaceRequestDismissResponse_Map, &S__SpaceRequestDismissResponse_MapFailure];
+static P__972: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__973: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__971) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__972) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__974: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__973);
+static F__975: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "bytes", optional: true, node: &sdk__::schema::BSTR }];
+static F__976: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__977: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("admin"));
+static N__978: sdk__::schema::Node = sdk__::schema::Node::Literal(sdk__::schema::Literal::Text("editor"));
+static I__979: [&sdk__::schema::Node; 2] = [&N__977, &N__978];
+static P__980: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__981: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__982: [sdk__::schema::Branch; 4] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("admin")), next: ::core::option::Option::Some(&P__980) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Literal(sdk__::schema::Literal::Text("editor")), next: ::core::option::Option::Some(&P__981) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::None }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__983: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::ScalarLiteral, "", &B__982);
+static F__984: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "offline", optional: false, node: &sdk__::schema::BOOL }];
+static F__985: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "offline", optional: false, node: &sdk__::schema::BOOL }];
+static F__986: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__987: [&sdk__::schema::Node; 2] = [&S__SnapshotResponse_MapFailure, &S__SnapshotResponse_MapSnapshot];
+static P__988: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__989: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static B__990: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__988) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__989) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__991: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__990);
+static F__992: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__993: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "snapshot", optional: false, node: &sdk__::schema::BSTR }];
+static F__994: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__995: [&sdk__::schema::Node; 2] = [&S__SpaceAccessResponse_MapFailure, &S__SpaceAccessResponse_MapModeRequests];
+static P__996: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static P__997: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static B__998: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__996) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__997) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__999: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__998);
+static F__1000: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__1001: sdk__::schema::Node = sdk__::schema::Node::List(&S__Member);
+static N__1002: sdk__::schema::Node = sdk__::schema::Node::List(&S__Asker);
+static F__1003: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "asked_ms", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "chain", optional: true, node: &S__SpaceChain }, sdk__::schema::Field { name: "members", optional: true, node: &N__1001 }, sdk__::schema::Field { name: "mode", optional: false, node: &S__AccessMode }, sdk__::schema::Field { name: "requests", optional: false, node: &N__1002 }, sdk__::schema::Field { name: "role", optional: true, node: &S__Role }];
+static N__1004: sdk__::schema::Node = sdk__::schema::Node::List(&S__Member);
+static F__1005: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "members", optional: true, node: &N__1004 }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__1006: [&sdk__::schema::Node; 2] = [&S__SpaceAccessSetResponse_MapMode, &S__SpaceAccessSetResponse_MapFailure];
+static P__1007: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__1008: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__1009: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1007) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1008) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__1010: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1009);
+static F__1011: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "mode", optional: false, node: &S__AccessMode }];
+static F__1012: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__1013: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
+static F__1014: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "name", optional: false, node: &N__1013 }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__1015: [&sdk__::schema::Node; 2] = [&S__SpaceAskResponse_Map, &S__SpaceAskResponse_MapFailure];
+static P__1016: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__1017: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__1018: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1016) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1017) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__1019: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1018);
+static F__1020: [sdk__::schema::Field; 0] = [];
+static F__1021: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__1022: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 512 });
+static N__1023: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 512 });
+static F__1024: [sdk__::schema::Field; 5] = [sdk__::schema::Field { name: "channel", optional: false, node: &S__Channel }, sdk__::schema::Field { name: "problem", optional: true, node: &N__1022 }, sdk__::schema::Field { name: "refused", optional: true, node: &N__1023 }, sdk__::schema::Field { name: "settled", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "waiting", optional: false, node: &sdk__::schema::UINT64 }];
+static N__1025: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 0, max: 64 });
+static F__1026: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "guarded", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "name", optional: true, node: &N__1025 }, sdk__::schema::Field { name: "shared", optional: true, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__1027: [&sdk__::schema::Node; 2] = [&S__SpaceGuardResponse_MapMode, &S__SpaceGuardResponse_MapFailure];
 static P__1028: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static P__1029: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
 static B__1030: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1028) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1029) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
 static P__1031: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1030);
-static F__1032: [sdk__::schema::Field; 0] = [];
+static F__1032: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "mode", optional: false, node: &S__AccessMode }];
 static F__1033: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__1034: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__1035: [&sdk__::schema::Node; 2] = [&S__SpaceStatusResponse_MapStatus, &S__SpaceStatusResponse_MapFailure];
-static P__1036: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__1037: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__1038: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1036) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1037) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__1039: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1038);
-static F__1040: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "status", optional: false, node: &S__SpaceHealth }];
-static F__1041: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__1042: sdk__::schema::Node = sdk__::schema::Node::List(&S__Mark);
-static F__1043: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "marks", optional: false, node: &N__1042 }, sdk__::schema::Field { name: "text", optional: false, node: &sdk__::schema::TSTR }];
-static F__1044: [sdk__::schema::Field; 0] = [];
-static N__1045: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 512 });
-static F__1046: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "detail", optional: true, node: &N__1045 }, sdk__::schema::Field { name: "dropped_frames", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "joined", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "max_frame", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "network", optional: false, node: &S__NetworkState }, sdk__::schema::Field { name: "send_failures", optional: false, node: &sdk__::schema::UINT64 }];
-static N__1047: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 1048576 });
-static F__1048: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "index", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "text", optional: false, node: &N__1047 }];
-static I__1049: [&sdk__::schema::Node; 2] = [&S__TextInsertResponse_MapOp, &S__TextInsertResponse_MapFailure];
-static P__1050: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__1051: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__1052: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1050) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1051) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__1053: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1052);
-static F__1054: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "op", optional: false, node: &S__Id }];
-static F__1055: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__1056: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "index", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "len", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__1057: [&sdk__::schema::Node; 2] = [&S__TextRemoveResponse_Map, &S__TextRemoveResponse_MapFailure];
-static P__1058: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__1059: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__1060: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1058) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1059) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__1061: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1060);
-static F__1062: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "op", optional: true, node: &S__Id }];
-static F__1063: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__1064: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__1065: [&sdk__::schema::Node; 2] = [&S__TextResponse_MapText, &S__TextResponse_MapFailure];
-static P__1066: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__1067: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__1068: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1066) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1067) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__1069: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1068);
-static F__1070: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "text", optional: false, node: &sdk__::schema::TSTR }];
-static F__1071: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static N__1072: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 1024 });
-static F__1073: [sdk__::schema::Field; 5] = [sdk__::schema::Field { name: "end", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "kind", optional: false, node: &N__1072 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "start", optional: false, node: &sdk__::schema::UINT32 }];
-static I__1074: [&sdk__::schema::Node; 2] = [&S__UnmarkRangeResponse_MapOp, &S__UnmarkRangeResponse_MapFailure];
-static P__1075: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
-static P__1076: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
-static B__1077: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1075) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1076) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
-static P__1078: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1077);
-static F__1079: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "op", optional: false, node: &S__Id }];
-static F__1080: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__1034: [sdk__::schema::Field; 10] = [sdk__::schema::Field { name: "access", optional: false, node: &S__AccessMode }, sdk__::schema::Field { name: "asking", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "catching_up", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "cursors", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "dropped_frames", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "last_dropped_bytes", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "objects", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "peers", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "refused_frames", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "send_failures", optional: false, node: &sdk__::schema::UINT64 }];
+static F__1035: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static F__1036: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "key", optional: false, node: &S__MemberKey }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__1037: [&sdk__::schema::Node; 2] = [&S__SpaceMemberRemoveResponse_MapMode, &S__SpaceMemberRemoveResponse_MapFailure];
+static P__1038: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__1039: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__1040: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1038) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1039) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__1041: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1040);
+static F__1042: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "mode", optional: false, node: &S__AccessMode }];
+static F__1043: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__1044: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "member", optional: false, node: &S__Member }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__1045: [&sdk__::schema::Node; 2] = [&S__SpaceMemberSetResponse_MapMode, &S__SpaceMemberSetResponse_MapFailure];
+static P__1046: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__1047: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__1048: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1046) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1047) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__1049: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1048);
+static F__1050: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "mode", optional: false, node: &S__AccessMode }];
+static F__1051: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__1052: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "key", optional: false, node: &S__MemberKey }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__1053: [&sdk__::schema::Node; 2] = [&S__SpaceRequestDismissResponse_Map, &S__SpaceRequestDismissResponse_MapFailure];
+static P__1054: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__1055: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__1056: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1054) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1055) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__1057: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1056);
+static F__1058: [sdk__::schema::Field; 0] = [];
+static F__1059: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__1060: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__1061: [&sdk__::schema::Node; 2] = [&S__SpaceStatusResponse_MapStatus, &S__SpaceStatusResponse_MapFailure];
+static P__1062: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__1063: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__1064: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1062) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1063) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__1065: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1064);
+static F__1066: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "status", optional: false, node: &S__SpaceHealth }];
+static F__1067: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__1068: sdk__::schema::Node = sdk__::schema::Node::List(&S__Mark);
+static F__1069: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "marks", optional: false, node: &N__1068 }, sdk__::schema::Field { name: "text", optional: false, node: &sdk__::schema::TSTR }];
+static F__1070: [sdk__::schema::Field; 0] = [];
+static N__1071: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 512 });
+static F__1072: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "detail", optional: true, node: &N__1071 }, sdk__::schema::Field { name: "dropped_frames", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "joined", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "max_frame", optional: false, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "network", optional: false, node: &S__NetworkState }, sdk__::schema::Field { name: "send_failures", optional: false, node: &sdk__::schema::UINT64 }];
+static N__1073: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 1048576 });
+static F__1074: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "index", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "text", optional: false, node: &N__1073 }];
+static I__1075: [&sdk__::schema::Node; 2] = [&S__TextInsertResponse_MapOp, &S__TextInsertResponse_MapFailure];
+static P__1076: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__1077: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__1078: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1076) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1077) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__1079: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1078);
+static F__1080: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "op", optional: false, node: &S__Id }];
+static F__1081: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__1082: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "index", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "len", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__1083: [&sdk__::schema::Node; 2] = [&S__TextRemoveResponse_Map, &S__TextRemoveResponse_MapFailure];
+static P__1084: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__1085: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__1086: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1084) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1085) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__1087: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1086);
+static F__1088: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "op", optional: true, node: &S__Id }];
+static F__1089: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static F__1090: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static I__1091: [&sdk__::schema::Node; 2] = [&S__TextResponse_MapText, &S__TextResponse_MapFailure];
+static P__1092: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__1093: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__1094: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1092) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1093) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__1095: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1094);
+static F__1096: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "text", optional: false, node: &sdk__::schema::TSTR }];
+static F__1097: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
+static N__1098: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 1024 });
+static F__1099: [sdk__::schema::Field; 5] = [sdk__::schema::Field { name: "end", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "kind", optional: false, node: &N__1098 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "start", optional: false, node: &sdk__::schema::UINT32 }];
+static I__1100: [&sdk__::schema::Node; 2] = [&S__UnmarkRangeResponse_MapOp, &S__UnmarkRangeResponse_MapFailure];
+static P__1101: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
+static P__1102: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
+static B__1103: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__1101) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__1102) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
+static P__1104: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__1103);
+static F__1105: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "op", optional: false, node: &S__Id }];
+static F__1106: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
 }
 /// The C mirror of nool_module_types.h: its declarations, laid out as the C compiler lays them out.
 #[rustfmt::skip]
@@ -5801,6 +5928,14 @@ pub struct logos_nool_Kb_delete_block_response_AR_Map_t {
 pub struct logos_nool_Kb_delete_page_response_AR_Map_t {
     pub _empty: u8,
 }
+pub type logos_nool_Kb_deleted_page_Kind_KIND_t = u32;
+pub const LOGOS_ARM_nool_Kb_deleted_page_Kind_CASE_Board: logos_nool_Kb_deleted_page_Kind_KIND_t = 0;
+pub const LOGOS_ARM_nool_Kb_deleted_page_Kind_CASE_Doc: logos_nool_Kb_deleted_page_Kind_KIND_t = 1;
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct logos_nool_Kb_deleted_page_Kind_t {
+    pub kind: logos_nool_Kb_deleted_page_Kind_KIND_t,
+}
 pub type logos_nool_Kb_drop_block_request_Dir_KIND_t = u32;
 pub const LOGOS_ARM_nool_Kb_drop_block_request_Dir_CASE_Bottom: logos_nool_Kb_drop_block_request_Dir_KIND_t = 0;
 pub const LOGOS_ARM_nool_Kb_drop_block_request_Dir_CASE_Left: logos_nool_Kb_drop_block_request_Dir_KIND_t = 1;
@@ -5906,6 +6041,11 @@ pub const LOGOS_ARM_nool_Kb_outline_line_Kind_CASE_Row: logos_nool_Kb_outline_li
 #[derive(Clone, Copy)]
 pub struct logos_nool_Kb_outline_line_Kind_t {
     pub kind: logos_nool_Kb_outline_line_Kind_KIND_t,
+}
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct logos_nool_Kb_put_back_response_AR_Map_t {
+    pub _empty: u8,
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6254,6 +6394,19 @@ pub struct logos_nool_Kb_dag_object_t {
     pub label: logos_tstr_size_0_256_t,
     pub layer: logos_tstr_size_1_16_t,
     pub obj: logos_nool_Id_t,
+}
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct logos_nool_Kb_deleted_page_t {
+    pub at_ms: u64,
+    pub author: *const ::std::ffi::c_char,
+    pub body: bool,
+    pub edited: bool,
+    pub kind: logos_nool_Kb_deleted_page_Kind_t,
+    pub obj: logos_nool_Id_t,
+    pub has_parent: bool,
+    pub parent: logos_nool_Id_t,
+    pub title: *const ::std::ffi::c_char,
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6853,6 +7006,11 @@ pub struct logos_nool_Kb_paste_markdown_response_AR_Map_focus_t {
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
+pub struct logos_nool_Kb_put_back_response_AR_Map_failure_t {
+    pub failure: logos_nool_Failure_t,
+}
+#[repr(C)]
+#[derive(Clone, Copy)]
 pub struct logos_nool_Kb_remove_ref_response_AR_Map_failure_t {
     pub failure: logos_nool_Failure_t,
 }
@@ -6936,6 +7094,17 @@ pub struct logos_nool_Kb_thread_t {
 #[derive(Clone, Copy)]
 pub struct logos_nool_Kb_tidy_response_AR_Map_failure_t {
     pub failure: logos_nool_Failure_t,
+}
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct logos_nool_Kb_trash_response_AR_Map_failure_t {
+    pub failure: logos_nool_Failure_t,
+}
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct logos_nool_Kb_trash_response_AR_Map_pages_t {
+    pub pages: *const logos_nool_Kb_deleted_page_t,
+    pub pages_count: usize,
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7854,6 +8023,21 @@ pub struct logos_nool_Kb_paste_markdown_response_t {
     pub kind: logos_nool_Kb_paste_markdown_response_KIND_t,
     pub value: logos_nool_Kb_paste_markdown_response_t_value,
 }
+pub type logos_nool_Kb_put_back_response_KIND_t = u32;
+pub const LOGOS_ARM_nool_Kb_put_back_response_CASE_Map: logos_nool_Kb_put_back_response_KIND_t = 0;
+pub const LOGOS_ARM_nool_Kb_put_back_response_CASE_Map_failure: logos_nool_Kb_put_back_response_KIND_t = 1;
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub union logos_nool_Kb_put_back_response_t_value {
+    pub arm_Map: logos_nool_Kb_put_back_response_AR_Map_t,
+    pub arm_Map_failure: logos_nool_Kb_put_back_response_AR_Map_failure_t,
+}
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct logos_nool_Kb_put_back_response_t {
+    pub kind: logos_nool_Kb_put_back_response_KIND_t,
+    pub value: logos_nool_Kb_put_back_response_t_value,
+}
 pub type logos_nool_Kb_remove_ref_response_KIND_t = u32;
 pub const LOGOS_ARM_nool_Kb_remove_ref_response_CASE_Map: logos_nool_Kb_remove_ref_response_KIND_t = 0;
 pub const LOGOS_ARM_nool_Kb_remove_ref_response_CASE_Map_failure: logos_nool_Kb_remove_ref_response_KIND_t = 1;
@@ -8033,6 +8217,21 @@ pub union logos_nool_Kb_tidy_response_t_value {
 pub struct logos_nool_Kb_tidy_response_t {
     pub kind: logos_nool_Kb_tidy_response_KIND_t,
     pub value: logos_nool_Kb_tidy_response_t_value,
+}
+pub type logos_nool_Kb_trash_response_KIND_t = u32;
+pub const LOGOS_ARM_nool_Kb_trash_response_CASE_Map_failure: logos_nool_Kb_trash_response_KIND_t = 0;
+pub const LOGOS_ARM_nool_Kb_trash_response_CASE_Map_pages: logos_nool_Kb_trash_response_KIND_t = 1;
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub union logos_nool_Kb_trash_response_t_value {
+    pub arm_Map_failure: logos_nool_Kb_trash_response_AR_Map_failure_t,
+    pub arm_Map_pages: logos_nool_Kb_trash_response_AR_Map_pages_t,
+}
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct logos_nool_Kb_trash_response_t {
+    pub kind: logos_nool_Kb_trash_response_KIND_t,
+    pub value: logos_nool_Kb_trash_response_t_value,
 }
 pub type logos_nool_Kb_undo_group_response_KIND_t = u32;
 pub const LOGOS_ARM_nool_Kb_undo_group_response_CASE_Map: logos_nool_Kb_undo_group_response_KIND_t = 0;
@@ -8761,6 +8960,7 @@ pub type logos_nool_Kb_page_dag_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::
 pub type logos_nool_Kb_page_review_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, *const logos_nool_Id_t, logos_nool_Space_t, *mut logos_nool_Kb_page_review_response_t) -> sdk__::abi::c::logos_result_t;
 pub type logos_nool_Kb_page_tree_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, bool, bool, logos_nool_Space_t, *mut logos_nool_Kb_page_tree_response_t) -> sdk__::abi::c::logos_result_t;
 pub type logos_nool_Kb_paste_markdown_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, bool, u64, *const logos_nool_Id_t, u32, logos_tstr_size_1_1048576_t, *const logos_nool_Id_t, logos_nool_Space_t, *mut logos_nool_Kb_paste_markdown_response_t) -> sdk__::abi::c::logos_result_t;
+pub type logos_nool_Kb_put_back_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, bool, logos_tstr_size_0_64_t, *const logos_nool_Id_t, logos_nool_Space_t, *mut logos_nool_Kb_put_back_response_t) -> sdk__::abi::c::logos_result_t;
 pub type logos_nool_Kb_remove_ref_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, bool, logos_tstr_size_0_64_t, *const logos_nool_Id_t, *const logos_nool_Id_t, logos_nool_Space_t, *mut logos_nool_Kb_remove_ref_response_t) -> sdk__::abi::c::logos_result_t;
 pub type logos_nool_Kb_reparent_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, bool, logos_tstr_size_0_64_t, *const logos_nool_Id_t, *const logos_nool_Id_t, logos_nool_Space_t, i32, i32, *mut logos_nool_Kb_reparent_response_t) -> sdk__::abi::c::logos_result_t;
 pub type logos_nool_Kb_reply_comment_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, bool, logos_tstr_size_0_64_t, logos_nool_Space_t, *const logos_nool_Id_t, logos_tstr_size_1_65536_t, *mut logos_nool_Kb_reply_comment_response_t) -> sdk__::abi::c::logos_result_t;
@@ -8773,6 +8973,7 @@ pub type logos_nool_Kb_split_block_FN_t = unsafe extern "C" fn(*mut sdk__::abi::
 pub type logos_nool_Kb_table_add_col_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, *const logos_nool_Id_t, logos_nool_Space_t, *const logos_nool_Id_t, *mut logos_nool_Kb_table_add_col_response_t) -> sdk__::abi::c::logos_result_t;
 pub type logos_nool_Kb_table_add_row_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, *const logos_nool_Id_t, logos_nool_Space_t, *const logos_nool_Id_t, *mut logos_nool_Kb_table_add_row_response_t) -> sdk__::abi::c::logos_result_t;
 pub type logos_nool_Kb_tidy_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, bool, logos_tstr_size_0_64_t, bool, *const logos_nool_Id_t, logos_nool_Space_t, *mut logos_nool_Kb_tidy_response_t) -> sdk__::abi::c::logos_result_t;
+pub type logos_nool_Kb_trash_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, logos_nool_Space_t, *mut logos_nool_Kb_trash_response_t) -> sdk__::abi::c::logos_result_t;
 pub type logos_nool_Kb_undo_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, bool, *const logos_nool_Id_t, bool, logos_nool_Space_t, *mut logos_nool_Kb_undo_response_t) -> sdk__::abi::c::logos_result_t;
 pub type logos_nool_Kb_undo_group_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, bool, logos_nool_Space_t, *mut logos_nool_Kb_undo_group_response_t) -> sdk__::abi::c::logos_result_t;
 pub type logos_nool_Kb_unmark_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, bool, u64, *const logos_nool_Id_t, u32, logos_tstr_size_1_1024_t, *const logos_nool_Id_t, logos_nool_Space_t, u32, *mut logos_nool_Kb_unmark_response_t) -> sdk__::abi::c::logos_result_t;

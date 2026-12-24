@@ -180,6 +180,8 @@ failure_arms! {
     KbDeleteBlockResponse => KbDeleteBlockResponse_MapFailure,
     KbTableAddColResponse => KbTableAddColResponse_MapFailure,
     KbTableAddRowResponse => KbTableAddRowResponse_MapFailure,
+    KbTrashResponse => KbTrashResponse_MapFailure,
+    KbPutBackResponse => KbPutBackResponse_MapFailure,
     KbUndoResponse => KbUndoResponse_MapFailure,
     KbUndoGroupResponse => KbUndoGroupResponse_MapFailure,
     KbUnmarkResponse => KbUnmarkResponse_MapFailure,

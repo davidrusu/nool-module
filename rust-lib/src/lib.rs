@@ -61,5 +61,6 @@ mod junk;
 mod seen;
 mod space;
 mod sync;
+mod trash;
 mod undo;
 mod version;

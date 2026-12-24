@@ -49,7 +49,21 @@ fn frame_of(web: &HashWeb, page: &Id) -> HubResult<Vec<u8>> {
     if web.kv(page).is_none() {
         return Err(HubError::not_found("no such page"));
     }
-    let mut objects: Vec<(Id, u8, Id)> = dag::objects_of(web, page)
+    Ok(frame(web, dag::objects_of(web, page)))
+}
+
+/// What the document says, as one hash: another once anything of it is written. Its place is not
+/// part of it, nor the objects a view opens before there is something in them.
+pub(crate) fn print_of(web: &HashWeb, page: &Id) -> Id {
+    let written = |obj: &Id| obj != page && web.seq(obj).is_none_or(|s| s.nodes_in_apply_order().next().is_some());
+    let mut said = frame(web, dag::objects_of(web, page).into_iter().filter(written));
+    let titles = web.kv(page).map(|kv| kb::strings_of(web, kv, "title")).unwrap_or_default();
+    said.extend(titles.concat().bytes());
+    Value::Bytes(said).value_id()
+}
+
+fn frame(web: &HashWeb, objects: impl IntoIterator<Item = Id>) -> Vec<u8> {
+    let mut objects: Vec<(Id, u8, Id)> = objects
         .into_iter()
         .filter_map(|obj| match web.seq(&obj) {
             Some(s) => Some((obj, KIND_SEQ, s.origin())),
@@ -65,7 +79,7 @@ fn frame_of(web: &HashWeb, page: &Id) -> HubResult<Vec<u8>> {
         varint(tips.len(), &mut frame);
         tips.iter().for_each(|t| frame.extend(t.0));
     }
-    Ok(frame)
+    frame
 }
 
 /// An object's nodes under `tips`, in apply order; None when a tip is not held.
@@ -212,14 +226,12 @@ pub(crate) fn review_of(web: &HashWeb, page: &Id) -> Review {
 }
 
 fn entry(line: &str) -> Option<(String, Id, Option<Entry>)> {
-    let mut parts = line.splitn(4, kb::AUTHOR_SEP);
-    let (_lead, author, at, json) = (parts.next()?, parts.next()?, parts.next()?, parts.next()?);
-    let v: serde_json::Value = serde_json::from_str(json).ok()?;
+    let (author, at_ms, v) = kb::log_line(line)?;
     let id = |k: &str| v[k].as_str().and_then(kb::parse_tag);
     let version = id("version").map(|version| Entry {
         version,
         author: author.to_string(),
-        at_ms: at.parse().unwrap_or(0),
+        at_ms,
         note: kb::wire_text(v["note"].as_str().unwrap_or_default().to_string()),
     });
     Some((v["op"].as_str()?.to_string(), id("page")?, version))
