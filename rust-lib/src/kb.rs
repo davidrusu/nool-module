@@ -455,11 +455,23 @@ fn leaf(
     }
 }
 
+/// The kind of a block that is one equation.
+pub(crate) const EQUATION: &str = "equation";
+/// The kind of a block of code, before the name of its language, if it has one.
+pub(crate) const CODE: &str = "lang:";
+
+/// What a block is: its kind, or, from before 0.10.1, a mark on the text it was made with.
 fn leaf_kind(web: &HashWeb, kv: &HashKv, origin: &Id) -> String {
-    strings_of(web, kv, &format!("blockKind:{}", hex::encode(origin.0)))
-        .into_iter()
-        .next()
-        .unwrap_or_default()
+    let kind = strings_of(web, kv, &format!("blockKind:{}", hex::encode(origin.0))).into_iter().next();
+    kind.or_else(|| {
+        let spans = marked_spans(web, web.seq(&object_id(KIND_SEQ, origin))?);
+        spans.iter().flat_map(|s| &s.marks).find_map(|m| match m.kind.as_str() {
+            "eqblock" => Some(EQUATION.into()),
+            "codeblock" => Some(CODE.into()),
+            _ => None,
+        })
+    })
+    .unwrap_or_default()
 }
 
 /// A list item's kind: `bullet` or `number`, then `:<level>` when nested (the top level is 0)
@@ -1052,13 +1064,9 @@ fn outline_leaf(web: &HashWeb, kv: &HashKv, origin: &Id) -> Vec<t::KbOutlineLine
     let line = raw.trim();
     if !line.is_empty() {
         let kind = leaf_kind(web, kv, origin);
-        let code = kind.starts_with("lang:")
-            || web.seq(&obj).is_some_and(|s| {
-                marked_spans(web, s).iter().any(|sp| sp.marks.iter().any(|m| m.kind == "codeblock"))
-            });
         let hashes = line.chars().take_while(|c| *c == '#').count();
         let heading = hashes > 0 && line[hashes..].starts_with(' ');
-        let (kind, text) = if code {
+        let (kind, text) = if kind.starts_with(CODE) {
             (K::Code, line)
         } else if heading {
             (if hashes == 1 { K::H1 } else { K::H2 }, line[hashes..].trim_start())

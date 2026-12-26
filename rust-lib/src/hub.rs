@@ -1704,12 +1704,12 @@ impl Provider for Hub {
 
     fn kb_make_region(&self, r: t::KbMakeRegionRequest) -> Result<t::KbMakeRegionResponse, Failure> {
         let kind = match r.kind {
-            t::KbMakeRegionRequest_Kind::Codeblock => "codeblock",
-            t::KbMakeRegionRequest_Kind::Eqblock => "eqblock",
+            t::KbMakeRegionRequest_Kind::Codeblock => kb::CODE,
+            t::KbMakeRegionRequest_Kind::Eqblock => kb::EQUATION,
         };
         answer(self.author(&r.space, |sp| {
             sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::At(core_id(&r.block)));
-            kb_edit::make_region(sp, &core_id(&r.block), kind)?;
+            kb_edit::make_region(sp, &core_id(&r.page), &core_id(&r.block), kind)?;
             Ok(t::KbMakeRegionResponse::Map(t::KbMakeRegionResponse_Map {}))
         }))
     }

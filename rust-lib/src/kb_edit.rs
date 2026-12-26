@@ -709,7 +709,8 @@ pub(crate) fn insert_block(sp: &mut SpaceState, page: &Id, after: Option<Id>, ac
     let leaf = insert_leaf_after(sp, &parent, after_atom, origin)?;
     match act {
         "bullet" | "number" => put_string(sp, page, &kind_key(&origin), act)?,
-        "codeblock" | "eqblock" => make_region(sp, &leaf, act)?,
+        "codeblock" => make_region(sp, page, &leaf, kb::CODE)?,
+        "eqblock" => make_region(sp, page, &leaf, kb::EQUATION)?,
         "heading" => insert_text(sp, &leaf, 0, "# ")?,
         "table" => {
             let table = new_table(sp, 2, 2)?;
@@ -835,16 +836,12 @@ pub(crate) fn make_heading(sp: &mut SpaceState, block: &Id) -> HubResult<()> {
     if kb::heading_level(&text(sp, block)?) > 0 { Ok(()) } else { insert_text(sp, block, 0, "# ") }
 }
 
-/// The whole block as a closed region; an empty block is seeded first (a region needs content
-/// to anchor on).
-pub(crate) fn make_region(sp: &mut SpaceState, block: &Id, kind: &str) -> HubResult<()> {
-    let mut n = len(sp, block)?;
-    if n == 0 {
-        let seed = if kind == "eqblock" { "a^2 + b^2 = c^2" } else { " " };
-        insert_text(sp, block, 0, seed)?;
-        n = seed.chars().count();
+/// The block as an equation, with one to start from when it is empty, or as code.
+pub(crate) fn make_region(sp: &mut SpaceState, page: &Id, block: &Id, kind: &str) -> HubResult<()> {
+    if kind == kb::EQUATION && len(sp, block)? == 0 {
+        insert_text(sp, block, 0, "a^2 + b^2 = c^2")?;
     }
-    mark(sp, block, 0, n, kind, "", true)
+    set_block_kind(sp, page, block, kind)
 }
 
 /// Stores `image` (a Bytes value the caller sized against the frame cap) and embeds it as its
@@ -1009,11 +1006,10 @@ fn shape(sp: &mut SpaceState, page: &Id, leaf: &Id, origin: &Id, b: &md::Block) 
         put_string(sp, page, &kind_key(origin), &kind)?;
     }
     let n = b.text.chars().count();
-    if !b.region.is_empty() && n > 0 {
-        mark(sp, leaf, 0, n, b.region, "", true)?;
-        if b.region == "codeblock" && !b.lang.is_empty() {
-            put_string(sp, page, &kind_key(origin), &format!("lang:{}", b.lang))?;
-        }
+    match b.region {
+        "codeblock" => put_string(sp, page, &kind_key(origin), &format!("{}{}", kb::CODE, b.lang))?,
+        "eqblock" => put_string(sp, page, &kind_key(origin), kb::EQUATION)?,
+        _ => {}
     }
     for m in b.marks.iter().filter(|m| m.start < m.end && m.end <= n) {
         mark(sp, leaf, m.start, m.end, m.kind, "", true)?;
@@ -1479,6 +1475,40 @@ mod tests {
         let v = view(&sp, &page).unwrap();
         assert!(v.tree.iter().all(|n| n.children.is_none()), "{:?}", v.tree);
         assert_eq!(texts(&sp, &page), vec!["b", "a"]);
+    }
+
+    #[test]
+    fn an_equation_and_code_are_so_whatever_is_typed_in_them() {
+        let mut sp = space::in_memory();
+        let (page, eq) = ws_page(&mut sp);
+        let kinds = |sp: &SpaceState| view(sp, &page).unwrap().leaves.iter().map(|l| l.kind.clone()).collect::<Vec<_>>();
+        make_region(&mut sp, &page, &eq, kb::EQUATION).unwrap();
+        let code = insert_block(&mut sp, &page, Some(eq), "codeblock").unwrap().block;
+        assert_eq!(texts(&sp, &page), vec!["a^2 + b^2 = c^2", ""]);
+        edit(&mut sp, &eq, 15, 0, "end").unwrap();
+        edit(&mut sp, &eq, 0, 0, "start").unwrap();
+        edit(&mut sp, &code, 0, 0, "x").unwrap();
+        assert_eq!(kinds(&sp), [kb::EQUATION, kb::CODE]);
+        edit(&mut sp, &eq, 0, 23, "").unwrap();
+        edit(&mut sp, &eq, 0, 0, "y").unwrap();
+        edit(&mut sp, &code, 0, 1, "").unwrap();
+        assert_eq!(kinds(&sp), [kb::EQUATION, kb::CODE]);
+    }
+
+    #[test]
+    fn a_mark_made_equations_and_code_before() {
+        let mut sp = space::in_memory();
+        let (page, b) = ws_page(&mut sp);
+        let kind = |sp: &SpaceState| view(sp, &page).unwrap().leaves[0].kind.clone();
+        edit(&mut sp, &b, 0, 0, "x + y").unwrap();
+        mark(&mut sp, &b, 0, 5, "eqblock", "", true).unwrap();
+        assert_eq!(kind(&sp), kb::EQUATION);
+        unmark(&mut sp, &b, 0, 5, "eqblock").unwrap();
+        assert_eq!(kind(&sp), "");
+        mark(&mut sp, &b, 0, 1, "codeblock", "", true).unwrap();
+        assert_eq!(kind(&sp), kb::CODE);
+        set_block_kind(&mut sp, &page, &b, "lang:rust").unwrap();
+        assert_eq!(kind(&sp), "lang:rust");
     }
 
     #[test]

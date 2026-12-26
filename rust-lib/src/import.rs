@@ -27,10 +27,8 @@ pub enum Embed {
 #[derive(Clone, Debug, Default)]
 pub struct Block {
     pub text: String,
-    /// The block's kind register: a list item's (`kb::list_kind`), `lang:<info>`, `quote`.
+    /// The block's kind register: a list item's (`kb::list_kind`), `lang:<info>`, `equation`, `quote`.
     pub kind: String,
-    /// `codeblock` or `eqblock` over the whole text, or empty.
-    pub region: &'static str,
     /// (start, end, kind) in chars.
     pub marks: Vec<(usize, usize, &'static str)>,
     pub embeds: Vec<Embed>,
@@ -127,9 +125,6 @@ fn write_block(sp: &mut space::SpaceState, page: &Id, origin: &Id, leaf: &Id, b:
     if !b.kind.is_empty() {
         said(edit::put_string(sp, page, &edit::kind_key(origin), &b.kind))?;
     }
-    if !b.region.is_empty() && n > 0 {
-        said(edit::mark(sp, leaf, 0, n, b.region, "", true))?;
-    }
     for (start, end, kind) in b.marks {
         if start < end && end <= n {
             said(edit::mark(sp, leaf, start, end, kind, "", true))?;
@@ -167,7 +162,7 @@ mod tests {
             Block { text: "item".into(), kind: "number:1@4".into(), ..Block::default() },
             Block { text: "\u{FFFC}".into(), embeds: vec![Embed::Table(vec![vec!["x".into(), "".into()], vec!["1".into(), "2".into()]])], ..Block::default() },
             Block { text: "\u{FFFC}".into(), embeds: vec![Embed::Image(png)], ..Block::default() },
-            Block { text: "fn x() {}".into(), kind: "lang:rust".into(), region: "codeblock", ..Block::default() },
+            Block { text: "fn x() {}".into(), kind: "lang:rust".into(), ..Block::default() },
         ]).unwrap();
         s.fill(b, Vec::new()).unwrap();
 
