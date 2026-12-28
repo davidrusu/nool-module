@@ -13,7 +13,11 @@ use std::time::{Duration, Instant};
 
 use serde_json::Value as Json;
 
+use hashseq::HashWeb;
+use hashseq::value::{KIND_SEQ, object_id};
+
 use crate::exchange::jitter;
+use crate::{kb, seen};
 
 /// A UI that has not announced to its hub for this long is gone. UIs announce every 3 s.
 const LOCAL_TTL: Duration = Duration::from_secs(12);
@@ -78,6 +82,15 @@ fn sid_of(state: &Json) -> Option<&str> {
     state.as_object()?.get("sid")?.as_str()
 }
 
+/// Where the caret of a state is now in the block it is in, if it is in one and what it stands at
+/// is here.
+pub(crate) fn caret(web: &HashWeb, state: &str) -> Option<usize> {
+    let v: Json = serde_json::from_str(state).ok()?;
+    let block = kb::parse_tag(v.get("block")?.as_str()?)?;
+    let at = seen::anchor_of(v.get("caret")?.as_str()?)?;
+    seen::stands(web.seq(&object_id(KIND_SEQ, &block))?, &at)
+}
+
 /// `state` with the hub's own fields set: receivers judge staleness by `at` (the sender's
 /// clock, unix ms) and lifetime by `every`.
 fn stamp(state: &str, fields: &[(&str, Json)]) -> Option<Vec<u8>> {
@@ -95,10 +108,27 @@ impl Room {
         self.peers.len() + self.mine.len().max(1)
     }
 
-    /// The other members' states, each as announced.
+    /// The states of all who are there, each as announced: the other members', and those of the
+    /// UIs and agents here.
     pub(crate) fn peers(&mut self, now: Instant) -> Vec<String> {
         self.peers.retain(|_, p| now < p.seen + p.ttl);
-        self.peers.values().map(|p| p.state.clone()).collect()
+        let mut all: Vec<(&String, &String)> = self.peers.iter().map(|(sid, p)| (sid, &p.state)).collect();
+        all.extend(self.mine.iter().map(|(sid, m)| (sid, &m.state)));
+        all.sort_unstable(); // each in its place from one time to the next
+        all.into_iter().map(|(_, state)| state.clone()).collect()
+    }
+
+    pub(crate) fn here(&self) -> impl Iterator<Item = &String> {
+        self.mine.values().map(|m| &m.state)
+    }
+
+    /// What the UIs here call their user, if one says so.
+    pub(crate) fn user(&self) -> Option<String> {
+        let names = self.mine.iter().filter(|(sid, _)| !sid.starts_with("agent-")).filter_map(|(_, m)| {
+            let v: Json = serde_json::from_str(&m.state).ok()?;
+            v["name"].as_str().filter(|n| !n.is_empty()).map(Into::into)
+        });
+        names.min()
     }
 
     /// A UI on this hub says where it is. Error: the state is not one.
@@ -278,7 +308,7 @@ mod tests {
                 new.heard(&p, t + secs(5), MS);
             }
         }
-        assert_eq!(new.peers(t + secs(5)).len(), n);
+        assert_eq!(new.peers(t + secs(5)).len(), n + 1);
     }
 
     #[test]
@@ -304,6 +334,34 @@ mod tests {
         assert!(bye.len() == 1 && std::str::from_utf8(&bye[0]).unwrap().contains("gone"));
     }
 
+    /// A caret stays by its letter, whatever is written and deleted around it.
+    #[test]
+    fn a_caret_stands_at_a_letter() {
+        use crate::{kb_edit, space};
+        let mut sp = space::in_memory();
+        let page = kb_edit::create_typst(&mut sp, None, None, &kb_edit::Actor { author: "", at_ms: 1 }).unwrap();
+        let b = kb::source(&sp.web, &page)[0].obj;
+        let stand = |sp: &mut space::SpaceState, pos| {
+            let seq = sp.web.seq(&b).unwrap();
+            let at = seen::anchor_text(&sp.seen.anchor(&b, seq, None, pos));
+            serde_json::json!({ "sid": "s", "block": hex::encode(seq.origin().0), "caret": at }).to_string()
+        };
+        let empty = stand(&mut sp, 0);
+        kb_edit::edit(&mut sp, &b, 0, 0, "one 🌊 two").unwrap();
+        let [start, wave, end] = [0, 6, 10].map(|p| stand(&mut sp, p));
+        let mut are = |pos, removed, text: &str| {
+            kb_edit::edit(&mut sp, &b, pos, removed, text).unwrap();
+            [&empty, &start, &wave, &end].map(|s| caret(&sp.web, s).unwrap())
+        };
+        assert_eq!(are(0, 0, "so "), [0, 3, 9, 13]);
+        assert_eq!(are(9, 0, "!"), [0, 3, 9, 14], "right after it");
+        assert_eq!(are(7, 2, ""), [0, 3, 7, 12], "its letter is gone");
+        assert!(are(3, 9, "").iter().all(|at| *at == 0 || *at == 3), "all of them are");
+        let far = format!(r#"{{"sid":"s","block":"{}","caret":"after:{}"}}"#, hex::encode(sp.web.seq(&b).unwrap().origin().0), "ab".repeat(32));
+        assert_eq!(caret(&sp.web, &far), None, "not here yet");
+        assert_eq!(caret(&sp.web, r#"{"sid":"s","block":"","caret":3}"#), None);
+    }
+
     #[test]
     fn what_is_refused() {
         let t = Instant::now();
@@ -318,6 +376,6 @@ mod tests {
         r.announce(&at(0, 0), t).unwrap();
         let own = r.due(t, MS).remove(0);
         assert!(!r.heard(&own, t, MS));
-        assert_eq!(r.peers(t).len(), 2, "our own echo is nobody new");
+        assert_eq!(r.peers(t).len(), 3, "our own echo is nobody new");
     }
 }

@@ -173,7 +173,7 @@ mod tests {
         assert_eq!(texts, ["## See \u{FFFC} now", "item", "\u{FFFC}", "\u{FFFC}", "fn x() {}"]);
         assert!(matches!(&page.leaves[0].embeds[0], t::KbEmbed::Page(p) if p.title == "B"));
         assert!(matches!(&page.leaves[2].embeds[0], t::KbEmbed::Table(t) if t.rows[1][1].text == "2"));
-        assert!(matches!(&page.tree[1], t::KbNode::MapLeaf(l) if l.leaf.number == 4));
+        assert_eq!(page.leaves[1].number, 4);
         let cards = kb::canvas(&web);
         assert_eq!(cards.iter().map(|c| c.title.as_str()).collect::<Vec<_>>(), ["Specs", "A", "B"]);
         assert_eq!(cards[1].parent, Some(cards[0].obj.clone()));

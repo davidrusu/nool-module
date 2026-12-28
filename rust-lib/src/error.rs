@@ -11,7 +11,7 @@ use crate::generated::nool_module_types::nool as t;
 #[allow(dead_code)]
 pub(crate) struct HubError {
     code: t::FailureCode,
-    detail: String,
+    pub(crate) detail: String,
 }
 
 pub(crate) type HubResult<T> = Result<T, HubError>;
@@ -81,7 +81,7 @@ pub(crate) fn core_id(id: &t::Id) -> hashseq::Id {
 pub(crate) fn space_name(space: &t::Space) -> HubResult<&str> {
     let s = space.0.as_str();
     let ok = !s.starts_with('.')
-        && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_' || b == b'.');
+        && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_' || b == b'.' || b == crate::cipher::MARK as u8);
     if ok {
         Ok(s)
     } else {
@@ -119,6 +119,8 @@ macro_rules! failure_arms {
 }
 
 failure_arms! {
+    KbTypesetResponse => KbTypesetResponse_MapFailure,
+    AgentsSetResponse => AgentsSetResponse_MapFailure,
     AnnouncePresenceResponse => AnnouncePresenceResponse_MapFailure,
     ApplyFrameResponse => ApplyFrameResponse_MapFailure,
     ChainStartResponse => ChainStartResponse_MapFailure,
@@ -145,6 +147,8 @@ failure_arms! {
     KbDropBlockResponse => KbDropBlockResponse_MapFailure,
     KbDropToEndResponse => KbDropToEndResponse_MapFailure,
     KbEditResponse => KbEditResponse_MapFailure,
+    KbAnchorResponse => KbAnchorResponse_MapFailure,
+    AgentsLetResponse => AgentsLetResponse_MapFailure,
     KbInsertBlockResponse => KbInsertBlockResponse_MapFailure,
     KbInsertImageResponse => KbInsertImageResponse_MapFailure,
     KbInsertPageLinkResponse => KbInsertPageLinkResponse_MapFailure,
@@ -167,6 +171,8 @@ failure_arms! {
     KbSpaceDagResponse => KbSpaceDagResponse_MapFailure,
     KbPageTreeResponse => KbPageTreeResponse_MapFailure,
     KbPasteMarkdownResponse => KbPasteMarkdownResponse_MapFailure,
+    KbAsTypstResponse => KbAsTypstResponse_MapFailure,
+    KbLookResponse => KbLookResponse_MapFailure,
     KbRemoveRefResponse => KbRemoveRefResponse_MapFailure,
     KbTidyResponse => KbTidyResponse_MapFailure,
     KbReparentResponse => KbReparentResponse_MapFailure,
@@ -177,6 +183,7 @@ failure_arms! {
     KbSetTitleResponse => KbSetTitleResponse_MapFailure,
     KbSplitBlockResponse => KbSplitBlockResponse_MapFailure,
     KbOpenBlockResponse => KbOpenBlockResponse_MapFailure,
+    KbOpenBlocksResponse => KbOpenBlocksResponse_MapFailure,
     KbDeleteBlockResponse => KbDeleteBlockResponse_MapFailure,
     KbTableAddColResponse => KbTableAddColResponse_MapFailure,
     KbTableAddRowResponse => KbTableAddRowResponse_MapFailure,
@@ -188,6 +195,8 @@ failure_arms! {
     KeysResponse => KeysResponse_MapFailure,
     KvObjectsResponse => KvObjectsResponse_MapFailure,
     LeaveSpaceResponse => LeaveSpaceResponse_MapFailure,
+    PrivateSpaceResponse => PrivateSpaceResponse_MapFailure,
+    SpaceLinkResponse => SpaceLinkResponse_MapFailure,
     MarkRangeResponse => MarkRangeResponse_MapFailure,
     MarkedSpansResponse => MarkedSpansResponse_MapFailure,
     MoveElementResponse => MoveElementResponse_MapFailure,

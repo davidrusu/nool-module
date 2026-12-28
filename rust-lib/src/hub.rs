@@ -1,11 +1,11 @@
 //! The provider: module state, the publish path, and one handler per contract method.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use hashseq::encoding::DELTA_TAG;
 use hashseq::hash_node::Anchor;
@@ -15,10 +15,12 @@ use logos_sdk::consumer::RouteSet;
 use logos_sdk::failure::{ErrorCode, Failure};
 use logos_sdk::provider::{Event, ModuleInit, Services};
 
+use crate::cipher::{self, Cipher, Secret, Stream};
 use crate::cursor::HubCursor;
 use crate::md;
 use logos_sdk::typed::BoundedText;
 
+use crate::agents::{Agents, May};
 use crate::access::{self, Access, Change, Identity, Key, Member, Role};
 use crate::chain::{self, Link, Seen};
 use crate::error::{
@@ -29,14 +31,15 @@ use crate::generated::delivery_module_types::delivery as dt;
 use crate::generated::nool_module_provider::Provider;
 use crate::generated::nool_module_types::nool as t;
 use crate::exchange::{Out, Why};
-use crate::net::{self, NetCmd, NetView, Topic};
-use crate::presence::Room;
+use crate::net::{self, NetCmd, NetView};
+use crate::presence::{self, Room};
 use crate::requests::{self, Requests};
 use crate::space::{self, Heard, Merged, SpaceState};
 use crate::sync;
+use crate::typesetter::hundredths;
 use crate::undo::{self, Kind, Scope, Went};
 use crate::kb_edit::{self, Actor, Focus};
-use crate::{dag, doc, kb, trash, version};
+use crate::{dag, doc, foreign, hands, kb, seen, trash, version};
 
 /// How this hub reaches the chain. Told at every start, and not kept.
 #[derive(Default)]
@@ -54,9 +57,11 @@ struct ChainSetup {
 pub(crate) struct State {
     /// `<state_dir>/spaces`, or none for an instance without a state directory (in memory).
     dir: Option<PathBuf>,
-    spaces: HashMap<String, SpaceState>,
+    pub(crate) spaces: HashMap<String, SpaceState>,
     net: NetView,
-    presence: HashMap<String, Room>,
+    pub(crate) presence: HashMap<String, Room>,
+    /// The private spaces of a hub that keeps nothing.
+    pub(crate) secrets: HashMap<String, Secret>,
 }
 
 impl State {
@@ -78,10 +83,11 @@ pub(crate) struct Shared {
     chain_dir: Option<PathBuf>,
     /// Held while state files are encoded and written (`space::write_state`); before `state`.
     writer: Mutex<()>,
+    pub(crate) agents: Agents,
 }
 
 impl Shared {
-    fn lock(&self) -> MutexGuard<'_, State> {
+    pub(crate) fn lock(&self) -> MutexGuard<'_, State> {
         // A panic while holding the lock fails the whole instance (MODULE-KIT §6): every later
         // call is answered MODULE_ERROR, so a poisoned state is never read.
         self.state.lock().unwrap_or_else(|p| p.into_inner())
@@ -107,6 +113,48 @@ impl Shared {
 
     pub(crate) fn net_sender(&self) -> Sender<NetCmd> {
         self.net_tx.clone()
+    }
+
+    pub(crate) fn with_space<R>(&self, name: &str, f: impl FnOnce(&mut SpaceState) -> HubResult<R>) -> HubResult<R> {
+        let mut st = self.lock();
+        let sp = st.spaces.get_mut(name).ok_or_else(|| HubError::not_joined(name))?;
+        f(sp)
+    }
+
+    /// Runs an authoring closure on a joined space, then publishes what it wrote: the one seam
+    /// every mutator goes through, so none can forget to broadcast its edit. Values minted
+    /// through `SpaceState::provide_value` ride out in the delta, large ones ahead of it.
+    pub(crate) fn author<R>(&self, name: &str, f: impl FnOnce(&mut SpaceState) -> HubResult<R>) -> HubResult<R> {
+        self.author_as(name, None, f)
+    }
+
+    /// `agent`: the one that writes, when it is not the user.
+    pub(crate) fn author_as<R>(&self, name: &str, agent: Option<&str>, f: impl FnOnce(&mut SpaceState) -> HubResult<R>) -> HubResult<R> {
+        let (r, frames) = {
+            let mut st = self.lock();
+            // As the views here call their user.
+            let user = st.presence.get(name).and_then(Room::user);
+            let max = st.net.max_frame;
+            let sp = st.spaces.get_mut(name).ok_or_else(|| HubError::not_joined(name))?;
+            if !sp.access.may_edit() {
+                return Err(HubError::read_only(name));
+            }
+            let r = f(sp);
+            let changed = sp.index.authored_in(&mut sp.web);
+            let mut frames = sp.drain_new_artifacts(max);
+            frames.extend(sp.drain_deltas(max));
+            // After that, for it is no part of what is undone.
+            if let Some(who) = agent.or(user.as_deref())
+                && hands::wrote(sp, &changed, who, agent.and(user.as_deref()), unix_ms()).unwrap_or(false)
+            {
+                frames.extend(sp.drain_deltas(max));
+            }
+            (r, frames)
+        };
+        // Publish even on failure: whatever the closure authored before failing is applied
+        // here, and peers must hear it.
+        self.publish(name, frames);
+        r
     }
 
     /// Puts a frame on the space's topic, if frames flow and it fits. Every frame the hub builds
@@ -145,8 +193,7 @@ impl Shared {
         }
         self.queue(NetCmd::Send {
             space: space.to_string(),
-            topic: net::proto_topic(space),
-            payload: frame,
+            frame,
             answer,
         });
     }
@@ -240,6 +287,10 @@ impl Shared {
 
     fn access(&self, space: &str) -> Option<Arc<Access>> {
         self.lock().spaces.get(space).map(|sp| Arc::clone(&sp.access))
+    }
+
+    pub(crate) fn cipher(&self, space: &str) -> Option<Arc<Cipher>> {
+        self.lock().spaces.get(space)?.cipher.clone()
     }
 
     pub(crate) fn guarded(&self, space: &str) -> bool {
@@ -416,7 +467,7 @@ impl Shared {
         }
     }
 
-    fn max_frame(&self) -> usize {
+    pub(crate) fn max_frame(&self) -> usize {
         self.lock().net.max_frame
     }
 
@@ -450,7 +501,7 @@ impl Shared {
     /// Writes a space's state file and lets the space go: only once a write holds everything in
     /// it, so a failed one leaves the space joined. The goodbye packets, or None when it was
     /// not joined.
-    fn save_and_drop(&self, name: &str) -> HubResult<Option<Vec<Vec<u8>>>> {
+    fn save_and_drop(&self, name: &str) -> HubResult<Option<NetCmd>> {
         let _writer = self.writer.lock().unwrap_or_else(|p| p.into_inner());
         // Written once whatever its state: a space joined and never edited is listed too.
         let mut written = false;
@@ -464,9 +515,9 @@ impl Shared {
                         (dir, space::take_all(sp))
                     }
                     _ => {
-                        st.spaces.remove(name);
+                        let cipher = st.spaces.remove(name).and_then(|sp| sp.cipher);
                         let byes = st.presence.remove(name).map_or_else(Vec::new, |mut r| r.leave(unix_ms()));
-                        return Ok(Some(byes));
+                        return Ok(Some(NetCmd::Leave(name.to_string(), cipher, byes)));
                     }
                 }
             };
@@ -486,10 +537,21 @@ impl Shared {
     /// A message from delivery: a frame for a space joined here, or a presence packet. Delivery
     /// hands every subscriber every message on the node's topics, so the rest is dropped.
     pub(crate) fn inbound(&self, ev: dt::MessageReceivedEvent) {
-        match net::parse_topic(ev.content_topic.0.as_str()) {
-            Some(Topic::Proto(space)) => self.inbound_frame(space, ev.payload.as_bytes()),
-            Some(Topic::Presence(space)) => self.record_presence(space, ev.payload.as_bytes()),
-            None => {}
+        let topic = ev.content_topic.0.as_str();
+        let found = self.lock().spaces.iter().find_map(|(name, sp)| {
+            let cipher = sp.cipher.as_ref()?;
+            Some((name.clone(), Arc::clone(cipher), cipher.stream(topic)?))
+        });
+        let Some((space, cipher, stream)) = found else { return };
+        let Some(frame) = cipher.decrypt(stream, ev.payload.as_bytes()) else {
+            if let Some(sp) = self.lock().spaces.get_mut(&space) {
+                sp.refused_frames += 1;
+            }
+            return;
+        };
+        match stream {
+            Stream::Frames => self.inbound_frame(&space, &frame),
+            Stream::Presence => self.record_presence(&space, &frame),
         }
     }
 
@@ -592,7 +654,7 @@ fn access_mode(access: &Access) -> t::AccessMode {
     }
 }
 
-fn unix_ms() -> u64 {
+pub(crate) fn unix_ms() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_millis() as u64)
@@ -608,6 +670,7 @@ pub struct Hub {
     set: Arc<RouteSet>,
     worker: Mutex<Option<JoinHandle<()>>>,
     chain: Mutex<Option<JoinHandle<()>>>,
+    typesetter: crate::typesetter::Typesetter,
 }
 
 impl std::fmt::Debug for Hub {
@@ -616,47 +679,26 @@ impl std::fmt::Debug for Hub {
     }
 }
 
+fn may_of(may: May) -> t::AgentsMay {
+    match may {
+        May::Nothing => t::AgentsMay::Nothing,
+        May::Read => t::AgentsMay::Read,
+        May::Comment => t::AgentsMay::Comment,
+        May::Edit => t::AgentsMay::Edit,
+    }
+}
+
 impl Hub {
-    fn with_space<R>(
-        &self,
-        space: &t::Space,
-        f: impl FnOnce(&mut SpaceState) -> HubResult<R>,
-    ) -> HubResult<R> {
-        let name = space_name(space)?;
-        let mut st = self.shared.lock();
-        let sp = st.spaces.get_mut(name).ok_or_else(|| HubError::not_joined(name))?;
-        f(sp)
+    fn with_space<R>(&self, space: &t::Space, f: impl FnOnce(&mut SpaceState) -> HubResult<R>) -> HubResult<R> {
+        self.shared.with_space(space_name(space)?, f)
     }
 
     fn read<R>(&self, space: &t::Space, f: impl FnOnce(&HashWeb) -> HubResult<R>) -> HubResult<R> {
         self.with_space(space, |sp| f(&sp.web))
     }
 
-    /// Runs an authoring closure on a joined space, then publishes what it wrote: the one seam
-    /// every mutator goes through, so none can forget to broadcast its edit. Values minted
-    /// through `SpaceState::provide_value` ride out in the delta, large ones ahead of it.
-    fn author<R>(
-        &self,
-        space: &t::Space,
-        f: impl FnOnce(&mut SpaceState) -> HubResult<R>,
-    ) -> HubResult<R> {
-        let name = space_name(space)?;
-        let (r, frames) = {
-            let mut st = self.shared.lock();
-            let max = st.net.max_frame;
-            let sp = st.spaces.get_mut(name).ok_or_else(|| HubError::not_joined(name))?;
-            if !sp.access.may_edit() {
-                return Err(HubError::read_only(name));
-            }
-            let r = f(sp);
-            let mut frames = sp.drain_new_artifacts(max);
-            frames.extend(sp.drain_deltas(max));
-            (r, frames)
-        };
-        // Publish even on failure: whatever the closure authored before failing is applied
-        // here, and peers must hear it.
-        self.shared.publish(name, frames);
-        r
+    fn author<R>(&self, space: &t::Space, f: impl FnOnce(&mut SpaceState) -> HubResult<R>) -> HubResult<R> {
+        self.shared.author(space_name(space)?, f)
     }
 }
 
@@ -714,6 +756,7 @@ impl Provider for Hub {
         let services = init.services;
         let set = Arc::new(RouteSet::new(services.clone())?);
         let (net_tx, net_rx) = channel();
+        let agents = Agents::new(state_dir.as_ref().map(|d| d.join("agents")));
         let chain_dir = state_dir.map(|d| d.join("chain"));
         let (chain_tx, chain_rx) = chain::queue();
         let shared = Arc::new(Shared {
@@ -722,6 +765,7 @@ impl Provider for Hub {
                 spaces: HashMap::new(),
                 net: NetView::new(),
                 presence: HashMap::new(),
+                secrets: HashMap::new(),
             }),
             services,
             net_tx,
@@ -730,6 +774,7 @@ impl Provider for Hub {
             chain: Mutex::new(ChainSetup::default()),
             chain_dir,
             writer: Mutex::new(()),
+            agents,
         });
         let chain = match chain::spawn(Arc::clone(&shared), chain_rx) {
             Ok(c) => c,
@@ -745,11 +790,18 @@ impl Provider for Hub {
                 return Err(Failure::new(ErrorCode::Module, format!("spawn the network worker: {e}")));
             }
         };
-        Ok(Hub { shared, set, worker: Mutex::new(Some(worker)), chain: Mutex::new(Some(chain)) })
+        // Let in when Nool was last open, so they still are.
+        if shared.agents.were_let_in()
+            && let Err(e) = Agents::open(&shared)
+        {
+            eprintln!("nool_module: agents cannot be let in: {e}");
+        }
+        Ok(Hub { shared, set, worker: Mutex::new(Some(worker)), chain: Mutex::new(Some(chain)), typesetter: Default::default() })
     }
 
     fn destroy(self) {
         // First: the worker may be a while finishing its queue, and the host may not wait.
+        self.shared.agents.close();
         self.shared.persist_dirty();
         self.shared.queue(NetCmd::Stop);
         let worker = self.worker.lock().unwrap_or_else(|p| p.into_inner()).take();
@@ -775,7 +827,15 @@ impl Provider for Hub {
             {
                 let mut st = self.shared.lock();
                 if !st.spaces.contains_key(&name) {
-                    let loaded = match &st.dir {
+                    let cipher = match &st.dir {
+                        Some(dir) => cipher::load(dir, &name)?,
+                        None => match st.secrets.get(&name) {
+                            Some(secret) => Cipher::private(*secret),
+                            None if cipher::is_private(&name) => return Err(HubError::invalid("open this private space with its link")),
+                            None => Cipher::public(&name),
+                        },
+                    };
+                    let mut loaded = match &st.dir {
                         Some(dir) => {
                             let access = Access::load(dir, &name, &self.shared.me.key)?;
                             let mut sp = space::load_or_create(dir, &name)?;
@@ -785,6 +845,7 @@ impl Provider for Hub {
                         }
                         None => space::in_memory(),
                     };
+                    loaded.cipher = Some(Arc::new(cipher));
                     st.spaces.insert(name.clone(), loaded);
                 }
             }
@@ -797,11 +858,39 @@ impl Provider for Hub {
         })())
     }
 
+    fn private_space(&self, request: t::PrivateSpaceRequest) -> Result<t::PrivateSpaceResponse, Failure> {
+        answer((|| {
+            let name = space_name(&request.name)?;
+            if cipher::is_private(name) {
+                return Err(HubError::invalid("give the name alone"));
+            }
+            let secret = match request.secret {
+                Some(s) => s.0,
+                None => cipher::fresh()?,
+            };
+            let space = cipher::private_name(name, &secret);
+            let wire = wire_space(&space).ok_or_else(|| HubError::invalid("a private space's name is at most 47 letters"))?;
+            let mut st = self.shared.lock();
+            match &st.dir {
+                Some(dir) => cipher::keep(dir, &space, &secret)?,
+                None => drop(st.secrets.insert(space, secret)),
+            }
+            Ok(t::PrivateSpaceResponse::MapSpace(t::PrivateSpaceResponse_MapSpace { space: wire }))
+        })())
+    }
+
+    fn space_link(&self, request: t::SpaceLinkRequest) -> Result<t::SpaceLinkResponse, Failure> {
+        answer(self.with_space(&request.space, |sp| {
+            let secret = sp.cipher.as_ref().and_then(|c| c.secret()).map(|s| t::SpaceSecret(*s));
+            Ok(t::SpaceLinkResponse::Map(t::SpaceLinkResponse_Map { secret }))
+        }))
+    }
+
     fn leave_space(&self, request: t::LeaveSpaceRequest) -> Result<t::LeaveSpaceResponse, Failure> {
         answer((|| {
             let name = space_name(&request.space)?;
-            if let Some(byes) = self.shared.save_and_drop(name)? {
-                self.shared.queue(NetCmd::Leave(name.to_string(), byes));
+            if let Some(leave) = self.shared.save_and_drop(name)? {
+                self.shared.queue(leave);
             }
             Ok(t::LeaveSpaceResponse::Map(t::LeaveSpaceResponse_Map {}))
         })())
@@ -1439,6 +1528,99 @@ impl Provider for Hub {
         }))
     }
 
+    fn kb_typeset(&self, r: t::KbTypesetRequest) -> Result<t::KbTypesetResponse, Failure> {
+        answer((|| {
+            let page = core_id(&r.page);
+            let (formatting, blocks, files) = self.read(&r.space, |web| {
+                // The formatting itself is set as a document, so that it is told its own mistakes.
+                let its_own = kb::page_kind(web, &page).as_deref() == Some(kb::FORMATTING);
+                let blocks = kb::source(web, &page);
+                let files = kb::files(web, &page, &blocks);
+                Ok((if its_own { String::new() } else { kb::formatting(web) }, blocks, files))
+            })?;
+            let ink = r.ink.as_str();
+            if !ink.starts_with('#') || u32::from_str_radix(&ink[1..], 16).is_err() {
+                return Err(HubError::invalid("ink is #rrggbb"));
+            }
+            let screen = nool_typeset::Screen {
+                width: f64::from(r.width.clamp(5_000, 400_000)) / 100.0,
+                ink: ink.into(),
+                scale: r.scale.clamp(50, 600) as f32 / 100.0,
+            };
+            let mut open: HashMap<usize, HashSet<String>> = HashMap::new();
+            for o in r.open {
+                if let Some(i) = blocks.iter().position(|b| b.obj == core_id(&o.block)) {
+                    open.entry(i).or_default().insert(o.path);
+                }
+            }
+            // Off the space's lock: this can take a moment.
+            let programs: Vec<_> = blocks.iter().map(|b| nool_typeset::Block { text: &b.text, limit: Duration::from_secs(b.limit.into()), written: None }).collect();
+            let set = |programs: &[nool_typeset::Block]| self.typesetter.set(page, r.card == Some(true), &screen, &formatting, programs, &open, files.clone(), |file| {
+                let bytes = self.read(&r.space, |web| Ok(web.resolve(file)));
+                if let Ok(Some(Value::Bytes(b))) = bytes { Some(b) } else { None }
+            });
+            let writing = r.writing.and_then(|w| Some((blocks.iter().position(|b| b.obj == core_id(&w.block))?, w.at)));
+            let ((drawn, wrong, laying), written) = match writing {
+                Some((i, at)) => self.typesetter.write(page, i, crate::typesetter::byte(&blocks[i].text, at), &programs, set),
+                None => (set(&programs), None),
+            };
+            let source = |i: usize| crate::typesetter::source(&blocks[i].text, written.as_ref().filter(|_| writing.is_some_and(|w| w.0 == i)));
+            let mut said = self.typesetter.said();
+            let was = if r.since == Some(said.n) { std::mem::take(&mut said.blocks) } else { HashMap::new() };
+            let pictures: HashSet<&str> = was.values().filter_map(|b| Some(b.picture.as_ref()?.name.as_str())).collect();
+            let (mut now, mut new) = (HashMap::new(), Vec::new());
+            for (i, (b, d)) in blocks.iter().zip(drawn).enumerate() {
+                let block = t::KbSetBlock {
+                    block: wire_id(&b.obj),
+                    limit: b.limit,
+                    took: d.took.as_millis() as u32,
+                    waits: d.waits,
+                    doing: d.doing,
+                    height: hundredths(d.height),
+                    picture: d.picture.as_ref().map(|p| t::KbPicture {
+                        name: format!("{:032x}", p.name),
+                        top: hundredths(p.top),
+                        width: hundredths(p.width),
+                        height: hundredths(p.height),
+                        png: None,
+                        text: None,
+                        lines: Vec::new(),
+                        things: Vec::new(),
+                        links: Vec::new(),
+                    }),
+                    defs: d.defs.into_iter().map(|d| t::KbDef {
+                        path: d.path,
+                        depth: d.depth as u32,
+                        name: d.name,
+                        value: d.value,
+                        count: d.count as u32,
+                        open: d.open,
+                    }).collect(),
+                    mistakes: crate::typesetter::mistakes(source(i), d.mistakes),
+                };
+                if was.get(&b.obj) != Some(&block) {
+                    let mut block = block.clone();
+                    if let (Some(to), Some(p)) = (&mut block.picture, d.picture)
+                        && !pictures.contains(to.name.as_str())
+                    {
+                        (to.lines, to.things, to.links) = crate::typesetter::map(source(i), &p.map, &files);
+                        (to.png, to.text) = (Some(p.png.to_vec()), Some(b.text.clone()));
+                    }
+                    new.push(block);
+                }
+                now.insert(b.obj, block);
+            }
+            let gone = was.keys().filter(|b| !now.contains_key(b)).map(wire_id).collect();
+            Ok(t::KbTypesetResponse::MapBlocksFormattingGoneSaid(t::KbTypesetResponse_MapBlocksFormattingGoneSaid {
+                said: said.say(now, r.card == Some(true)),
+                blocks: new,
+                gone,
+                formatting: crate::typesetter::mistakes((&formatting, &[]), wrong),
+                laying: laying.map(|l| l.as_millis() as u32),
+            }))
+        })())
+    }
+
     fn kb_comments(&self, request: t::KbCommentsRequest) -> Result<t::KbCommentsResponse, Failure> {
         answer(self.read(&request.space, |web| {
             Ok(t::KbCommentsResponse::MapThreads(t::KbCommentsResponse_MapThreads {
@@ -1644,6 +1826,15 @@ impl Provider for Hub {
         }))
     }
 
+    fn kb_open_blocks(&self, r: t::KbOpenBlocksRequest) -> Result<t::KbOpenBlocksResponse, Failure> {
+        answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
+            let blocks: Vec<_> = r.blocks.iter().map(|b| (core_id(&b.origin), b.text.as_str())).collect();
+            kb_edit::open_blocks(sp, &core_id(&r.page), core_id(&r.after), &blocks)?;
+            Ok(t::KbOpenBlocksResponse::Map(t::KbOpenBlocksResponse_Map {}))
+        }))
+    }
+
     fn kb_split_block(&self, r: t::KbSplitBlockRequest) -> Result<t::KbSplitBlockResponse, Failure> {
         answer(self.author(&r.space, |sp| {
             sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Split);
@@ -1727,7 +1918,7 @@ impl Provider for Hub {
             }
             self.author(&r.space, |sp| {
                 sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
-                let artifact = kb_edit::insert_image(sp, &core_id(&r.page), &core_id(&r.block), &image)?;
+                let artifact = kb_edit::insert_image(sp, &core_id(&r.page), &core_id(&r.block), &image, r.name.as_deref().unwrap_or_default())?;
                 Ok(t::KbInsertImageResponse::MapArtifact(t::KbInsertImageResponse_MapArtifact {
                     artifact: wire_id(&artifact),
                 }))
@@ -1810,6 +2001,28 @@ impl Provider for Hub {
         }))
     }
 
+    fn kb_look(&self, r: t::KbLookRequest) -> Result<t::KbLookResponse, Failure> {
+        answer((|| {
+            let page = core_id(&r.page);
+            let block = self.read(&r.space, |web| Ok(kb::source(web, &page).iter().position(|b| b.obj == core_id(&r.block))))?;
+            let what = if r.is { nool_typeset::What::Is } else { nool_typeset::What::Next { asked: r.asked } };
+            // One that is not there yet knows what all the others do.
+            let look = self.typesetter.look(page, block.unwrap_or(usize::MAX), &r.text, crate::typesetter::byte(&r.text, r.at), what);
+            let units = crate::typesetter::units((&r.text, &[]));
+            Ok(t::KbLookResponse::MapFromOffers(t::KbLookResponse_MapFromOffers {
+                from: units(look.from),
+                offers: look.offers.into_iter().map(|o| t::KbOffer { label: o.label, put: o.put, kind: o.kind, says: o.says }).collect(),
+                call: look.call.map(|c| t::KbCall { name: c.name, params: c.params, at: c.at.map(|n| n as u32), says: c.says }),
+                about: look.about.map(|a| t::KbAbout { start: units(a.at.start), end: units(a.at.end), name: a.name, says: a.says }),
+            }))
+        })())
+    }
+
+    fn kb_as_typst(&self, r: t::KbAsTypstRequest) -> Result<t::KbAsTypstResponse, Failure> {
+        let blocks = if r.formula { Ok(foreign::formula(&r.text).into_iter().collect()) } else { foreign::as_typst(&r.text) };
+        answer(blocks.map(|blocks| t::KbAsTypstResponse::MapBlocks(t::KbAsTypstResponse_MapBlocks { blocks })))
+    }
+
     fn kb_add_comment(&self, r: t::KbAddCommentRequest) -> Result<t::KbAddCommentResponse, Failure> {
         answer(self.author(&r.space, |sp| {
             let (start, end) = kb_edit::now_range(sp, &core_id(&r.block), r.base, idx(r.start), idx(r.end))?;
@@ -1822,6 +2035,7 @@ impl Provider for Hub {
         answer(self.author(&r.space, |sp| {
             let author = r.author.as_ref().map_or("", |a| a.as_str());
             kb_edit::reply_comment(sp, &core_id(&r.tag), r.text.as_str(), author)?;
+            sp.reads.by_user(&sp.web, &object_id(KIND_SEQ, &core_id(&r.tag)));
             Ok(t::KbReplyCommentResponse::Map(t::KbReplyCommentResponse_Map {}))
         }))
     }
@@ -1847,7 +2061,12 @@ impl Provider for Hub {
     fn kb_create_doc(&self, r: t::KbCreateDocRequest) -> Result<t::KbCreateDocResponse, Failure> {
         answer(self.author(&r.space, |sp| {
             sp.undo.begin(Scope::Canvas, Kind::Other);
-            let page = kb_edit::create_doc(sp, r.parent.as_ref().map(core_id), at_of(r.x, r.y)?, &actor(&r.author))?;
+            let create = if r.typst == Some(true) { kb_edit::create_typst } else { kb_edit::create_doc };
+            let (parent, at, actor) = (r.parent.as_ref().map(core_id), at_of(r.x, r.y)?, actor(&r.author));
+            let page = match &r.like {
+                Some(like) => kb_edit::typst_like(sp, &core_id(like), parent, at, &actor)?,
+                None => create(sp, parent, at, &actor)?,
+            };
             Ok(t::KbCreateDocResponse::MapPage(t::KbCreateDocResponse_MapPage { page: wire_id(&page) }))
         }))
     }
@@ -1871,7 +2090,7 @@ impl Provider for Hub {
     fn kb_reparent(&self, r: t::KbReparentRequest) -> Result<t::KbReparentResponse, Failure> {
         answer(self.author(&r.space, |sp| {
             sp.undo.begin(Scope::Canvas, Kind::Other);
-            kb_edit::reparent(sp, &core_id(&r.node), &core_id(&r.board), r.x, r.y, &actor(&r.author))?;
+            kb_edit::reparent(sp, &core_id(&r.node), &core_id(&r.board), Some((r.x, r.y)), &actor(&r.author))?;
             Ok(t::KbReparentResponse::Map(t::KbReparentResponse_Map {}))
         }))
     }
@@ -1980,7 +2199,42 @@ impl Provider for Hub {
         }))
     }
 
+    // -- agents --
+
+    fn agents(&self, _: t::AgentsRequest) -> Result<t::AgentsResponse, Failure> {
+        let agents = &self.shared.agents;
+        let mut spaces: Vec<String> = self.shared.lock().spaces.keys().cloned().collect();
+        spaces.sort();
+        Ok(t::AgentsResponse {
+            on: agents.let_in(),
+            program: agents.program(),
+            agents: agents.known().into_iter().map(|(name, at_ms, did)| t::Agent { name, at_ms, did }).collect(),
+            spaces: spaces.into_iter().filter_map(|space| Some(t::AgentsSpace { may: may_of(agents.may(&space)), space: t::Space(BoundedText::new(space).ok()?) })).collect(),
+        })
+    }
+
+    fn agents_let(&self, r: t::AgentsLetRequest) -> Result<t::AgentsLetResponse, Failure> {
+        answer(space_name(&r.space).and_then(|space| {
+            let done = self.shared.agents.let_do(space, May::ALL.iter().map(|m| m.0).find(|m| may_of(*m) == r.may).unwrap_or_default());
+            done.map(|()| t::AgentsLetResponse::Map(t::AgentsLetResponse_Map {})).map_err(|e| HubError::failed(format!("agents: {e}")))
+        }))
+    }
+
+    fn agents_set(&self, r: t::AgentsSetRequest) -> Result<t::AgentsSetResponse, Failure> {
+        let set = if r.on { Agents::open(&self.shared) } else { self.shared.agents.shut_out() };
+        answer(set.map(|()| t::AgentsSetResponse::Map(t::AgentsSetResponse_Map {})).map_err(|e| HubError::failed(format!("agents: {e}"))))
+    }
+
     // -- presence --
+
+    fn kb_anchor(&self, r: t::KbAnchorRequest) -> Result<t::KbAnchorResponse, Failure> {
+        answer(self.with_space(&r.space, |sp| {
+            let block = object_id(KIND_SEQ, &core_id(&r.origin));
+            let seq = sp.web.seq(&block).ok_or_else(|| HubError::not_found("no such block"))?;
+            let at = sp.seen.anchor(&block, seq, r.base, idx(r.pos));
+            Ok(t::KbAnchorResponse::MapAnchor(t::KbAnchorResponse_MapAnchor { anchor: seen::anchor_text(&at) }))
+        }))
+    }
 
     fn announce_presence(
         &self,
@@ -2006,10 +2260,10 @@ impl Provider for Hub {
             if !st.spaces.contains_key(name) {
                 return Err(HubError::not_joined(name));
             }
-            let room = st.presence.entry(name.to_string()).or_default();
-            Ok(t::PresenceResponse::MapPeers(t::PresenceResponse_MapPeers {
-                peers: room.peers(Instant::now()),
-            }))
+            let peers = st.presence.entry(name.to_string()).or_default().peers(Instant::now());
+            let web = &st.spaces[name].web;
+            let told = |state: String| t::PresencePeer { caret: presence::caret(web, &state).map(|c| c as u32), state };
+            Ok(t::PresenceResponse::MapPeers(t::PresenceResponse_MapPeers { peers: peers.into_iter().map(told).collect() }))
         })())
     }
 }

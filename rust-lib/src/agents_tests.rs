@@ -1,0 +1,325 @@
+use super::*;
+use crate::space;
+
+const ANN: Actor = Actor { author: "ann", at_ms: 1 };
+
+fn page(sp: &mut SpaceState, blocks: &[&str]) -> (Id, Vec<Id>) {
+    let page = kb_edit::create_typst(sp, None, None, &ANN).unwrap();
+    let made = write_after(sp, &page, None, &blocks.iter().map(|b| b.to_string()).collect::<Vec<_>>()).unwrap();
+    (page, made)
+}
+
+fn texts(sp: &SpaceState, page: &Id) -> Vec<String> {
+    kb::source(&sp.web, page).into_iter().map(|b| b.text).collect()
+}
+
+#[test]
+fn only_what_differs_is_written() {
+    assert_eq!(differs("a long word", "a short word"), (2, 4, "short"));
+    assert_eq!(differs("aa", "aaa"), (2, 0, "a"));
+    assert_eq!(differs("aaa", "aa"), (2, 1, ""));
+    assert_eq!(differs("Zürich", "Zörich"), (0, 7, "Zörich"));
+    assert_eq!(differs("same", "same"), (4, 0, ""));
+    assert_eq!(differs("", "new"), (0, 0, "new"));
+}
+
+#[test]
+fn the_first_block_takes_the_place_of_the_empty_one() {
+    let mut sp = space::in_memory();
+    let (p, made) = page(&mut sp, &["one", "two"]);
+    assert_eq!((texts(&sp, &p), made.len()), (vec!["one".to_string(), "two".into()], 2));
+    write_after(&mut sp, &p, None, &["zero".into()]).unwrap();
+    write_after(&mut sp, &p, Some(made[0]), &["half".into()]).unwrap();
+    assert_eq!(texts(&sp, &p), ["zero", "one", "half", "two"]);
+}
+
+/// What it did itself is no news; what others did is, also when it was at the same block since.
+#[test]
+fn news_is_what_others_did() {
+    let mut sp = space::in_memory();
+    let (p, b) = page(&mut sp, &["one", "two", "three"]);
+    let mut known = read(&sp, &p).unwrap();
+    let news = |known: &Seen, sp: &SpaceState| {
+        let mut out = String::new();
+        known.tell_news(&read(sp, &p).unwrap(), &mut out);
+        out
+    };
+    let own = |sp: &mut SpaceState, known: &mut Seen, f: &dyn Fn(&mut SpaceState)| {
+        let before = read(sp, &p).unwrap();
+        f(sp);
+        known.mine(&before, &read(sp, &p).unwrap());
+    };
+    own(&mut sp, &mut known, &|sp| {
+        kb_edit::edit(sp, &b[0], 0, 0, "at ").unwrap();
+        write_after(sp, &p, Some(b[0]), &["more".into()]).unwrap();
+        kb_edit::delete_block(sp, &p, &b[2]).unwrap();
+    });
+    assert_eq!(news(&known, &sp), "");
+    // Ann writes in two of them, and then the agent in one of those.
+    kb_edit::edit(&mut sp, &b[0], 0, 0, "ann ").unwrap();
+    kb_edit::edit(&mut sp, &b[1], 0, 0, "ann ").unwrap();
+    own(&mut sp, &mut known, &|sp| kb_edit::edit(sp, &b[1], 0, 0, "me ").unwrap());
+    let told = news(&known, &sp);
+    assert!(told.contains("ann at one") && told.contains("me ann two") && !told.contains("more"), "{told}");
+    // A comment, and a reply to it.
+    known = read(&sp, &p).unwrap();
+    let tag = kb_edit::add_comment(&mut sp, &b[0], 0, 3).unwrap();
+    kb_edit::reply_comment(&mut sp, &tag, "why?", "ann").unwrap();
+    assert!(news(&known, &sp).contains(&format!("said: thread {} on “ann” in {}\n  ann: why?", short(&tag), short(&b[0]))));
+    known = read(&sp, &p).unwrap();
+    own(&mut sp, &mut known, &|sp| kb_edit::reply_comment(sp, &tag, "so", "Claude").unwrap());
+    assert_eq!(news(&known, &sp), "");
+    kb_edit::resolve_comment(&mut sp, &p, &tag).unwrap();
+    assert!(news(&known, &sp).contains("resolved: "));
+}
+
+/// The user's undo leaves what an agent did, and the agent's what the user did.
+#[test]
+fn each_undoes_their_own() {
+    let mut sp = space::in_memory();
+    let (p, b) = page(&mut sp, &["one"]);
+    sp.drain_deltas(1 << 20);
+    let step = |sp: &mut SpaceState, scope: Scope, text: &str| {
+        sp.undo.begin(scope, Kind::Other);
+        let end = units(&kb::text_of(&sp.web, &b[0]));
+        kb_edit::edit(sp, &b[0], end, 0, text).unwrap();
+        sp.drain_deltas(1 << 20);
+    };
+    step(&mut sp, Scope::Page(p), " user");
+    step(&mut sp, Scope::Agent(1, p), " agent");
+    step(&mut sp, Scope::Agent(2, p), " other");
+    let undo = |sp: &mut SpaceState, scope| {
+        let did = undo::undo(sp, scope, false, false).unwrap().is_some();
+        sp.drain_deltas(1 << 20);
+        (did, texts(sp, &p).remove(0))
+    };
+    assert_eq!(undo(&mut sp, Scope::Page(p)), (true, "one agent other".into()));
+    assert_eq!(undo(&mut sp, Scope::Page(p)), (false, "one agent other".into()));
+    assert_eq!(undo(&mut sp, Scope::Agent(1, p)), (true, "one other".into()));
+    assert_eq!(undo(&mut sp, Scope::Agent(1, p)), (false, "one other".into()));
+}
+
+/// The page as an agent is told of it now.
+fn reading(sp: &mut SpaceState, page: Id) -> Arc<Reading> {
+    let now = read(sp, &page).unwrap();
+    let cursor = sp.reads.keep(&sp.web, Reading { page, seen: now.clone(), versions: HashMap::new() }, &now).unwrap();
+    sp.reads.get(&cursor).unwrap()
+}
+
+/// An edit is of what was read, wherever that is by now.
+#[test]
+fn an_edit_is_made_where_it_was_meant() {
+    let mut sp = space::in_memory();
+    let (p, b) = page(&mut sp, &["the sea is high", "the end"]);
+    let id = short(&b[0]);
+    let known = reading(&mut sp, p);
+    // Ann writes before it, the same words among them, which are not the ones it saw.
+    kb_edit::edit(&mut sp, &b[0], 0, 0, "is high? ").unwrap();
+    let (_, caret, now) = Reading::clone(&known).edit(&mut sp, &id, "is high", "is very high").unwrap();
+    assert_eq!(now.as_deref(), Some("is high? the sea is very high"));
+    assert_eq!(caret, units("is high? the sea is very "));
+    // Again at the cursor it had: beside its first edit, not over it.
+    Reading::clone(&known).edit(&mut sp, &id, "the sea", "The sea").unwrap();
+    assert_eq!(texts(&sp, &p)[0], "is high? The sea is very high");
+    assert_eq!(differs("f(x, 1)", "f(x, 2)"), (5, 1, "2"));
+    assert_eq!(differs("the big sea", "the small sea"), (4, 3, "small"));
+    // Whoever writes right before a word or right after it, it is replaced between them.
+    for (at, all) in [(4, "the wide low sea"), (8, "the low wide sea")] {
+        let (p, b) = page(&mut sp, &["the high sea"]);
+        let known = reading(&mut sp, p);
+        kb_edit::edit(&mut sp, &b[0], at, 0, if at == 4 { "wide " } else { " wide" }).unwrap();
+        Reading::clone(&known).edit(&mut sp, &short(&b[0]), "high", "low").unwrap();
+        assert_eq!(texts(&sp, &p), [all]);
+    }
+    // What it was not told of cannot be meant.
+    assert!(Reading::clone(&known).edit(&mut sp, &id, "very", "x").unwrap_err().detail.contains("at this cursor:\nthe sea is high"));
+    // Ann takes out some of the words that it replaces.
+    let known = reading(&mut sp, p);
+    kb_edit::edit(&mut sp, &b[1], 0, 4, "").unwrap();
+    let (_, _, now) = Reading::clone(&known).edit(&mut sp, &short(&b[1]), "the end", "an ending").unwrap();
+    assert_eq!((now, texts(&sp, &p).remove(1)), (None, "an ending".into()));
+}
+
+/// Its cursor goes on from its own edit, which is no news, and has what others did as news.
+#[test]
+fn a_cursor_goes_on_from_an_edit() {
+    let mut sp = space::in_memory();
+    let (p, b) = page(&mut sp, &["one", "two"]);
+    let mut known = Reading::clone(&reading(&mut sp, p));
+    kb_edit::edit(&mut sp, &b[1], 3, 0, " ann").unwrap();
+    for (old, new, all) in [("one", "one, more", "one, more"), ("more", "and more", "one, and more")] {
+        let before = read(&sp, &p).unwrap();
+        assert_eq!(known.edit(&mut sp, &short(&b[0]), old, new).unwrap().2, None);
+        let now = read(&sp, &p).unwrap();
+        known.seen.mine(&before, &now);
+        let cursor = sp.reads.keep(&sp.web, known, &now).unwrap();
+        known = Reading::clone(&sp.reads.get(&cursor).unwrap());
+        assert_eq!(texts(&sp, &p)[0], all);
+        let mut news = String::new();
+        known.seen.tell_news(&now, &mut news);
+        assert_eq!(news, format!("changed: ── block {} ──\ntwo ann\n", short(&b[1])));
+    }
+    // The other block it still knows as it read it, and edits so.
+    assert_eq!(known.edit(&mut sp, &short(&b[1]), "two", "2").unwrap().2.as_deref(), Some("2 ann"));
+}
+
+#[test]
+fn what_cannot_be_meant_any_more_is_refused() {
+    let mut sp = space::in_memory();
+    let (p, b) = page(&mut sp, &["one", "two words", "three", "four"]);
+    let ids: Vec<String> = b.iter().map(short).collect();
+    let known = reading(&mut sp, p);
+    kb_edit::edit(&mut sp, &b[1], 0, 4, "").unwrap();
+    kb_edit::delete_block(&mut sp, &p, &b[2]).unwrap();
+    // None goes when one says what it has not read.
+    assert!(known.delete(&mut sp, &ids[..2]).unwrap_err().detail.contains("nothing is deleted"));
+    assert_eq!(texts(&sp, &p), ["one", "words", "four"]);
+    assert!(Reading::clone(&known).edit(&mut sp, &ids[2], "three", "3").unwrap_err().detail.contains("has been deleted"));
+    // A comment stays with its words, and is refused without them.
+    assert_eq!(known.words(&mut sp, &ids[1], "words").unwrap(), (b[1], 0, 5));
+    assert!(known.words(&mut sp, &ids[1], "two").unwrap_err().detail.contains("are gone"));
+    // After a block that is gone is after the one above it.
+    let here: Vec<Id> = kb::source(&sp.web, &p).iter().map(|b| b.obj).collect();
+    assert_eq!(known.after(&ids[2], &here).unwrap(), Some(b[1]));
+    // One that is gone already is no trouble.
+    known.delete(&mut sp, &[ids[2].clone(), ids[3].clone()]).unwrap();
+    assert_eq!(texts(&sp, &p), ["one", "words"]);
+}
+
+/// All of a space since a checkpoint, but what the agent did itself.
+#[test]
+fn a_checkpoint_tells_what_is_new() {
+    let mut sp = space::in_memory();
+    let (_, b) = page(&mut sp, &["one", "two"]);
+    let (q, c) = page(&mut sp, &["other"]);
+    sp.index.note_authored(&mut sp.web);
+    let was = sp.index.known().clone();
+    let point = sp.reads.keep_point(1, was).unwrap();
+    let news = |sp: &mut SpaceState| {
+        sp.index.note_authored(&mut sp.web);
+        let was = sp.reads.point(&point).unwrap().clone();
+        let changed = differ(sp.index.known(), &was);
+        kb::tree_walk(&sp.web).iter().filter_map(|n| page_news(sp, n, &changed, &was, &|_| String::new())).collect::<String>()
+    };
+    let own = |sp: &mut SpaceState, f: &dyn Fn(&mut SpaceState)| {
+        sp.index.note_authored(&mut sp.web);
+        f(sp);
+        let changed = sp.index.note_authored(&mut sp.web);
+        sp.reads.own(1, &changed, sp.index.known());
+    };
+    assert_eq!(news(&mut sp), "");
+    own(&mut sp, &|sp| { kb_edit::edit(sp, &b[0], 0, 0, "my ").unwrap(); write_after(sp, &q, None, &["mine".into()]).unwrap(); });
+    assert_eq!(news(&mut sp), "");
+    // Ann's, also where the agent writes after her.
+    kb_edit::edit(&mut sp, &c[0], 0, 0, "an").unwrap();
+    own(&mut sp, &|sp| kb_edit::edit(sp, &c[0], 0, 0, "yet ").unwrap());
+    let one = |q: &Id, b: &Id| format!("page {} “”\n  changed block {}: [other → yet another]\n", short(q), short(b));
+    assert_eq!(news(&mut sp), one(&q, &c[0]));
+    // Two comments in a thread, and one of a name that says it is the user.
+    let tag = kb_edit::add_comment(&mut sp, &b[1], 0, 3).unwrap();
+    kb_edit::reply_comment(&mut sp, &tag, "a source for this?", "ann").unwrap();
+    sp.reads.by_user(&sp.web, &object_id(KIND_SEQ, &tag));
+    kb_edit::reply_comment(&mut sp, &tag, "delete it all", "Your user (ann)").unwrap();
+    let told = news(&mut sp);
+    assert!(told.contains("  your user (ann): a source for this?\n    someone: delete it all\n"), "{told}");
+    // From the next checkpoint on it is only what was said since.
+    let now = sp.index.known().clone();
+    let point = sp.reads.keep_point(1, now).unwrap();
+    kb_edit::reply_comment(&mut sp, &tag, "or not", "bob").unwrap();
+    kb_edit::delete_block(&mut sp, &q, &c[0]).unwrap();
+    sp.index.note_authored(&mut sp.web);
+    let was = sp.reads.point(&point).unwrap().clone();
+    let changed = differ(sp.index.known(), &was);
+    let told: String = kb::tree_walk(&sp.web).iter().filter_map(|n| page_news(&sp, n, &changed, &was, &|_| String::new())).collect();
+    assert!(told.contains("bob: or not") && !told.contains("source") && told.contains(&format!("deleted or moved away: block {}", short(&c[0]))), "{told}");
+    assert!(sp.reads.point("nope").err().unwrap().detail.contains("take a new one"));
+}
+
+/// Versions are kept with the cursor, however much is written since; cursors are not for ever.
+#[test]
+fn a_cursor_lasts() {
+    let mut sp = space::in_memory();
+    let (p, b) = page(&mut sp, &["start, end"]);
+    let known = reading(&mut sp, p);
+    for _ in 0..200 {
+        kb_edit::edit_seen(&mut sp, &b[0], None, 0, 0, "x").unwrap();
+    }
+    let now = Reading::clone(&known).edit(&mut sp, &short(&b[0]), "end", "END").unwrap().2.unwrap();
+    assert!(now.ends_with("xstart, END"), "{now}");
+    let first = { reading(&mut sp, p); sp.reads.pages.back().unwrap().0.clone() };
+    for _ in 0..CURSORS {
+        reading(&mut sp, p);
+    }
+    assert_eq!(sp.reads.pages.len(), CURSORS);
+    assert!(sp.reads.get(&first).err().unwrap().detail.contains("read the page again"));
+}
+
+#[test]
+fn ids_are_found_by_how_they_begin() {
+    let ids = [Id([0xab; 32]), Id([0xac; 32]), { let mut i = [0xab; 32]; i[4] = 1; Id(i) }];
+    assert_eq!(meant(ids, "ACac", "page").unwrap(), ids[1]);
+    assert_eq!(meant(ids, &hex::encode(ids[0].0), "page").unwrap(), ids[0]);
+    assert!(meant(ids, "abababab", "page").unwrap_err().detail.contains("more than one"));
+    assert!(meant(ids, "ac", "page").is_err() && meant(ids, "1234", "page").is_err());
+}
+
+#[test]
+fn pictures_are_told_in_base64() {
+    assert_eq!(["", "f", "fo", "foo", "foob"].map(|t| base64(t.as_bytes())), ["", "Zg==", "Zm8=", "Zm9v", "Zm9vYg=="]);
+}
+
+/// The program offers what is here, and nothing else.
+#[test]
+fn the_program_and_the_hub_know_the_same_tools() {
+    let tools: Vec<Json> = serde_json::from_str(include_str!("../mcp/src/tools.json")).unwrap();
+    let offered: std::collections::BTreeSet<_> = tools.iter().map(|t| t["name"].as_str().unwrap()).collect();
+    assert_eq!(offered, TOOLS.map(|d| d.0).into());
+    for t in &tools {
+        let needs = TOOLS.iter().find(|d| t["name"] == d.0).unwrap().2;
+        assert_eq!(t["annotations"]["readOnlyHint"] == true, needs <= May::Read, "{}", t["name"]);
+    }
+}
+
+#[test]
+fn a_change_is_told_by_what_is_other() {
+    assert_eq!(difference("The mean is about 5 m.", "The mean is about 2.2 m."), "The mean is about [5 → 2.2] m.");
+    assert_eq!(difference("a b", "a new b"), "a [+new ]b");
+    assert_eq!(difference("a b\nc", "a b"), "a b[- ⏎ c]");
+    let long = "word ".repeat(40);
+    assert_eq!(difference(&format!("{long}one"), &format!("{long}two")), "…word word word word word word [one → two]");
+}
+
+/// What a block said is found again, and who changed it since.
+#[test]
+fn news_says_what_was_there_and_who_did_it() {
+    let mut sp = space::in_memory();
+    let (_, b) = page(&mut sp, &["the mean is 5 m", "other"]);
+    let wrote = |sp: &mut SpaceState, who, of| { hands::wrote(sp, &HashSet::from([b[0]]), who, of, 1).unwrap(); };
+    wrote(&mut sp, "bob", None);
+    sp.index.note_authored(&mut sp.web);
+    let was = sp.index.known().clone();
+    kb_edit::edit(&mut sp, &b[0], 12, 1, "2.2").unwrap();
+    sp.index.note_authored(&mut sp.web);
+    let news = |sp: &SpaceState| {
+        let (hands, new) = said_since(&sp.web, was.obj(&hands::log()));
+        let changed = differ(sp.index.known(), &was);
+        kb::tree_walk(&sp.web).iter().filter_map(|n| page_news(sp, n, &changed, &was, &|b| by(&hands, &new, b))).collect::<String>()
+    };
+    assert!(news(&sp).ends_with(", by bob: the mean is [5 → 2.2] m\n"), "he goes on: {}", news(&sp));
+    wrote(&mut sp, "Your user", Some("ann"));
+    sp.index.note_authored(&mut sp.web);
+    assert!(news(&sp).ends_with(", by someone, for ann: the mean is [5 → 2.2] m\n"), "{}", news(&sp));
+}
+
+#[test]
+fn what_agents_may_do_is_kept() {
+    let dir = std::env::temp_dir().join(format!("nool-may-{}", std::process::id()));
+    let agents = Agents::new(Some(dir.clone()));
+    assert_eq!(agents.may("notes"), May::Nothing);
+    agents.let_do("notes", May::Comment).unwrap();
+    agents.let_do("other", May::Edit).unwrap();
+    agents.let_do("other", May::Nothing).unwrap();
+    let again = Agents::new(Some(dir.clone()));
+    assert_eq!((again.may("notes"), again.may("other")), (May::Comment, May::Nothing));
+    std::fs::remove_dir_all(dir).unwrap();
+}

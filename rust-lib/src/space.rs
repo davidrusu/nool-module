@@ -16,6 +16,7 @@ use hashseq::hashweb::DeltaGroup;
 use hashseq::{HashWeb, Id};
 
 use crate::access::{Access, Key};
+use crate::cipher::Cipher;
 use crate::cursor::HubCursor;
 use crate::seen::Seen;
 use crate::exchange::{CONTROL_TAG, Exchange, Out};
@@ -34,6 +35,10 @@ pub(crate) struct SpaceState {
     pub next_cursor: u64,
     /// The versions of blocks that views are looking at (seen.rs). Replica-local, like cursors.
     pub seen: Seen,
+    /// Pages as agents read them (agents.rs). Replica-local, like cursors.
+    pub reads: crate::agents::Reads,
+    /// Who was said to write what lately (hands.rs). Replica-local, like cursors.
+    pub hands: crate::hands::Hands,
     /// Documents as of versions of them, as last read (version.rs).
     pub versions: crate::version::Versions,
     /// What was done here, to be undone. Replica-local, like cursors.
@@ -46,6 +51,8 @@ pub(crate) struct SpaceState {
     /// the cliff, every snapshot hello), and the last one's size.
     pub dropped_frames: u64,
     pub last_dropped_bytes: u64,
+    /// What it sends and hears with. Without one it does neither.
+    pub cipher: Option<Arc<Cipher>>,
     /// Who may edit. Shared, so a seal can be made or checked without the state lock.
     pub access: Arc<Access>,
     /// Who asks to be added to those, or this hub asking (requests.rs).
@@ -114,12 +121,15 @@ impl SpaceState {
             cursors: HashMap::new(),
             next_cursor: 1,
             seen: Seen::new(),
+            reads: Default::default(),
+            hands: Default::default(),
             versions: Default::default(),
             undo: Default::default(),
             new_artifacts: Vec::new(),
             dropped_frames: 0,
             last_dropped_bytes: 0,
             send_failures: 0,
+            cipher: None,
             access: Arc::new(Access::open()),
             requests: Requests::default(),
             refused_frames: 0,
@@ -315,7 +325,7 @@ pub(crate) fn persisted(dir: &Path) -> Vec<String> {
                 && !stem.starts_with('.')
                 && stem
                     .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_' || b == b'.');
+                    .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_' || b == b'.' || b == crate::cipher::MARK as u8);
             ok.then(|| stem.to_string())
         })
         .collect()
@@ -533,7 +543,8 @@ pub(crate) fn merge_frame(space: &mut SpaceState, frame: &[u8], cap: usize) -> H
     space.index.note_authored(&mut space.web);
     let waiting = space.index.waiting();
     let merged = merge(space, frame, cap);
-    space.index.note_heard(&mut space.web);
+    let heard = space.index.note_heard(&mut space.web);
+    space.hands.heard(&heard, crate::hub::unix_ms());
     let gap = space.index.waiting() > waiting;
     space.index.bound_waiting(&mut space.web);
     Ok(match merged? {
@@ -646,7 +657,7 @@ mod persist_tests {
             kb_edit::edit(&mut sp, &block, 0, 0, "ours").unwrap();
             let mut png = vec![0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, i];
             png.resize(9000, i);
-            kb_edit::insert_image(&mut sp, &page, &block, &hashseq::value::Value::Bytes(png)).unwrap();
+            kb_edit::insert_image(&mut sp, &page, &block, &hashseq::value::Value::Bytes(png), "").unwrap();
             sp.drain_deltas(4096);
             kb_edit::append_block(&mut peer, &page).unwrap();
             for frame in peer.drain_deltas(4096) {

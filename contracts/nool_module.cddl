@@ -12,8 +12,8 @@ _module = "nool_module"
 ; Applying a frame twice is a no-op (CRDT union), so peers may replay freely, including
 ; hearing their own `apply_frame` back as a `frame_event`.
 ;
-; A space is a shared store: one replica in the hub, one content topic
-; (`/nool/2/<space>/proto`, presence on `/nool/2/<space>/presence`), one state file
+; A space is a shared store: one replica in the hub, one content topic (`/nool/3/<room>/proto`,
+; presence on `/nool/3/<room>/presence`, all of it encrypted: rust-lib/src/cipher.rs), one state file
 ; `<state_dir>/spaces/<space>.bin`.
 ;
 ; Delivery (v1 here): the hub consumes `delivery_module` v1 (schema root 6d61598a...)
@@ -48,7 +48,8 @@ nool.failure_code =
   "read-only" /
   "failed"
 
-; [A-Za-z0-9._-], no leading dot.
+; [A-Za-z0-9._-], no leading dot: a public space, which anyone who knows its name reads. A private
+; one is `<name>~<id>` here, as private_space answers it.
 nool.space = tstr .size (1..64)
 
 nool.id = bstr .size 32
@@ -80,6 +81,23 @@ nool.join_space_request = { space: nool.space, ? channel: nool.channel }
 
 nool.join_space_response =
   {} /
+  { failure: nool.failure }
+
+nool.space_secret = bstr .size 32
+
+; A private space, to be joined: a new one of this name, or with a `secret` the one a link leads to.
+; Whoever has the secret reads and writes it.
+nool.private_space_request = { name: nool.space, ? secret: nool.space_secret }
+
+nool.private_space_response =
+  { space: nool.space } /
+  { failure: nool.failure }
+
+; What to put in the link to a space joined here. Absent for a public one.
+nool.space_link_request = { space: nool.space }
+
+nool.space_link_response =
+  { ? secret: nool.space_secret } /
   { failure: nool.failure }
 
 ; Persists the space and unsubscribes its topics. The state file stays: joining again
@@ -653,6 +671,8 @@ nool.kb_page = {
   ? atom: nool.id,
   ? list_obj: nool.id,
   ? raw_idx: uint32,
+  ; "typst", "formatting", or "".
+  kind: tstr,
 }
 
 ; With `committed`, titles as in `kb_canvas_request`.
@@ -756,7 +776,7 @@ nool.kb_block = {
 }
 
 ; A text block. `kind` is its blockKind register ("" for a paragraph); `number` its
-; ordinal in a run of numbered siblings (0 outside one, and in the flat list).
+; ordinal in a run of numbered siblings (0 outside one).
 nool.kb_leaf = {
   block: nool.kb_block,
   kind: tstr,
@@ -767,9 +787,10 @@ nool.kb_leaf = {
   rev: uint64,
 }
 
-; The layout tree: containers hold children (orientation is depth parity, render-side).
+; The layout tree: containers hold children (orientation is depth parity, render-side); a leaf
+; is the next of the page's `leaves`, by its place in them.
 nool.kb_node =
-  { leaf: nool.kb_leaf } /
+  { leaf: uint32 } /
   { container: nool.kb_block, children: [* nool.kb_node] }
 
 ; With `version`, the page as of that version (see "committed versions"): nothing in it can be
@@ -783,9 +804,12 @@ nool.kb_page_blocks_request = {
 ; `title_conflict` lists every title when concurrent writes conflict. The body ids are
 ; absent for a page without a body. `leaves` is the flattened document order the
 ; structural ops anchor on; `tree` the nested layout.
+; `kind` is "typst" for a Typst document, whose blocks are its source (kb_typeset), and
+; "formatting" for one that every Typst document of the space starts with.
 nool.kb_page_render = {
   title: tstr,
   title_conflict: [* tstr],
+  ? kind: tstr,
   ? body_origin: nool.id,
   ? body_obj: nool.id,
   leaves: [* nool.kb_leaf],
@@ -818,6 +842,84 @@ nool.kb_thread = {
   fragments: [* nool.kb_fragment],
   messages: [* nool.kb_message],
 }
+
+; What came of a block: how far down the page it reaches and its picture, whose top is `top` from
+; the block's; lengths are in hundredths of a point. The same picture of the same text has the same `name`; the
+; rest of it, from `png` on, only for one that was not in the answer before.
+; Its `lines` are where the caret can be: the n-th place of one is `x[n]` in, before `at[n]` of the
+; block's `text` as it was then. Its `things` are what is not written letter by letter, a formula or what code makes,
+; and the text that is; its `links` go to an address, a page's as `nool:<id>`, or a place in the document, `y:` and how many points down it is,
+; or say what picture of the page is there, `picture:<artifact>`. All are placed from the block's top left; offsets are UTF-16.
+nool.kb_line = { top: int32, height: int32, x: [* int32], at: [* uint32] }
+nool.kb_thing = { start: uint32, end: uint32, x: int32, y: int32, width: int32, height: int32 }
+nool.kb_link = { to: tstr, x: int32, y: int32, width: int32, height: int32 }
+nool.kb_picture = {
+  name: tstr,
+  top: int32,
+  width: int32,
+  height: int32,
+  ? png: bstr,
+  ? text: tstr,
+  lines: [* nool.kb_line],
+  things: [* nool.kb_thing],
+  links: [* nool.kb_link],
+}
+; `start` and `end` are UTF-16 offsets in the block's text.
+nool.kb_mistake = {
+  start: uint32,
+  end: uint32,
+  what: tstr,
+  hints: [* tstr],
+}
+; A line about something the block defines, or changes of the blocks before it, or, `depth` deep,
+; about something in the one above. `count` things in it do not fit in `value`: asked for with its
+; `path` in `open`, they follow it.
+nool.kb_def = {
+  path: tstr,
+  depth: uint32,
+  name: tstr,
+  value: tstr,
+  count: uint32,
+  open: bool,
+}
+nool.kb_set_block = {
+  block: nool.id,
+  height: int32,
+  ? picture: nool.kb_picture,
+  defs: [* nool.kb_def],
+  mistakes: [* nool.kb_mistake],
+  limit: uint32,
+  took: uint32,
+  waits: bool,
+  ? doing: tstr,
+}
+
+; A Typst document set for a screen `width` hundredths of a point wide, with `ink` ("#rrggbb") for
+; what has no colour of its own and `scale` pixels to a hundred points. `formatting` is wrong with the space's
+; formatting. The answer is soon there, with what is known by then: while a block `waits` it is to
+; be asked for again. The one that is `doing` something is running, so far for `took` milliseconds of
+; the `limit` seconds it has: 3, or what its kind says (`typst:<seconds>`, to 60). It is at the names
+; it defines, or at the words. All of them have run when the page is `laying` out, for so many
+; milliseconds. `card`: only to be looked at, so the pages that are written in stay at hand. With
+; `since`, what an answer `said`, only the blocks that are not as they were in it, and those `gone`;
+; without, or if there was another answer after that, all of them.
+nool.kb_open = { block: nool.id, path: tstr }
+; The caret is in the formula that begins at `at`: its source is shown, and can be written in.
+nool.kb_writing = { block: nool.id, at: uint32 }
+nool.kb_typeset_request = {
+  space: nool.space,
+  page: nool.id,
+  width: int32,
+  scale: int32,
+  ink: tstr .size (7..7),
+  ? since: uint32,
+  open: [* nool.kb_open],
+  ? writing: nool.kb_writing,
+  ? card: bool,
+}
+nool.kb_typeset_response =
+  { said: uint32, blocks: [* nool.kb_set_block], gone: [* nool.id], formatting: [* nool.kb_mistake], ? laying: uint32 } /
+  { failure: nool.failure }
 
 nool.kb_comments_request = {
   space: nool.space,
@@ -870,7 +972,8 @@ nool.kb_canvas_ref = {
 ; `conflicted`: concurrent moves to different places; it stays at the last agreed place
 ; until moved again. `placed`: the position is stored (else auto-laid). `body`: the page
 ; has a body (a document's text, or a legacy board's notes). `outline` (at most 8 lines deep),
-; `blocks` and `comments` (open threads) describe that body.
+; `blocks` and `comments` (open threads) describe that body. `set`: for a Typst document, a
+; name for what `kb_typeset` makes it from; another one when that changes.
 nool.kb_canvas_node = {
   obj: nool.id,
   origin: nool.id,
@@ -891,6 +994,7 @@ nool.kb_canvas_node = {
   outline: [* nool.kb_outline_line],
   blocks: uint32,
   comments: uint32,
+  ? set: tstr,
 }
 
 ; With `committed`, a document with a committed version is shown as of it (title, outline).
@@ -1220,6 +1324,11 @@ nool.kb_open_block_response =
   { block: nool.id } /
   { failure: nool.failure }
 
+; Several after it, in this order and with text in them: what is pasted.
+nool.kb_new_block = { origin: nool.id, text: tstr }
+nool.kb_open_blocks_request = { space: nool.space, page: nool.id, after: nool.id, blocks: [* nool.kb_new_block] }
+nool.kb_open_blocks_response = {} / { failure: nool.failure }
+
 ; Enter: the text from `caret` on moves to a new block below, which continues a list. `rev` and
 ; `made_rev` are the versions of the two blocks the view shows now, for the `base` of what comes
 ; next.
@@ -1331,13 +1440,16 @@ nool.kb_make_region_response =
   { failure: nool.failure }
 
 ; Stores an image (PNG, JPEG, GIF or WebP) as an artifact and embeds it as a block of its
-; own: `block` itself when empty, else a fresh block right below it. Bytes past the network's
+; own: `block` itself when empty, else a fresh block right below it. In a Typst document it is a
+; file of the page, called by `name`, and the block is `#image("..")`; there it may be any text too,
+; which the block reads (`#let boats = csv("..")`). Bytes past the network's
 ; frame cap are refused (`too-large`) before anything is stored.
 nool.kb_insert_image_request = {
   space: nool.space,
   page: nool.id,
   block: nool.id,
   bytes: bstr .size (1..16777216),
+  ? name: tstr,
 }
 
 nool.kb_insert_image_response =
@@ -1450,6 +1562,27 @@ nool.kb_paste_markdown_response =
   { focus: nool.kb_focus } /
   { failure: nool.failure }
 
+; Markdown, LaTeX, or cells with tabs between them, as the blocks of a Typst document; as a `formula`,
+; what is between its dollars, which is one block, or none if it cannot be read. Changes nothing.
+nool.kb_as_typst_request = { text: tstr .size (1..1048576), formula: bool }
+nool.kb_as_typst_response =
+  { blocks: [* tstr] } /
+  { failure: nool.failure }
+
+; What can be written at `at` in a block of a Typst document, whose text is `text` now: `offers`, the
+; best first, to take the place of what is written from `from` on. `put` is what is written, with
+; `${...}` where something is to be filled in; `kind` is "func", "type", "param", "value", "file",
+; "label", "font" or "syntax", or what a symbol looks like. Few without having `asked`: where a name or an
+; argument begins. `call` is the function whose arguments the place is among, `at` the one that is written.
+; With `is`, instead what is there: `about`.
+nool.kb_offer = { label: tstr, put: tstr, kind: tstr, says: tstr }
+nool.kb_call = { name: tstr, params: [* tstr], ? at: uint32, says: tstr }
+nool.kb_about = { start: uint32, end: uint32, name: tstr, says: tstr }
+nool.kb_look_request = { space: nool.space, page: nool.id, block: nool.id, text: tstr .size (0..1048576), at: uint32, is: bool, asked: bool }
+nool.kb_look_response =
+  { from: uint32, offers: [* nool.kb_offer], ? call: nool.kb_call, ? about: nool.kb_about } /
+  { failure: nool.failure }
+
 ; A comment thread on [start, end): a fresh thread seq whose origin tags an expanding
 ; `comment:<tag hex>` mark.
 nool.kb_add_comment_request = {
@@ -1509,9 +1642,13 @@ nool.kb_create_board_response =
   { board: nool.id } /
   { failure: nool.failure }
 
-; A document (as `kb_create_page`) on `parent`, at (x, y), or unplaced without them.
+; A document (as `kb_create_page`) on `parent`, at (x, y), or unplaced without them. With
+; `typst`, a Typst document; the first one of a space brings a page for its formatting. With
+; `like`, a Typst document that says what that page says, which stays as it is.
 nool.kb_create_doc_request = {
   space: nool.space,
+  ? typst: bool,
+  ? like: nool.id,
   ? parent: nool.id,
   ? x: int32,
   ? y: int32,
@@ -1671,9 +1808,24 @@ nool.cursor_drop_response =
 
 ; -- presence (ephemeral; network only, never touches the CRDT) --
 
+; What a caret at `pos` of version `base` of a block (its origin) stands at: `after:<id>`, the
+; character it is right after, or `before:<id>` at the start of a text. That is where it is
+; whatever others write around it.
+nool.kb_anchor_request = {
+  space: nool.space,
+  origin: nool.id,
+  ? base: uint64,
+  pos: uint32,
+}
+
+nool.kb_anchor_response =
+  { anchor: tstr } /
+  { failure: nool.failure }
+
 ; This editor's presence in the space. `state` is a JSON object the UI defines; the hub
-; requires only a string field `sid`, the session id peers key each other by, and adds its own
-; `at`, `every` and `gone`. Announce every few seconds: the hub puts a state on the space's
+; requires a string field `sid`, the session id peers key each other by, reads the caret of
+; whoever is in a block (`block`: its origin, `caret`: the anchor kb_anchor answered), and adds
+; its own `at`, `every` and `gone`. Announce every few seconds: the hub puts a state on the space's
 ; presence topic when it changed and otherwise as a heartbeat that slows as the space grows,
 ; and takes an editor that stopped announcing for 12 s to have left. Nothing is persisted.
 nool.announce_presence_request = {
@@ -1685,13 +1837,41 @@ nool.announce_presence_response =
   {} /
   { failure: nool.failure }
 
-; The other editors present in the space, at most 256, each state as announced. Each counts
-; until two and a half of its sender's heartbeats pass without one, or it says it has gone.
-; This hub's own editors are not among them.
+; `caret`: where the anchor in the state is now, in UTF-16 units of the block's text; none when
+; the state has no anchor, or what it names has not arrived here yet.
+nool.presence_peer = { state: tstr, ? caret: uint32 }
+
+; The editors present in the space, each state as announced: at most 256 others, and this hub's own
+; (a UI knows itself by its sid). Each counts until two and a half of its sender's heartbeats pass
+; without one, or it says it has gone.
 nool.presence_request = { space: nool.space }
 
 nool.presence_response =
-  { peers: [* tstr] } /
+  { peers: [* nool.presence_peer] } /
+  { failure: nool.failure }
+
+; -- agents --
+
+; AI agents on this computer work in the joined spaces once they are let in, which lasts until they
+; are shut out, over restarts too (rust-lib/src/agents.rs). They start `program` and speak the Model
+; Context Protocol to it. `agents`: those heard of since the hub started, the latest first, each with
+; what it last did. `spaces`: those that are open, with what agents may do in each; that is nothing
+; until the user says otherwise (`agents_let_request`), and is kept.
+nool.agent = { name: tstr, at_ms: uint64, did: tstr }
+nool.agents_may = "nothing" / "read" / "comment" / "edit"
+nool.agents_space = { space: nool.space, may: nool.agents_may }
+nool.agents_request = {}
+nool.agents_response =
+  { on: bool, program: tstr, agents: [* nool.agent], spaces: [* nool.agents_space] }
+
+nool.agents_let_request = { space: nool.space, may: nool.agents_may }
+nool.agents_let_response =
+  {} /
+  { failure: nool.failure }
+
+nool.agents_set_request = { on: bool }
+nool.agents_set_response =
+  {} /
   { failure: nool.failure }
 
 ; -- events --

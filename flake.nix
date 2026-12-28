@@ -46,8 +46,24 @@
           ./rust-lib/Cargo.lock
           ./rust-lib/src
           ./rust-lib/chain
+          ./rust-lib/typeset
+          ./rust-lib/mcp
         ];
       };
+
+      # Its crates with nothing in them: what `deps` below is built of.
+      emptySrc =
+        pkgs:
+        pkgs.runCommand "nool-module-empty" { } ''
+          mkdir -p $out/src $out/chain/src $out/typeset/src $out/mcp/src
+          cp ${./rust-lib/Cargo.toml} $out/Cargo.toml
+          cp ${./rust-lib/Cargo.lock} $out/Cargo.lock
+          cp ${./rust-lib/chain/Cargo.toml} $out/chain/Cargo.toml
+          cp ${./rust-lib/typeset/Cargo.toml} $out/typeset/Cargo.toml
+          cp ${./rust-lib/mcp/Cargo.toml} $out/mcp/Cargo.toml
+          touch $out/src/lib.rs $out/chain/src/lib.rs $out/typeset/src/lib.rs
+          echo 'fn main() {}' | tee $out/typeset/src/main.rs > $out/mcp/src/main.rs
+        '';
     in
     {
       packages = forAllSystems (
@@ -103,7 +119,7 @@
           # through RUSTFLAGS, which reaches every crate cargo links: a dependency's build script,
           # and hashseq's own cdylib (it is a wasm crate too), each of which then fails to link
           # against nool_module's export list. `cargo rustc` gives them to this crate alone.
-          module = built.overrideAttrs (old: {
+          tools = old: {
             # For the C in rust-lib/chain's dependencies.
             nativeBuildInputs = old.nativeBuildInputs ++ [
               pkgs.cmake
@@ -112,18 +128,56 @@
               pkgs.rustPlatform.bindgenHook
             ];
             dontUseCmakeConfigure = true;
+            # Nix seeds each derivation's flags with its own name. bindgen goes by them, and with it
+            # RocksDB and more, which `deps` would build in vain.
+            preBuild = (old.preBuild or "") + ''
+              export BINDGEN_EXTRA_CLANG_ARGS="$(sed 's/-frandom-seed=[^ ]*//g' <<< "$BINDGEN_EXTRA_CLANG_ARGS")"
+            '';
             LBC_ROOT_DIR = circuits.packages.${system}.default;
             RAPIDSNARK_LIB_DIR = rapidsnark.packages.${system}.rapidsnark;
+          };
+          from = "cargo build --release --offline --locked ";
+          # The program that sets Typst pages (rust-lib/src/typesetter.rs starts it), and the one agents
+          # start (rust-lib/src/agents.rs).
+          programs = "${from} -p nool-typeset --bin nool-typeset -p nool-mcp --bin nool-mcp";
+          # Everything it depends on, built: most of the work, and the same until Cargo.lock changes.
+          deps = built.overrideAttrs (old: tools old // {
+            pname = "nool-module-deps";
+            src = emptySrc pkgs;
+            buildPhase = ''
+              ${lib.head (lib.splitString "export RUSTFLAGS" old.buildPhase)}
+              ${from} --lib
+              ${programs}
+              runHook postBuild
+            '';
+            # It names the hub's sources, which would build all of this anew with every change to them.
+            checkPhase = "";
+            doCheck = false;
+            dontFixup = true;
+            installPhase = "cp -R target $out";
+          });
+          module = built.overrideAttrs (old: tools old // {
             buildPhase =
               let
-                from = "cargo build --release --offline --locked ";
                 inherit (pkgs.stdenv.hostPlatform) isLinux;
               in
               assert lib.hasInfix from old.buildPhase;
-              lib.optionalString isLinux linuxSetup
+              ''
+                cp -Rp ${deps} target  # with their times, by which cargo tells what is old
+                chmod -R u+w target
+                rm -rf target/release/build/nool-*  # the empty ones
+              ''
+              + lib.optionalString isLinux linuxSetup
               + builtins.replaceStrings [ from ] [
                 "flags=\"$RUSTFLAGS\"; unset RUSTFLAGS; cargo rustc --lib --release --offline --locked -- $flags ${lib.optionalString isLinux linuxFlags}"
               ] old.buildPhase;
+            postBuild = (old.postBuild or "") + ''
+              unset RUSTFLAGS
+              ${programs}
+            '';
+            postInstall = (old.postInstall or "") + ''
+              install -D -m 0755 -t $out/bin target/release/nool-typeset target/release/nool-mcp
+            '';
           });
         in
         {

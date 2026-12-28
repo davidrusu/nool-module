@@ -11,7 +11,7 @@ use std::sync::Arc;
 use hashseq::encoding::{FRONTIER_TAG, decode_frontier};
 use hashseq::hash_node::{Op, Payload};
 use hashseq::value::{KIND_KV, KIND_SEQ, Value, object_id};
-use hashseq::{HashNode, HashWeb, Id};
+use hashseq::{Clock, HashNode, HashWeb, Id};
 
 use crate::error::{HubError, HubResult, core_id, wire_id, wire_idx};
 use crate::generated::nool_module_types::nool as t;
@@ -97,9 +97,21 @@ fn under(nodes: Vec<(Id, HashNode)>, origin: Id, tips: impl Iterator<Item = Id>)
     want.is_empty().then_some(out)
 }
 
+/// What a block said as of `tips`, if they are held.
+pub(crate) fn text_at(web: &HashWeb, block: &Id, tips: &Clock) -> Option<String> {
+    let seq = web.seq(block)?;
+    let nodes = under(seq.nodes_in_apply_order().collect(), seq.origin(), tips.0.iter().copied())?;
+    let mut at = HashWeb::new();
+    at.create_seq(seq.origin());
+    for (id, node) in nodes {
+        at.apply_to_with_id(*block, id, node).ok()?;
+    }
+    Some(kb::text_of(&at, block))
+}
+
 /// A store with the document as of `version`, and nothing else but the titles of the pages it
 /// links to, which are today's.
-fn web_at(web: &HashWeb, version: &Id) -> HubResult<HashWeb> {
+pub(crate) fn web_at(web: &HashWeb, version: &Id) -> HubResult<HashWeb> {
     let missing = || HubError::not_found("this version is still arriving");
     let Some(Value::Bytes(frame)) = web.resolve(version) else { return Err(missing()) };
     let clock = decode_frontier(&frame).map_err(|e| HubError::failed(format!("not a version: {e:?}")))?;
@@ -483,7 +495,7 @@ fn tokens(s: &str) -> Vec<&str> {
 const WORDS_MAX: usize = 4_000_000;
 
 /// The words two texts share and do not.
-fn words(old: &str, new: &str) -> Vec<t::KbChangePart> {
+pub(crate) fn words(old: &str, new: &str) -> Vec<t::KbChangePart> {
     use t::KbChangePart_Op as P;
     let (a, b) = (tokens(old), tokens(new));
     let head = a.iter().zip(&b).take_while(|(x, y)| x == y).count();

@@ -30,6 +30,8 @@ use crate::space::SpaceState;
 pub(crate) enum Scope {
     Page(Id),
     Canvas,
+    /// What an agent did on a page: its own to undo, and nobody else's.
+    Agent(u64, Id),
 }
 
 /// What kind of step it is, for those that go together.
@@ -334,7 +336,7 @@ pub(crate) fn undo(sp: &mut SpaceState, scope: Scope, redo: bool, along: bool) -
 
 fn blocks(sp: &SpaceState, scope: Scope) -> Vec<Id> {
     match scope {
-        Scope::Page(page) => kb::page_blocks(&sp.web, &page).map_or_else(|_| Vec::new(), |p| p.leaves.iter().map(|l| core_id(&l.block.obj)).collect()),
+        Scope::Page(page) | Scope::Agent(_, page) => kb::page_blocks(&sp.web, &page).map_or_else(|_| Vec::new(), |p| p.leaves.iter().map(|l| core_id(&l.block.obj)).collect()),
         Scope::Canvas => Vec::new(),
     }
 }
@@ -531,7 +533,7 @@ impl Back {
     fn in_use(&self, sp: &SpaceState, scope: Scope, obj: &Id) -> bool {
         if let Some(s) = sp.web.seq(obj) {
             let alone = match scope {
-                Scope::Page(page) => kb::page_blocks(&sp.web, &page).is_ok_and(|p| p.leaves.len() <= 1),
+                Scope::Page(page) | Scope::Agent(_, page) => kb::page_blocks(&sp.web, &page).is_ok_and(|p| p.leaves.len() <= 1),
                 Scope::Canvas => false,
             };
             return !s.is_empty() || alone;

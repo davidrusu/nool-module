@@ -7,6 +7,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
+use nool_typeset::Says;
 use hashseq::placement::PlacementRegister;
 use hashseq::value::{KIND_KV, KIND_SEQ, TOMBSTONE, Value, object_id};
 use hashseq::{HashKv, HashWeb, Id};
@@ -139,8 +140,7 @@ fn slots(web: &HashWeb, body: &Id) -> HashMap<Id, Id> {
     let mut queue = VecDeque::from([*body]);
     while let Some(container) = queue.pop_front() {
         let Some(seq) = web.seq(&object_id(KIND_SEQ, &container)) else { continue };
-        for i in 0..seq.len() {
-            let Some(atom) = seq.id_at(i) else { continue };
+        for &atom in seq.iter_ids() {
             let Some(origin) = seq.payload_of(&atom).filter(|p| *p != mark && p != body) else { continue };
             home.insert(atom, container);
             found.entry(origin).or_default().push(atom);
@@ -237,8 +237,7 @@ fn shown(web: &HashWeb, node: &Id, depth: usize, slots: &HashMap<Id, Id>, seen: 
         return out; // the body is depth 1 here
     }
     let Some(seq) = web.seq(&object_id(KIND_SEQ, node)) else { return out };
-    for raw_idx in 0..seq.len() {
-        let Some(atom) = seq.id_at(raw_idx) else { continue };
+    for (raw_idx, &atom) in seq.iter_ids().enumerate() {
         let Some(origin) = seq.payload_of(&atom) else { continue };
         if slots.get(&origin) != Some(&atom) || !seen.insert(origin) {
             continue;
@@ -324,7 +323,7 @@ pub(crate) fn sniff_image(b: &[u8]) -> Option<&'static str> {
 pub(crate) fn table_cells(web: &HashWeb, table_origin: &Id) -> Vec<Vec<Id>> {
     let payloads = |origin: &Id| -> Vec<Id> {
         let Some(seq) = web.seq(&object_id(KIND_SEQ, origin)) else { return Vec::new() };
-        (0..seq.len()).filter_map(|i| seq.id_at(i).and_then(|id| seq.payload_of(&id))).collect()
+        seq.iter_ids().filter_map(|id| seq.payload_of(id)).collect()
     };
     let rows = payloads(table_origin);
     let Some(first) = rows.first() else { return Vec::new() };
@@ -414,8 +413,8 @@ fn embeds_of(web: &HashWeb, obj: &Id) -> Vec<t::KbEmbed> {
     };
     let mut out = Vec::new();
     let mut at16 = 0;
-    for (i, c) in seq.iter().enumerate() {
-        if let Some(payload) = seq.id_at(i).and_then(|id| seq.payload_of(&id)) {
+    for (id, c) in seq.iter_ids().zip(seq.iter()) {
+        if c == crate::md::ATOM && let Some(payload) = seq.payload_of(id) {
             out.push(embed(web, at16, payload));
         }
         at16 += c.len_utf16();
@@ -441,15 +440,15 @@ fn leaf(
     web: &HashWeb,
     kv: &HashKv,
     c: &Shown,
-    number: u32,
 ) -> t::KbLeaf {
     let obj = object_id(KIND_SEQ, &c.origin);
+    let spans = web.seq(&obj).map(|s| marked_spans(web, s)).unwrap_or_default();
     t::KbLeaf {
         block: block(c),
-        kind: leaf_kind(web, kv, &c.origin),
-        number,
+        kind: own_kind(web, kv, &c.origin).or_else(|| old_kind(&spans)).unwrap_or_default(),
+        number: 0, // `wire_tree`
         text: text_of(web, &obj),
-        spans: web.seq(&obj).map(|s| marked_spans(web, s)).unwrap_or_default(),
+        spans,
         embeds: embeds_of(web, &obj),
         rev: 0, // `kb_edit::number_versions`, for a view
     }
@@ -462,16 +461,20 @@ pub(crate) const CODE: &str = "lang:";
 
 /// What a block is: its kind, or, from before 0.10.1, a mark on the text it was made with.
 fn leaf_kind(web: &HashWeb, kv: &HashKv, origin: &Id) -> String {
-    let kind = strings_of(web, kv, &format!("blockKind:{}", hex::encode(origin.0))).into_iter().next();
-    kind.or_else(|| {
-        let spans = marked_spans(web, web.seq(&object_id(KIND_SEQ, origin))?);
-        spans.iter().flat_map(|s| &s.marks).find_map(|m| match m.kind.as_str() {
-            "eqblock" => Some(EQUATION.into()),
-            "codeblock" => Some(CODE.into()),
-            _ => None,
-        })
+    let old = || old_kind(&marked_spans(web, web.seq(&object_id(KIND_SEQ, origin))?));
+    own_kind(web, kv, origin).or_else(old).unwrap_or_default()
+}
+
+fn own_kind(web: &HashWeb, kv: &HashKv, origin: &Id) -> Option<String> {
+    strings_of(web, kv, &format!("blockKind:{}", hex::encode(origin.0))).into_iter().next()
+}
+
+fn old_kind(spans: &[t::Span]) -> Option<String> {
+    spans.iter().flat_map(|s| &s.marks).find_map(|m| match m.kind.as_str() {
+        "eqblock" => Some(EQUATION.into()),
+        "codeblock" => Some(CODE.into()),
+        _ => None,
     })
-    .unwrap_or_default()
 }
 
 /// A list item's kind: `bullet` or `number`, then `:<level>` when nested (the top level is 0)
@@ -531,8 +534,9 @@ impl Ordinals {
     }
 }
 
-/// kb.js renderNodeInto: the layout subtree under `node_origin`.
-fn wire_tree(web: &HashWeb, kv: &HashKv, tree: &[Shown]) -> Vec<t::KbNode> {
+/// kb.js renderNodeInto: the layout subtree under `node_origin`. Its blocks are the next of
+/// `leaves` after `at`, and are numbered.
+fn wire_tree(tree: &[Shown], leaves: &mut [t::KbLeaf], at: &mut usize) -> Vec<t::KbNode> {
     let mut ordinals = Ordinals::default();
     tree.iter()
         .map(|c| match &c.children {
@@ -540,12 +544,14 @@ fn wire_tree(web: &HashWeb, kv: &HashKv, tree: &[Shown]) -> Vec<t::KbNode> {
                 ordinals = Ordinals::default();
                 t::KbNode::MapChildrenContainer(t::KbNode_MapChildrenContainer {
                     container: block(c),
-                    children: wire_tree(web, kv, children),
+                    children: wire_tree(children, leaves, at),
                 })
             }
             None => {
-                let number = ordinals.next(&leaf_kind(web, kv, &c.origin));
-                t::KbNode::MapLeaf(t::KbNode_MapLeaf { leaf: leaf(web, kv, c, number) })
+                let leaf = &mut leaves[*at];
+                leaf.number = ordinals.next(&leaf.kind);
+                *at += 1;
+                t::KbNode::MapLeaf(t::KbNode_MapLeaf { leaf: wire_idx(*at - 1) })
             }
         })
         .collect()
@@ -562,13 +568,14 @@ pub(crate) fn page_blocks(web: &HashWeb, page_obj: &Id) -> HubResult<t::KbPageRe
     let mut tree = Vec::new();
     if let Some(body_origin) = body_origin {
         let shown = layout(web, &body_origin);
-        leaves = leaves_of(&shown).into_iter().map(|c| leaf(web, kv, c, 0)).collect();
-        tree = wire_tree(web, kv, &shown);
+        leaves = leaves_of(&shown).into_iter().map(|c| leaf(web, kv, c)).collect();
+        tree = wire_tree(&shown, &mut leaves, &mut 0);
     }
 
     Ok(t::KbPageRender {
         title: titles.first().cloned().unwrap_or_default(),
         title_conflict: if titles.len() > 1 { titles } else { Vec::new() },
+        kind: page_kind(web, page_obj),
         body_origin: body_origin.map(|o| wire_id(&o)),
         body_obj: body_origin.map(|o| wire_id(&object_id(KIND_SEQ, &o))),
         leaves,
@@ -880,6 +887,7 @@ pub(crate) fn page_tree_as_of(web: &HashWeb, committed: &HashMap<Id, Arc<AsOf>>)
             atom: n.child.as_ref().map(|c| wire_id(&c.atom)),
             list_obj: n.child.as_ref().map(|c| wire_id(&c.list_obj)),
             raw_idx: n.child.as_ref().map(|c| wire_idx(c.raw_idx)),
+            kind: page_kind(web, &n.obj).unwrap_or_default(),
         })
         .collect()
 }
@@ -986,6 +994,82 @@ pub(crate) fn with_children(tree: &[TreeNode]) -> HashSet<Id> {
     tree.iter().filter_map(|n| n.parent).collect()
 }
 
+/// The kind of a page that is a Typst document, and of one that all of those start with.
+pub(crate) const TYPST: &str = "typst";
+pub(crate) const FORMATTING: &str = "formatting";
+
+pub(crate) fn page_kind(web: &HashWeb, page: &Id) -> Option<String> {
+    strings_of(web, web.kv(page)?, "kind").into_iter().next()
+}
+
+/// A block of a Typst document.
+pub(crate) struct Source {
+    pub obj: Id,
+    pub text: String,
+    /// How many seconds it may run: its kind is `typst:<seconds>` when they are not the usual.
+    pub limit: u32,
+}
+
+/// The blocks of a page, in order.
+pub(crate) fn source(web: &HashWeb, page: &Id) -> Vec<Source> {
+    let shown = body_origin_of(web, page).map(|body| layout(web, &body)).unwrap_or_default();
+    let kv = web.kv(page);
+    let source = |c: &Shown| {
+        let obj = object_id(KIND_SEQ, &c.origin);
+        let limit = kv.and_then(|kv| own_kind(web, kv, &c.origin)?.strip_prefix("typst:")?.parse().ok());
+        Source { obj, text: text_of(web, &obj), limit: limit.unwrap_or(3).clamp(1, 60) }
+    };
+    leaves_of(&shown).into_iter().map(source).collect()
+}
+
+/// A file of a page is kept on it under its name after this.
+pub(crate) const FILE: &str = "file:";
+
+/// The files the page can read, by name: its own, those of the formatting, and any its blocks
+/// call by name from the page they were copied from.
+pub(crate) fn files(web: &HashWeb, page: &Id, blocks: &[Source]) -> BTreeMap<String, Id> {
+    let one = |kv: &HashKv, key: &Id| match kv.read_id(key) {
+        hashseq::hashkv::Read::Absent => None,
+        hashseq::hashkv::Read::One(v) => Some(v),
+        hashseq::hashkv::Read::Conflict(vs) => vs.first().copied(),
+    };
+    let mut files = BTreeMap::new();
+    let tree = tree_walk(web);
+    let formatting = tree.iter().filter(|n| page_kind(web, &n.obj).as_deref() == Some(FORMATTING)).map(|n| n.obj);
+    for kv in [*page].into_iter().chain(formatting).filter_map(|p| web.kv(&p)) {
+        for key in kv.keys() {
+            if let Some(Value::String(name)) = web.resolve(key).or_else(|| kv.resolve(key))
+                && let (Some(name), Some(artifact)) = (name.strip_prefix(FILE), one(kv, key))
+            {
+                files.entry(name.to_string()).or_insert(artifact);
+            }
+        }
+    }
+    for name in blocks.iter().flat_map(|b| b.text.split('"')).filter(|n| n.contains('.') && n.len() < 100) {
+        if !files.contains_key(name) {
+            let key = Value::String(format!("{FILE}{name}")).value_id();
+            let found = tree.iter().find_map(|n| one(web.kv(&n.obj)?, &key));
+            files.extend(found.map(|a| (name.to_string(), a)));
+        }
+    }
+    files
+}
+
+/// What every Typst document of the space starts with.
+pub(crate) fn formatting(web: &HashWeb) -> String {
+    let pages = tree_walk(web).into_iter().filter(|n| page_kind(web, &n.obj).as_deref() == Some(FORMATTING));
+    pages.flat_map(|n| source(web, &n.obj)).map(|b| b.text).collect::<Vec<_>>().join("\n\n")
+}
+
+/// A name for what a Typst document is set from. A file's name says what is in it.
+fn set_name(web: &HashWeb, page: &Id, formatting: &str) -> String {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::hash::DefaultHasher::new();
+    formatting.hash(&mut h);
+    source(web, page).iter().for_each(|b| (&b.text, b.limit).hash(&mut h));
+    format!("{:016x}", h.finish())
+}
+
 /// Whether `obj` is a board: the root, a page marked one, or a page with subpages.
 pub(crate) fn is_board(web: &HashWeb, parents: &HashSet<Id>, obj: &Id) -> bool {
     *obj == ws_obj() || parents.contains(obj) || marked_board(web, obj)
@@ -1059,6 +1143,9 @@ fn outline_leaf(web: &HashWeb, kv: &HashKv, origin: &Id) -> Vec<t::KbOutlineLine
     use t::KbOutlineLine_Kind as K;
     let obj = object_id(KIND_SEQ, origin);
     let full = text_of(web, &obj);
+    if strings_of(web, kv, "kind").first().is_some_and(|k| k == TYPST) {
+        return outline_typst(kv, &full);
+    }
     let mut out = Vec::new();
     let raw = if full.contains('\u{FFFC}') { read_as_text(web, &obj) } else { full.clone() };
     let line = raw.trim();
@@ -1087,6 +1174,24 @@ fn outline_leaf(web: &HashWeb, kv: &HashKv, origin: &Id) -> Vec<t::KbOutlineLine
         }));
     }
     out
+}
+
+fn outline_typst(kv: &HashKv, text: &str) -> Vec<t::KbOutlineLine> {
+    use t::KbOutlineLine_Kind as K;
+    let line = |kind: K, text: &str| t::KbOutlineLine { kind, text: clipped(text), artifact: None, children: None };
+    let picture = |name: String| match kv.read(&Value::String(format!("{FILE}{name}"))) {
+        hashseq::hashkv::Read::One(a) => t::KbOutlineLine { artifact: Some(wire_id(&a)), ..line(K::Img, "") },
+        _ => line(K::P, &name),
+    };
+    let lines = nool_typeset::says(text).into_iter().map(|s| match s {
+        Says::Heading(1, s) => line(K::H1, &s),
+        Says::Heading(_, s) => line(K::H2, &s),
+        Says::Item(s) => line(K::Li, &s),
+        Says::Text(s) => line(K::P, &s),
+        Says::Code(s) => line(K::Code, &s),
+        Says::Picture(name) => picture(name),
+    });
+    lines.collect()
 }
 
 /// The outline of the layout `nodes`, at most `room` lines tall; the body is
@@ -1215,6 +1320,7 @@ pub(crate) fn canvas_as_of(web: &HashWeb, committed: &HashMap<Id, Arc<AsOf>>) ->
 
     let mut refs = boards_showing(web, &tree, &parents);
 
+    let before = std::cell::LazyCell::new(|| formatting(web));
     // The i-th card of each board, for auto-layout; unplaced roots continue the root's count.
     let mut index: HashMap<Id, usize> = HashMap::new();
     tree.iter()
@@ -1229,6 +1335,8 @@ pub(crate) fn canvas_as_of(web: &HashWeb, committed: &HashMap<Id, Arc<AsOf>>) ->
             let (mut outline, mut blocks, comments) =
                 if body { page_summary(web, &n.obj) } else { (Vec::new(), 0, 0) };
             let mut title = n.title();
+            let set = (page_kind(web, &n.obj).as_deref() == Some(TYPST) && !committed.contains_key(&n.obj))
+                .then(|| set_name(web, &n.obj, &before));
             if let Some(s) = committed.get(&n.obj) {
                 (title, outline, blocks) = (s.card.title.clone(), s.card.outline.clone(), s.card.blocks);
             }
@@ -1256,6 +1364,7 @@ pub(crate) fn canvas_as_of(web: &HashWeb, committed: &HashMap<Id, Arc<AsOf>>) ->
                 outline,
                 blocks,
                 comments,
+                set,
             }
         })
         .collect()

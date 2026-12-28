@@ -183,7 +183,7 @@ fn delimited(rest: &str, prev: Option<char>) -> Option<(&str, usize, &'static st
 }
 
 /// `[text](url)` at the start of `rest`: (text, url, bytes used).
-fn link(rest: &str) -> Option<(&str, &str, usize)> {
+pub(crate) fn link(rest: &str) -> Option<(&str, &str, usize)> {
     let body = rest.strip_prefix('[')?;
     let window = &body[..floor_char_boundary(body, SEARCH_WINDOW)];
     let rb = window.find(']')?;

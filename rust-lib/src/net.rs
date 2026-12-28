@@ -23,40 +23,12 @@ use logos_sdk::failure::Failure;
 use logos_sdk::runtime_control::logos::runtime_control::ProviderRequirementCardinality;
 use logos_sdk::typed::{BoundedBytes, BoundedText};
 
+use crate::cipher::{self, Cipher, Stream};
 use crate::generated::delivery_module_client::Client;
 use crate::generated::delivery_module_types::delivery as dt;
 use crate::generated::delivery_route;
 use crate::generated::nool_module_types::nool as t;
 use crate::hub::Shared;
-
-/// The topic scheme, in one place: a space's frames, and its presence (ephemeral editor state
-/// that must never mix with CRDT frames, so the two suffixes keep the decode paths apart).
-///
-/// The number goes up when ops change: replicas that read each other's ops differently must not
-/// hear each other. 2: a remove names one element.
-const TOPIC_PREFIX: &str = "/nool/2/";
-
-pub(crate) fn proto_topic(space: &str) -> String {
-    format!("{TOPIC_PREFIX}{space}/proto")
-}
-
-pub(crate) fn presence_topic(space: &str) -> String {
-    format!("{TOPIC_PREFIX}{space}/presence")
-}
-
-pub(crate) enum Topic<'a> {
-    Proto(&'a str),
-    Presence(&'a str),
-}
-
-pub(crate) fn parse_topic(topic: &str) -> Option<Topic<'_>> {
-    let rest = topic.strip_prefix(TOPIC_PREFIX)?;
-    if let Some(space) = rest.strip_suffix("/proto") {
-        Some(Topic::Proto(space))
-    } else {
-        rest.strip_suffix("/presence").map(Topic::Presence)
-    }
-}
 
 /// Relay rejects large payloads. Until delivery answers its own `max-message-size`, frames past
 /// this stay local (persisted and re-emitted to local peers, not networked).
@@ -137,13 +109,13 @@ impl NetView {
 pub(crate) enum NetCmd {
     /// Put a frame on a space's topic. `answer`: the range it is part of an answer for
     /// (`SpaceState::answer_queued`).
-    Send { space: String, topic: String, payload: Vec<u8>, answer: Option<crate::sync::Range> },
+    Send { space: String, frame: Vec<u8>, answer: Option<crate::sync::Range> },
     /// Send the space's pending authored deltas (`Shared::take_net_frames`), coalesced.
     Flush(String),
     /// Subscribe a space's topics and say hello (when frames flow).
     Join(String),
     /// Send a space's last presence packets and unsubscribe its topics.
-    Leave(String, Vec<Vec<u8>>),
+    Leave(String, Option<Arc<Cipher>>, Vec<Vec<u8>>),
     /// Subscribe every joined space and say hello in each: the node came up, or unmuted.
     Resync,
     /// The route to delivery with this generation ended.
@@ -234,6 +206,7 @@ impl Worker {
         if self.last_persist.elapsed() >= PERSIST_EVERY {
             self.last_persist = Instant::now();
             self.shared.persist_dirty();
+            self.shared.agents.tick(&self.shared);
         }
         self.refresh_if_due();
         if self.link.is_none()
@@ -260,11 +233,8 @@ impl Worker {
 
     fn handle(&mut self, cmd: NetCmd) {
         match cmd {
-            NetCmd::Send { space, topic, payload, answer } => {
-                // Sealed as it goes out, off every caller's thread.
-                if let Some(payload) = self.shared.sealed(&space, payload) {
-                    self.send(&space, &topic, payload, false, true);
-                }
+            NetCmd::Send { space, frame, answer } => {
+                self.send_frame(&space, frame);
                 if let Some(range) = answer {
                     self.shared.answer_sent(&space, range);
                 }
@@ -285,9 +255,10 @@ impl Worker {
                     self.shared.arrived(&space);
                 }
             }
-            NetCmd::Leave(space, byes) => {
-                self.presence(byes.into_iter().map(|p| (space.clone(), p)).collect());
-                self.unsubscribe(&space);
+            NetCmd::Leave(space, cipher, byes) => {
+                let Some(cipher) = cipher else { return };
+                byes.into_iter().for_each(|p| self.send(&space, &cipher, Stream::Presence, &p));
+                self.unsubscribe(&cipher);
             }
             NetCmd::Resync => {
                 if self.shared.net_active() {
@@ -366,9 +337,23 @@ impl Worker {
         }
     }
 
-    fn send(&self, space: &str, topic: &str, payload: Vec<u8>, ephemeral: bool, counted: bool) {
+    /// Signed and encrypted as it goes out, off every caller's thread.
+    fn send_frame(&self, space: &str, frame: Vec<u8>) {
+        let Some(cipher) = self.shared.cipher(space) else { return };
+        if let Some(frame) = self.shared.sealed(space, frame) {
+            self.send(space, &cipher, Stream::Frames, &frame);
+        }
+    }
+
+    /// The one way out to the network, and always encrypted.
+    fn send(&self, space: &str, cipher: &Cipher, stream: Stream, frame: &[u8]) {
         let Some(link) = &self.link else { return };
-        let Some(req) = send_request(topic, payload, ephemeral) else { return };
+        let topic = cipher.topic(stream);
+        let payload = match cipher.encrypt(stream, frame) {
+            Ok(p) => p,
+            Err(e) => return eprintln!("nool_module: a frame for {space:?} is not sent: {e:?}"),
+        };
+        let Some(req) = send_request(topic, payload, stream == Stream::Presence) else { return };
         // Delivery holds 50 sends until the network confirms them, and refuses more meanwhile.
         // A refused frame is lost (found live: 165 of an answer's 740), so wait for room: this
         // thread only sends, and the queue drains within seconds.
@@ -387,8 +372,8 @@ impl Worker {
             }
         };
         if let Some(why) = failed {
-            eprintln!("nool_module: send on {topic} failed: {why}");
-            if counted {
+            eprintln!("nool_module: a send for {space:?} failed: {why}");
+            if stream == Stream::Frames {
                 self.shared.count_send_failure(space);
             }
         }
@@ -398,11 +383,8 @@ impl Worker {
     fn flush(&mut self, space: &str) {
         self.flush_due.remove(space);
         self.last_flush.insert(space.to_string(), Instant::now());
-        let topic = proto_topic(space);
         for frame in self.shared.take_net_frames(space) {
-            if let Some(frame) = self.shared.sealed(space, frame) {
-                self.send(space, &topic, frame, false, true);
-            }
+            self.send_frame(space, frame);
         }
     }
 
@@ -422,14 +404,16 @@ impl Worker {
 
     fn presence(&self, packets: Vec<(String, Vec<u8>)>) {
         for (space, packet) in packets {
-            self.send(&space, &presence_topic(&space), packet, true, false);
+            if let Some(cipher) = self.shared.cipher(&space) {
+                self.send(&space, &cipher, Stream::Presence, &packet);
+            }
         }
     }
 
     fn subscribe(&self, space: &str) {
-        let Some(link) = &self.link else { return };
-        for topic in [proto_topic(space), presence_topic(space)] {
-            let Some(content_topic) = content_topic(&topic) else { continue };
+        let (Some(link), Some(cipher)) = (&self.link, self.shared.cipher(space)) else { return };
+        for topic in [Stream::Frames, Stream::Presence].map(|s| cipher.topic(s)) {
+            let Some(content_topic) = content_topic(topic) else { continue };
             match link.client.subscribe(&dt::SubscribeRequest { content_topic }) {
                 Ok(dt::SubscribeResponse::Map(_)) => {}
                 Ok(dt::SubscribeResponse::MapFailure(f)) => {
@@ -440,10 +424,10 @@ impl Worker {
         }
     }
 
-    fn unsubscribe(&self, space: &str) {
+    fn unsubscribe(&self, cipher: &Cipher) {
         let Some(link) = &self.link else { return };
-        for topic in [proto_topic(space), presence_topic(space)] {
-            let Some(content_topic) = content_topic(&topic) else { continue };
+        for topic in [Stream::Frames, Stream::Presence].map(|s| cipher.topic(s)) {
+            let Some(content_topic) = content_topic(topic) else { continue };
             match link.client.unsubscribe(&dt::UnsubscribeRequest { content_topic }) {
                 Ok(dt::UnsubscribeResponse::Map(_)) => {}
                 Ok(dt::UnsubscribeResponse::MapFailure(f)) => {
@@ -531,7 +515,7 @@ fn open_link(
     };
     let max_frame = match client.node_info(&dt::NodeInfoRequest { field: dt::NodeInfoId::MaxMessageSize }) {
         Ok(dt::NodeInfoResponse::MapFieldValue(v)) => parse_size(v.value.as_str())
-            .map(|n| n.saturating_sub(ENVELOPE_ROOM + crate::access::SEAL).min(DELIVERY_MAX_PAYLOAD))
+            .map(|n| n.saturating_sub(ENVELOPE_ROOM + crate::access::SEAL + cipher::OVERHEAD).min(DELIVERY_MAX_PAYLOAD))
             .filter(|&n| n > 0)
             .unwrap_or(DEFAULT_MAX_FRAME),
         _ => DEFAULT_MAX_FRAME,

@@ -15,6 +15,7 @@ crate-type = ["cdylib", "rlib"]
 # Standalone crate: keeps cargo from adopting hashseq's manifest two levels up.
 [workspace]
 resolver = "3"
+members = ["mcp"]
 
 # The SDK catches a panic at every entry and reports the instance failed; that needs unwinding
 # (MODULE-KIT §6). An abort would end the host process with no report.
@@ -35,8 +36,12 @@ hex = "0.4"
 blake3 = "1.8"
 # Fresh origins for the objects kb gestures create (already in the graph via the SDK).
 getrandom = "0.2"
+# What a space sends is encrypted (cipher.rs).
+chacha20poly1305 = "0.10"
 # Editor lists on Logos Blockchain, by λSQL.
 nool-chain = { path = "chain" }
+# Pages as Typst documents.
+nool-typeset = { path = "typeset" }
 # Hash-based signatures (FIPS 205) for the frames of spaces with an editor list.
 fips205 = { version = "0.5", default-features = false, features = ["default-rng", "slh-dsa-sha2-128f"] }
 

@@ -90,10 +90,10 @@ fn a_board_that_went_inside() {
         set_title(&mut sp, &b, t, None).unwrap();
         b
     });
-    reparent(&mut sp, &page, &outer, 0, 0, &ANN).unwrap();
-    reparent(&mut sp, &inner, &page, 0, 0, &ANN).unwrap();
+    reparent(&mut sp, &page, &outer, Some((0, 0)), &ANN).unwrap();
+    reparent(&mut sp, &inner, &page, Some((0, 0)), &ANN).unwrap();
     delete_page(&mut sp, &page, &ANN).unwrap();
-    reparent(&mut sp, &outer, &inner, 0, 0, &ANN).unwrap();
+    reparent(&mut sp, &outer, &inner, Some((0, 0)), &ANN).unwrap();
     put_back(&mut sp, &page, &ANN).unwrap();
     assert_eq!(listed(&sp), ["/page", "page/inner", "inner/outer"]);
 }

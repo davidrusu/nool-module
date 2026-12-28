@@ -1,0 +1,105 @@
+//! A page set by a process that may end at any time.
+
+use std::collections::HashMap;
+use std::time::{Duration, Instant};
+
+use nool_typeset::process::Page;
+use nool_typeset::{Block, Drawn, Screen, What};
+
+struct Asked(Page);
+
+impl Asked {
+    fn new() -> Self {
+        Asked(Page::new(env!("CARGO_BIN_EXE_nool-typeset").into()))
+    }
+
+    /// What comes of it in the end.
+    fn set(&mut self, texts: &[&str], limit: Duration) -> Vec<Drawn> {
+        let screen = Screen { width: 480.0, ink: "#222222".into(), scale: 2.0 };
+        let blocks: Vec<Block> = texts.iter().map(|text| Block { text, limit, written: None }).collect();
+        for _ in 0..200 {
+            let (drawn, wrong, _) = self.0.set(&screen, "", &blocks, &HashMap::new(), Duration::from_millis(300));
+            assert!(wrong.is_empty(), "{wrong:?}");
+            if !drawn.iter().any(|d| d.waits) {
+                return drawn;
+            }
+        }
+        panic!("it never settles");
+    }
+}
+
+const LONG: Duration = Duration::from_secs(20);
+
+fn wrong(d: &Drawn) -> &str {
+    d.mistakes.first().map_or("", |m| &m.what)
+}
+
+#[test]
+fn what_never_ends_is_ended() {
+    let mut page = Asked::new();
+    let endless = "#for i in range(4000) { for j in range(4000) { for k in range(4000) { let x = i + j + k } } }";
+    let (texts, limit) = (["#let n = 3", endless, "#n"], Duration::from_secs(1));
+    let d = page.set(&texts, limit);
+    assert!(wrong(&d[1]) == "takes longer than 1 s" && d[2].picture.is_some(), "{d:?}");
+    let first = page.0.id().unwrap();
+    // Left alone it ends, and with it what went on in it.
+    std::thread::sleep(Duration::from_secs(4));
+    let t = Instant::now();
+    let d = page.set(&["#let n = 4", endless, "#n"][..1], limit);
+    assert!(d[0].mistakes.is_empty() && page.0.id() != Some(first));
+    // What is known to fail is not tried again by the next.
+    let d = page.set(&texts, limit);
+    assert!(wrong(&d[1]) == "takes longer than 1 s", "{d:?}");
+    drop(page);
+    println!("{:?}", t.elapsed());
+}
+
+#[test]
+fn too_much_memory_is_not_had() {
+    let mut page = Asked::new();
+    // It would be 32 GB; it ends before it has any of that.
+    let d = page.set(&["#let n = 3\nabove", "#let all = \"0123456789abcdef\" * 2147483648", "#n below"], LONG);
+    assert_eq!(wrong(&d[1]), "takes too much memory", "{d:?}");
+    assert!(d[0].picture.is_some() && d[2].picture.is_some());
+    // Known, until it is another.
+    let first = page.0.id();
+    page.set(&["#let n = 3\nabove", "#let all = \"0123456789abcdef\" * 2147483648", "#n at the end"], LONG);
+    assert_eq!(page.0.id(), first);
+    let d = page.set(&["#let n = 3\nabove", "#let all = \"0\" * 3", "#n below"], LONG);
+    assert!(d.iter().all(|d| d.mistakes.is_empty()));
+}
+
+#[test]
+fn one_that_was_killed_is_followed_by_another() {
+    let mut page = Asked::new();
+    let a = page.set(&["#let n = 3", "#n"], LONG);
+    let first = page.0.id().unwrap();
+    assert!(std::process::Command::new("kill").args(["-9", &first.to_string()]).status().unwrap().success());
+    let b = page.set(&["#let n = 3", "#n"], LONG);
+    assert!(page.0.id() != Some(first) && a[1].picture.as_ref().unwrap().name == b[1].picture.as_ref().unwrap().name);
+    let mut none = Page::new("/nowhere/nool-typeset".into());
+    let screen = Screen { width: 480.0, ink: "#222222".into(), scale: 2.0 };
+    let (_, wrong, _) = none.set(&screen, "", &[Block { text: "a", limit: LONG, written: None }], &HashMap::new(), LONG);
+    assert!(wrong[0].what.starts_with("Typst cannot be run"));
+}
+
+#[test]
+fn a_page_is_asked_about_while_it_is_set() {
+    let mut page = Asked::new();
+    let line = page.0.line();
+    let look = |text: &str| line.look(1, text, text.len(), What::Next { asked: false }).offers.first().map(|o| o.label.clone());
+    assert_eq!(look("#rec"), None, "there is none yet");
+    page.set(&["#let many = 3", "a"], LONG);
+    let busy = std::thread::spawn(move || {
+        page.set(&["#let many = 3", "#for i in range(2000000) { let x = calc.sin(i) }"], Duration::from_secs(2));
+        page
+    });
+    std::thread::sleep(Duration::from_millis(100));
+    for text in ["#man", "#(many + ma", "#rec", "#circ"] {
+        let t = Instant::now();
+        assert!(look(text).is_some());
+        assert!(t.elapsed() < Duration::from_millis(150) && !busy.is_finished(), "{:?}", t.elapsed());
+    }
+    drop(busy.join().unwrap());
+    assert_eq!(look("#rec"), None, "it is gone");
+}

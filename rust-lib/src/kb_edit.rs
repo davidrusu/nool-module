@@ -23,7 +23,7 @@ use hashseq::{HashSeq, Id};
 use crate::error::{HubError, HubResult, core_id};
 use crate::generated::nool_module_types::nool as t;
 use crate::space::SpaceState;
-use crate::{doc, kb, md, version};
+use crate::{doc, kb, md, to_typst, version};
 
 /// Where the caret goes after a gesture: a block's seq object and a UTF-16 offset.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -338,10 +338,10 @@ struct PageView {
     tree: Vec<Node>,
 }
 
-fn node_of(n: &t::KbNode) -> Node {
+fn node_of(n: &t::KbNode, leaves: &[t::KbLeaf]) -> Node {
     let (b, children) = match n {
-        t::KbNode::MapLeaf(l) => (&l.leaf.block, None),
-        t::KbNode::MapChildrenContainer(c) => (&c.container, Some(c.children.iter().map(node_of).collect())),
+        t::KbNode::MapLeaf(l) => (&leaves[l.leaf as usize].block, None),
+        t::KbNode::MapChildrenContainer(c) => (&c.container, Some(c.children.iter().map(|n| node_of(n, leaves)).collect())),
     };
     Node {
         origin: core_id(&b.origin),
@@ -368,7 +368,7 @@ fn view(sp: &SpaceState, page: &Id) -> HubResult<PageView> {
                 kind: l.kind.clone(),
             })
             .collect(),
-        tree: r.tree.iter().map(node_of).collect(),
+        tree: r.tree.iter().map(|n| node_of(n, &r.leaves)).collect(),
     })
 }
 
@@ -671,7 +671,7 @@ pub(crate) fn number_versions(sp: &mut SpaceState, page: &mut t::KbPageRender) {
     }
     let SpaceState { web, seen, .. } = sp;
     let mut number = |obj: &t::Id| web.seq(&core_id(obj)).map_or(0, |seq| seen.current(core_id(obj), seq));
-    let mut leaf = |l: &mut t::KbLeaf| {
+    for l in &mut page.leaves {
         l.rev = number(&l.block.obj);
         for embed in &mut l.embeds {
             if let t::KbEmbed::Table(table) = embed {
@@ -679,14 +679,6 @@ pub(crate) fn number_versions(sp: &mut SpaceState, page: &mut t::KbPageRender) {
                     cell.rev = number(&cell.obj);
                 }
             }
-        }
-    };
-    page.leaves.iter_mut().for_each(&mut leaf);
-    let mut nodes: Vec<&mut t::KbNode> = page.tree.iter_mut().collect();
-    while let Some(n) = nodes.pop() {
-        match n {
-            t::KbNode::MapLeaf(l) => leaf(&mut l.leaf),
-            t::KbNode::MapChildrenContainer(c) => nodes.extend(c.children.iter_mut()),
         }
     }
 }
@@ -748,6 +740,16 @@ pub(crate) fn open_block(sp: &mut SpaceState, page: &Id, after: Option<Id>, orig
     };
     unused(sp, &origin)?;
     insert_leaf_after(sp, &parent, atom, origin)
+}
+
+/// As `open_block`, for each with its text.
+pub(crate) fn open_blocks(sp: &mut SpaceState, page: &Id, after: Id, blocks: &[(Id, &str)]) -> HubResult<()> {
+    let mut at = after;
+    for (origin, text) in blocks {
+        at = open_block(sp, page, Some(at), *origin)?;
+        insert_text(sp, &at, 0, text)?;
+    }
+    Ok(())
 }
 
 fn unused(sp: &SpaceState, origin: &Id) -> HubResult<()> {
@@ -845,14 +847,22 @@ pub(crate) fn make_region(sp: &mut SpaceState, page: &Id, block: &Id, kind: &str
 }
 
 /// Stores `image` (a Bytes value the caller sized against the frame cap) and embeds it as its
-/// own block.
-pub(crate) fn insert_image(sp: &mut SpaceState, page: &Id, block: &Id, image: &Value) -> HubResult<Id> {
+/// own block. A Typst document takes any file that is text too, as something to compute with.
+pub(crate) fn insert_image(sp: &mut SpaceState, page: &Id, block: &Id, image: &Value, name: &str) -> HubResult<Id> {
+    insert_file(sp, page, block, image, name).map(|(artifact, _)| artifact)
+}
+
+/// As `insert_image`: the artifact, and the block that has it.
+pub(crate) fn insert_file(sp: &mut SpaceState, page: &Id, block: &Id, image: &Value, name: &str) -> HubResult<(Id, Id)> {
     let Value::Bytes(bytes) = image else {
         return Err(HubError::invalid("an image is bytes"));
     };
-    if kb::sniff_image(bytes).is_none() {
-        return Err(HubError::invalid("not a PNG, JPEG, GIF or WebP image"));
-    }
+    let typst = kb::page_kind(&sp.web, page).is_some_and(|k| k == kb::TYPST || k == kb::FORMATTING);
+    let kind = match kb::sniff_image(bytes) {
+        Some(kind) => kind.trim_start_matches("image/").to_string(),
+        None if typst && std::str::from_utf8(bytes).is_ok() => kind_of(name),
+        None => return Err(HubError::invalid("not a PNG, JPEG, GIF or WebP image")),
+    };
     let v = view(sp, page)?;
     let cur = v.leaves[v.leaf_index(block)?].clone();
     let artifact = sp.provide_value(image);
@@ -861,8 +871,47 @@ pub(crate) fn insert_image(sp: &mut SpaceState, page: &Id, block: &Id, image: &V
     } else {
         insert_leaf_after(sp, &cur.parent_obj, Some(cur.atom), random_origin()?)?
     };
-    insert_ref(sp, &target, 0, artifact)?;
-    Ok(artifact)
+    if typst {
+        let file = file_name(name, &kind, &artifact);
+        put_ref(sp, page, &format!("{}{file}", kb::FILE), artifact)?;
+        insert_text(sp, &target, 0, &use_of(&file, &kind))?;
+    } else {
+        insert_ref(sp, &target, 0, artifact)?;
+    }
+    Ok((artifact, target))
+}
+
+/// What a file is by its name.
+fn kind_of(name: &str) -> String {
+    let kind = name.rsplit_once('.').map_or("", |n| n.1).to_ascii_lowercase();
+    if (1..=8).contains(&kind.len()) && kind.bytes().all(|b| b.is_ascii_alphanumeric()) { kind } else { "txt".into() }
+}
+
+/// How a document uses its file: a picture is shown, data gets a name.
+fn use_of(file: &str, kind: &str) -> String {
+    let read = match kind {
+        "png" | "jpeg" | "gif" | "webp" | "svg" => return format!("#image(\"{file}\")"),
+        "typ" => return format!("#import \"{file}\": *"),
+        "bib" => return format!("#bibliography(\"{file}\")"),
+        "csv" | "json" | "toml" | "yaml" | "xml" => kind,
+        "yml" => "yaml",
+        _ => "read",
+    };
+    // Its name without what tells it from others, if that is a name in Typst.
+    let stem = file.rsplit_once('-').map_or(file, |f| f.0).to_lowercase();
+    let name = if stem.starts_with(|c: char| c.is_alphabetic()) { stem } else { format!("data-{stem}") };
+    format!("#let {name} = {read}(\"{file}\")")
+}
+
+/// What a page's file is called: after the one it came from, and by what is in it, so that two
+/// are never the same.
+fn file_name(from: &str, kind: &str, artifact: &Id) -> String {
+    let stem = from.rsplit(['/', '\\']).next().unwrap_or_default();
+    let stem = stem.rsplit_once('.').map_or(stem, |s| s.0);
+    let words = stem.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect::<Vec<_>>().join("-");
+    let stem: String = words.chars().take(32).collect();
+    let stem = if stem.is_empty() { "file" } else { stem.trim_end_matches('-') };
+    format!("{stem}-{}.{kind}", hex::encode(&artifact.0[..4]))
 }
 
 pub(crate) fn insert_table(sp: &mut SpaceState, block: &Id, pos16: usize) -> HubResult<()> {
@@ -1244,6 +1293,58 @@ fn created(sp: &mut SpaceState, page: &Id, parent: Id, at: Option<(i32, i32)>, a
     log(sp, actor, "create", find_node(&tree, page)?, kind, None, Some(parent), at)
 }
 
+/// What a space's formatting is until somebody changes it.
+const FORMATTING: &str = "\
+// Every Typst document in this space starts with this.
+#set text(font: \"Libertinus Serif\", size: 12pt)
+#set par(justify: true, leading: 0.72em, spacing: 1.25em)
+#set heading(numbering: \"1.1\")
+#show heading: set block(above: 1.8em, below: 1em)
+#set math.equation(numbering: \"(1)\")";
+
+/// A Typst document, as `create_doc`. The first of a space brings a page for its formatting.
+pub(crate) fn create_typst(sp: &mut SpaceState, parent: Option<Id>, at: Option<(i32, i32)>, actor: &Actor) -> HubResult<Id> {
+    let is = |sp: &SpaceState, kind: &str| {
+        kb::tree_walk(&sp.web).iter().any(|n| kb::page_kind(&sp.web, &n.obj).as_deref() == Some(kind))
+    };
+    if !is(sp, kb::FORMATTING) {
+        let page = create_doc(sp, None, None, actor)?;
+        put_string(sp, &page, "title", "Formatting")?;
+        put_string(sp, &page, "kind", kb::FORMATTING)?;
+        let block = kb::source(&sp.web, &page)[0].obj;
+        insert_text(sp, &block, 0, FORMATTING)?;
+    }
+    let page = create_doc(sp, parent, at, actor)?;
+    put_string(sp, &page, "kind", kb::TYPST)?;
+    Ok(page)
+}
+
+/// A Typst document that says what `page` says.
+pub(crate) fn typst_like(sp: &mut SpaceState, page: &Id, parent: Option<Id>, at: Option<(i32, i32)>, actor: &Actor) -> HubResult<Id> {
+    let render = kb::page_blocks(&sp.web, page)?;
+    if render.kind.is_some_and(|k| k == kb::TYPST || k == kb::FORMATTING) {
+        return Err(HubError::invalid("it is a Typst document already"));
+    }
+    let typst = to_typst::of(&kb::page_blocks(&sp.web, page)?, |artifact| match sp.web.resolve(artifact) {
+        Some(Value::Bytes(b)) => Some(file_name("", kb::sniff_image(&b)?.trim_start_matches("image/"), artifact)),
+        _ => None,
+    });
+    let new = create_typst(sp, parent, at, actor)?;
+    put_string(sp, &new, "title", &render.title)?;
+    for (name, artifact) in &typst.files {
+        put_ref(sp, &new, &format!("{}{name}", kb::FILE), *artifact)?;
+    }
+    let first = view(sp, &new)?.leaves[0].clone();
+    let (mut block, mut atom) = (first.obj, first.atom);
+    for (i, text) in typst.blocks.iter().enumerate() {
+        if i > 0 {
+            (block, atom) = link_leaf_after(sp, &first.parent_obj, Some(atom), random_origin()?)?;
+        }
+        insert_text(sp, &block, 0, text)?;
+    }
+    Ok(new)
+}
+
 /// Hands `board`'s own children back to the view's layout: every stored position on it reads
 /// as unplaced (kb::AUTO_POS). One board-log line, on the board itself; nothing when every
 /// child is already unplaced.
@@ -1295,27 +1396,30 @@ pub(crate) fn set_pos(sp: &mut SpaceState, board: &Id, child: &Id, x: i32, y: i3
 /// overwriting every current placement head (so a conflicted or looped node settles). Refused
 /// with "loop" when `board` is `node` or sits under it, by claimed placement (so a looped
 /// node cannot be moved into the rest of its own loop).
-pub(crate) fn reparent(sp: &mut SpaceState, node: &Id, board: &Id, x: i32, y: i32, actor: &Actor) -> HubResult<()> {
+/// Without `at` the board has its own place for it.
+pub(crate) fn reparent(sp: &mut SpaceState, node: &Id, board: &Id, at: Option<(i32, i32)>, actor: &Actor) -> HubResult<()> {
     let tree = kb::tree_walk(&sp.web);
     let n = find_node(&tree, node)?;
     let board = board_of(sp, &tree, Some(*board))?;
     let claimed: std::collections::HashMap<Id, Option<Id>> = tree.iter().map(|t| (t.obj, t.claimed)).collect();
-    let mut at = Some(board);
+    let mut above = Some(board);
     let mut seen = std::collections::HashSet::new();
-    while let Some(a) = at {
+    while let Some(a) = above {
         if a == *node {
             return Err(HubError::invalid("loop"));
         }
         if !seen.insert(a) {
             break;
         }
-        at = claimed.get(&a).copied().flatten();
+        above = claimed.get(&a).copied().flatten();
     }
     let kind = kind_name(sp, &tree, node);
     let origin = n.origin;
     if n.parent == Some(board) && !n.conflicted && !n.orphan {
         // Settled there already: a position change only.
-        if put_pos(sp, &board, &kb::pos_key(&origin), x, y)? {
+        if let Some((x, y)) = at
+            && put_pos(sp, &board, &kb::pos_key(&origin), x, y)?
+        {
             log(sp, actor, "move", n, kind, None, Some(board), Some((x, y)))?;
         }
         return Ok(());
@@ -1324,12 +1428,14 @@ pub(crate) fn reparent(sp: &mut SpaceState, node: &Id, board: &Id, x: i32, y: i3
     let slot = len(sp, &list)?;
     let elem = insert_ref(sp, &list, slot, origin)?;
     place(sp, node, elem)?; // overwrites every head this replica sees
-    put_pos(sp, &board, &kb::pos_key(&origin), x, y)?;
+    if let Some((x, y)) = at {
+        put_pos(sp, &board, &kb::pos_key(&origin), x, y)?;
+    }
     let rk = kb::ref_key(&origin);
     if has_key(sp, &board, &rk) {
         del_key(sp, &board, &rk)?;
     }
-    log(sp, actor, "reparent", n, kind, n.parent, Some(board), Some((x, y)))
+    log(sp, actor, "reparent", n, kind, n.parent, Some(board), at)
 }
 
 /// Puts document `doc` on `board` as a reference at (x, y).
@@ -1493,6 +1599,37 @@ mod tests {
         edit(&mut sp, &eq, 0, 0, "y").unwrap();
         edit(&mut sp, &code, 0, 1, "").unwrap();
         assert_eq!(kinds(&sp), [kb::EQUATION, kb::CODE]);
+    }
+
+    #[test]
+    fn typst_documents_share_a_spaces_formatting() {
+        let mut sp = space::in_memory();
+        assert_eq!(kb::formatting(&sp.web), "");
+        let a = create_typst(&mut sp, None, None, &ANA).unwrap();
+        assert_eq!(kb::formatting(&sp.web), FORMATTING);
+        let b = create_typst(&mut sp, None, None, &ANA).unwrap();
+        let kinds: Vec<_> = kb::tree_walk(&sp.web).iter().map(|n| kb::page_kind(&sp.web, &n.obj)).collect();
+        let kind = |k: &str| Some(k.to_string());
+        assert_eq!(kinds, [kind(kb::FORMATTING), kind(kb::TYPST), kind(kb::TYPST)], "one formatting page");
+        let block = kb::source(&sp.web, &a)[0].obj;
+        edit(&mut sp, &block, 0, 0, "= A").unwrap();
+        assert_eq!((kb::source(&sp.web, &a)[0].text.as_str(), kb::source(&sp.web, &a)[0].limit), ("= A", 3));
+        // Its card is told of what it is set from, and by a change of that only.
+        let set = |sp: &SpaceState, page: &Id| card(sp, page).set.expect("it is set");
+        let (was, other) = (set(&sp, &a), set(&sp, &b));
+        edit(&mut sp, &block, 3, 0, "B").unwrap();
+        assert_ne!(set(&sp, &a), was);
+        edit(&mut sp, &block, 3, 1, "").unwrap();
+        assert_eq!((set(&sp, &a), set(&sp, &b)), (was, other.clone()));
+        let formatting = kb::source(&sp.web, &kb::tree_walk(&sp.web)[0].obj)[0].obj;
+        edit(&mut sp, &formatting, 0, 0, " ").unwrap();
+        assert_ne!(set(&sp, &b), other);
+        // How long it may run is its own, and stays within reason.
+        for (kind, limit) in [("typst:10", 10), ("typst:9000", 60), ("typst:0", 1), ("typst:x", 3), ("", 3)] {
+            set_block_kind(&mut sp, &a, &block, kind).unwrap();
+            assert_eq!(kb::source(&sp.web, &a)[0].limit, limit, "{kind}");
+        }
+        assert_eq!(kb::source(&sp.web, &b)[0].text, "");
     }
 
     #[test]
@@ -1783,14 +1920,14 @@ mod tests {
         }
         let mut png = vec![0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
         png.resize(64, 0);
-        insert_image(&mut sp, &page, &b0, &Value::Bytes(png)).unwrap();
+        insert_image(&mut sp, &page, &b0, &Value::Bytes(png), "").unwrap();
         let v = view(&sp, &page).unwrap();
         assert_eq!(v.leaves.len(), 2, "a non-empty block gets the image below it");
         // The card's outline carries the image in place, as a line of its own.
         let lines = card(&sp, &page).outline;
         let kinds: Vec<_> = lines.iter().map(|l| (l.kind.clone(), l.artifact.is_some())).collect();
         assert_eq!(kinds, vec![(t::KbOutlineLine_Kind::P, false), (t::KbOutlineLine_Kind::Img, true)]);
-        assert!(insert_image(&mut sp, &page, &b0, &Value::Bytes(vec![1; 64])).is_err());
+        assert!(insert_image(&mut sp, &page, &b0, &Value::Bytes(vec![1; 64]), "a.csv").is_err());
     }
 
     /// The outline as text: a row in brackets, its columns split by bars.
@@ -1809,6 +1946,34 @@ mod tests {
             }
         };
         lines.iter().map(one).collect::<Vec<_>>().join(", ")
+    }
+
+    #[test]
+    fn a_picture_in_typst_is_a_file_of_the_page() {
+        let mut sp = space::in_memory();
+        let actor = ANA;
+        let page = create_typst(&mut sp, None, None, &actor).unwrap();
+        let block = kb::source(&sp.web, &page)[0].obj;
+        let png = Value::Bytes([&[0x89, b'P', b'N', b'G'][..], &[0; 32]].concat());
+        let artifact = insert_image(&mut sp, &page, &block, &png, "My boat (1).PNG").unwrap();
+        let name = format!("My-boat-1-{}.png", hex::encode(&artifact.0[..4]));
+        let blocks = kb::source(&sp.web, &page);
+        assert_eq!(blocks[0].text, format!("#image(\"{name}\")"));
+        assert_eq!(kb::files(&sp.web, &page, &blocks), [(name.clone(), artifact)].into());
+        let card = kb::card(&sp.web, &page);
+        assert_eq!(card.outline[0].artifact, Some(crate::error::wire_id(&artifact)));
+        // Data is read, under its name.
+        for (name, use_) in [("boats 2.csv", "#let boats-2 = csv("), ("3.txt", "#let data-3 = read("), ("notes", "#let notes = read("), ("a.typ", "#import "), ("map.svg", "#image(")] {
+            let csv = insert_image(&mut sp, &page, &block, &Value::Bytes(format!("a,{name}").into_bytes()), name).unwrap();
+            let blocks = kb::source(&sp.web, &page);
+            assert!(blocks[1].text.starts_with(use_), "{}", blocks[1].text);
+            assert!(kb::files(&sp.web, &page, &blocks).values().any(|a| *a == csv));
+        }
+        // Copied to another page it is found there too.
+        let other = create_typst(&mut sp, None, None, &actor).unwrap();
+        let block = kb::source(&sp.web, &other)[0].obj;
+        insert_text(&mut sp, &block, 0, &blocks[0].text).unwrap();
+        assert_eq!(kb::files(&sp.web, &other, &kb::source(&sp.web, &other)), [(name, artifact)].into());
     }
 
     #[test]
@@ -2212,7 +2377,7 @@ mod tests {
         set_pos(&mut sp, &board, &doc, 50, 60, &ANA).unwrap(); // unchanged: not logged
         assert!(set_pos(&mut sp, &ws, &doc, 1, 1, &ANA).is_err(), "not on the root");
 
-        reparent(&mut sp, &doc, &ws, 1, 2, &BO).unwrap();
+        reparent(&mut sp, &doc, &ws, Some((1, 2)), &BO).unwrap();
         assert_eq!(parent(&sp, &doc), Some(ws));
         assert_eq!((card(&sp, &doc).x, card(&sp, &doc).y), (1, 2));
 
@@ -2232,7 +2397,7 @@ mod tests {
 
         // Moving a referenced document onto that board drops the reference.
         add_ref(&mut sp, &board, &doc, 7, 8, &ANA).unwrap();
-        reparent(&mut sp, &doc, &board, 3, 4, &ANA).unwrap();
+        reparent(&mut sp, &doc, &board, Some((3, 4)), &ANA).unwrap();
         assert!(card(&sp, &doc).refs.is_empty());
         assert_eq!(parent(&sp, &doc), Some(board));
 
@@ -2267,12 +2432,12 @@ mod tests {
     fn concurrent_gestures_all_reach_the_board_log() {
         let mut base = space::in_memory();
         let [f, l, al, be, c] = [0, 1, 2, 3, 4].map(|i| create_board(&mut base, None, Some((i * 100, 0)), &ANA).unwrap());
-        reparent(&mut base, &l, &f, 0, 0, &ANA).unwrap();
+        reparent(&mut base, &l, &f, Some((0, 0)), &ANA).unwrap();
         let before = kb::board_log(&base.web, 1000).len();
         let (a, b) = concurrently(
             &base,
-            |a| { reparent(a, &c, &f, 1, 1, &ANA).unwrap(); reparent(a, &al, &be, 1, 1, &ANA).unwrap(); },
-            |b| { reparent(b, &c, &l, 2, 2, &BO).unwrap(); reparent(b, &be, &al, 2, 2, &BO).unwrap(); },
+            |a| { reparent(a, &c, &f, Some((1, 1)), &ANA).unwrap(); reparent(a, &al, &be, Some((1, 1)), &ANA).unwrap(); },
+            |b| { reparent(b, &c, &l, Some((2, 2)), &BO).unwrap(); reparent(b, &be, &al, Some((2, 2)), &BO).unwrap(); },
         );
         for r in [&a, &b] {
             let log = kb::board_log(&r.web, 1000);
@@ -2285,7 +2450,7 @@ mod tests {
     fn concurrent_gestures_reach_the_board_log_through_delta_frames() {
         let mut base = space::in_memory();
         let [f, l, al, be, c] = [0, 1, 2, 3, 4].map(|i| create_board(&mut base, None, Some((i * 100, 0)), &ANA).unwrap());
-        reparent(&mut base, &l, &f, 0, 0, &ANA).unwrap();
+        reparent(&mut base, &l, &f, Some((0, 0)), &ANA).unwrap();
         let before = kb::board_log(&base.web, 1000).len();
         let mut a = space::in_memory_with(base.web.clone());
         let mut b = space::in_memory_with(base.web.clone());
@@ -2293,13 +2458,13 @@ mod tests {
         b.drain_deltas(usize::MAX);
         let mut fa = Vec::new();
         let mut fb = Vec::new();
-        reparent(&mut a, &c, &f, 1, 1, &ANA).unwrap();
+        reparent(&mut a, &c, &f, Some((1, 1)), &ANA).unwrap();
         fa.extend(a.drain_deltas(64 * 1024));
-        reparent(&mut a, &al, &be, 1, 1, &ANA).unwrap();
+        reparent(&mut a, &al, &be, Some((1, 1)), &ANA).unwrap();
         fa.extend(a.drain_deltas(64 * 1024));
-        reparent(&mut b, &c, &l, 2, 2, &BO).unwrap();
+        reparent(&mut b, &c, &l, Some((2, 2)), &BO).unwrap();
         fb.extend(b.drain_deltas(64 * 1024));
-        reparent(&mut b, &be, &al, 2, 2, &BO).unwrap();
+        reparent(&mut b, &be, &al, Some((2, 2)), &BO).unwrap();
         fb.extend(b.drain_deltas(64 * 1024));
         for fr in &fb { space::merge_frame(&mut a, fr, 64 * 1024).unwrap(); }
         for fr in &fa { space::merge_frame(&mut b, fr, 64 * 1024).unwrap(); }
@@ -2314,12 +2479,12 @@ mod tests {
         // The same author and ms on both replicas: the lines' heads would be the same ops.
         let mut base = space::in_memory();
         let [f, l, al, be, c] = [0, 1, 2, 3, 4].map(|i| create_board(&mut base, None, Some((i * 100, 0)), &ANA).unwrap());
-        reparent(&mut base, &l, &f, 0, 0, &ANA).unwrap();
+        reparent(&mut base, &l, &f, Some((0, 0)), &ANA).unwrap();
         let before = kb::board_log(&base.web, 1000).len();
         let (a, b) = concurrently(
             &base,
-            |a| { reparent(a, &c, &f, 1, 1, &ANA).unwrap(); reparent(a, &al, &be, 1, 1, &ANA).unwrap(); },
-            |b| { reparent(b, &c, &l, 2, 2, &ANA).unwrap(); reparent(b, &be, &al, 2, 2, &ANA).unwrap(); },
+            |a| { reparent(a, &c, &f, Some((1, 1)), &ANA).unwrap(); reparent(a, &al, &be, Some((1, 1)), &ANA).unwrap(); },
+            |b| { reparent(b, &c, &l, Some((2, 2)), &ANA).unwrap(); reparent(b, &be, &al, Some((2, 2)), &ANA).unwrap(); },
         );
         for r in [&a, &b] {
             let log: Vec<String> = kb::board_log(&r.web, 1000).iter().map(|e| format!("{}:{}", e.op, e.title)).collect();
@@ -2335,8 +2500,8 @@ mod tests {
 
         let (mut a, b) = concurrently(
             &base,
-            |a| reparent(a, &n, &y, 1, 1, &ANA).unwrap(),
-            |b| reparent(b, &n, &z, 2, 2, &BO).unwrap(),
+            |a| reparent(a, &n, &y, Some((1, 1)), &ANA).unwrap(),
+            |b| reparent(b, &n, &z, Some((2, 2)), &BO).unwrap(),
         );
         for r in [&a, &b] {
             let c = card(r, &n);
@@ -2346,7 +2511,7 @@ mod tests {
         assert_eq!(kb::canvas(&a.web), kb::canvas(&b.web), "both replicas read the same canvas");
 
         // Moving it again (here, back where it froze) overwrites both heads.
-        reparent(&mut a, &n, &x, 5, 5, &ANA).unwrap();
+        reparent(&mut a, &n, &x, Some((5, 5)), &ANA).unwrap();
         let mut b = b;
         b.web.merge(a.web.clone());
         for r in [&a, &b] {
@@ -2383,8 +2548,8 @@ mod tests {
 
         let (mut a, b) = concurrently(
             &base,
-            |a| reparent(a, &p, &q, 0, 0, &ANA).unwrap(),
-            |b| reparent(b, &q, &p, 0, 0, &BO).unwrap(),
+            |a| reparent(a, &p, &q, Some((0, 0)), &ANA).unwrap(),
+            |b| reparent(b, &q, &p, Some((0, 0)), &BO).unwrap(),
         );
         for r in [&a, &b] {
             for obj in [p, q] {
@@ -2400,9 +2565,9 @@ mod tests {
             }
         }
         // Moving into the rest of its own loop would keep the loop: refused.
-        assert!(is_loop(reparent(&mut a, &p, &q, 0, 0, &ANA).unwrap_err()));
+        assert!(is_loop(reparent(&mut a, &p, &q, Some((0, 0)), &ANA).unwrap_err()));
         // "Put it here" on the root resolves it.
-        reparent(&mut a, &p, &ws, 0, 0, &ANA).unwrap();
+        reparent(&mut a, &p, &ws, Some((0, 0)), &ANA).unwrap();
         assert_eq!(parent(&a, &p), Some(ws));
         assert_eq!(parent(&a, &q), Some(p));
         assert!(kb::canvas(&a.web).iter().all(|n| !n.looped && !n.orphan));
@@ -2415,11 +2580,11 @@ mod tests {
         let b = create_board(&mut sp, Some(a), Some((0, 0)), &ANA).unwrap();
         let c = create_board(&mut sp, Some(b), Some((0, 0)), &ANA).unwrap();
         let before = kb::board_log(&sp.web, 100).len();
-        assert!(is_loop(reparent(&mut sp, &a, &c, 0, 0, &ANA).unwrap_err()));
-        assert!(is_loop(reparent(&mut sp, &a, &a, 0, 0, &ANA).unwrap_err()));
+        assert!(is_loop(reparent(&mut sp, &a, &c, Some((0, 0)), &ANA).unwrap_err()));
+        assert!(is_loop(reparent(&mut sp, &a, &a, Some((0, 0)), &ANA).unwrap_err()));
         assert_eq!(parent(&sp, &c), Some(b));
         assert_eq!(kb::board_log(&sp.web, 100).len(), before, "nothing logged");
-        reparent(&mut sp, &c, &a, 0, 0, &ANA).unwrap(); // up the tree is fine
+        reparent(&mut sp, &c, &a, Some((0, 0)), &ANA).unwrap(); // up the tree is fine
         assert_eq!(parent(&sp, &c), Some(a));
     }
 

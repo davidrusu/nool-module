@@ -62,7 +62,7 @@ fn worked_in() -> space::SpaceState {
         kb_edit::mark_range(&mut sp, &last, 1, 6, "bold", "on").unwrap();
         let mut png = vec![0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, i];
         png.resize(400, i);
-        kb_edit::insert_image(&mut sp, &page, &last, &Value::Bytes(png)).unwrap();
+        kb_edit::insert_image(&mut sp, &page, &last, &Value::Bytes(png), "").unwrap();
         last = kb_edit::append_block(&mut sp, &page).unwrap().block;
     }
     sp

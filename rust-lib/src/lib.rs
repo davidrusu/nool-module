@@ -38,12 +38,16 @@ mod generated {
 }
 
 mod access;
+mod agents;
 mod chain;
+mod cipher;
 mod cursor;
 mod dag;
 mod doc;
 mod error;
 mod exchange;
+mod foreign;
+mod hands;
 mod hub;
 pub mod import;
 mod kb;
@@ -61,6 +65,9 @@ mod junk;
 mod seen;
 mod space;
 mod sync;
+mod tex;
+mod to_typst;
 mod trash;
+mod typesetter;
 mod undo;
 mod version;

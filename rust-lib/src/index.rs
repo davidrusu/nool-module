@@ -2,9 +2,10 @@
 //! last looked at, what waits on ops not here, the digest and the artifacts not held. Only the
 //! objects touched since are read (`HashWeb::take_touched`).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use hashseq::hashweb::{DeltaGroup, HashWebClock};
+use hashseq::value::object_id;
 use hashseq::{Clock, HashNode, HashWeb, Id};
 
 use crate::sync;
@@ -24,6 +25,8 @@ pub(crate) struct Index {
     waiting: HashMap<Id, usize>,
     waiting_total: usize,
     digest: Option<Vec<u8>>,
+    /// How often something was new.
+    times: u64,
     /// Artifacts named and maybe not held, with an object naming each. None until asked for:
     /// that first time reads the whole space.
     lacking: Option<HashMap<Id, Id>>,
@@ -40,12 +43,13 @@ impl Index {
             waiting_total: waiting.values().sum(),
             waiting,
             digest: None,
+            times: 0,
             lacking: None,
         }
     }
 
-    /// Reads what changed; the ops new since the last time.
-    fn read(&mut self, web: &mut HashWeb) -> Vec<DeltaGroup> {
+    /// Reads what changed; the ops new since the last time, with each object and its tips till then.
+    fn read(&mut self, web: &mut HashWeb) -> Vec<(Id, Option<Clock>, DeltaGroup)> {
         let empty = Clock::default();
         let mut groups = Vec::new();
         for obj in web.take_touched() {
@@ -53,8 +57,10 @@ impl Index {
             let before = if n == 0 { self.waiting.remove(&obj) } else { self.waiting.insert(obj, n) };
             self.waiting_total = self.waiting_total + n - before.unwrap_or(0);
             let Some(group) = web.delta_of(&obj, self.known.obj(&obj).unwrap_or(&empty)) else { continue };
+            let was = self.known.obj(&obj).cloned();
             self.known.set(obj, web.clock_of(&obj).expect("it has a delta"));
             self.digest = None;
+            self.times += 1;
             if let Some(lacking) = &mut self.lacking {
                 for id in group.2.iter().flat_map(HashNode::value_refs) {
                     if sync::lacks(web, &obj, id) {
@@ -62,27 +68,43 @@ impl Index {
                     }
                 }
             }
-            groups.push((obj, group));
+            groups.push((obj, was, group));
         }
-        groups.sort_by_key(|(obj, _)| *obj);
-        groups.into_iter().map(|(_, g)| g).collect()
+        groups.sort_by_key(|(obj, ..)| *obj);
+        groups
     }
 
-    /// Notes what was authored here.
-    pub(crate) fn note_authored(&mut self, web: &mut HashWeb) {
-        let groups = self.read(web);
-        self.authored.extend(groups);
+    /// Notes what was authored here: the objects, and the tips of each till then.
+    pub(crate) fn note_authored(&mut self, web: &mut HashWeb) -> Vec<(Id, Option<Clock>)> {
+        let read = self.read(web);
+        read.into_iter().map(|(obj, was, group)| { self.authored.push(group); (obj, was) }).collect()
     }
 
-    /// Notes what a peer's frame brought: no diff of ours carries it.
-    pub(crate) fn note_heard(&mut self, web: &mut HashWeb) {
-        self.read(web);
+    /// The tips of every object, as last noted: all that is here, as a hello tells it.
+    pub(crate) fn known(&self) -> &HashWebClock {
+        &self.known
+    }
+
+    /// Another number whenever that is another.
+    pub(crate) fn times(&self) -> u64 {
+        self.times
+    }
+
+    /// Notes what a peer's frame brought, and in which objects: no diff of ours carries it.
+    pub(crate) fn note_heard(&mut self, web: &mut HashWeb) -> HashSet<Id> {
+        self.read(web).into_iter().map(|(obj, ..)| obj).collect()
     }
 
     /// What was authored since the last call.
     pub(crate) fn take_authored(&mut self, web: &mut HashWeb) -> Vec<DeltaGroup> {
         self.note_authored(web);
         std::mem::take(&mut self.authored)
+    }
+
+    /// The objects that were authored in since the last call of that.
+    pub(crate) fn authored_in(&mut self, web: &mut HashWeb) -> HashSet<Id> {
+        self.note_authored(web);
+        self.authored.iter().map(|(kind, origin, _)| object_id(*kind, origin)).collect()
     }
 
     /// Ops held for others they build on.
@@ -163,7 +185,7 @@ mod tests {
                 _ => {
                     let mut png = vec![0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, i as u8];
                     png.resize(3000, i as u8);
-                    kb_edit::insert_image(&mut a, &page, &last, &Value::Bytes(png)).unwrap();
+                    kb_edit::insert_image(&mut a, &page, &last, &Value::Bytes(png), "").unwrap();
                 }
             }
             let groups = a.web.deltas_for(&sent);

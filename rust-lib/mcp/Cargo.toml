@@ -1,0 +1,12 @@
+[package]
+name = "nool-mcp"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "nool-mcp"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"

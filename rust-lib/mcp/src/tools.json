@@ -1,0 +1,400 @@
+[
+  {
+    "name": "list_spaces",
+    "title": "Open spaces",
+    "description": "The spaces open to you in Nool, whether you may write there, and who is there now and on which page. Start here.",
+    "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
+    "annotations": { "readOnlyHint": true }
+  },
+  {
+    "name": "list_pages",
+    "title": "Pages of a space",
+    "description": "Every board and page of a space, indented by the board it is on, with its id and kind.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "space": {"type": "string"} },
+      "required": ["space"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": true }
+  },
+  {
+    "name": "search",
+    "title": "Search a space",
+    "description": "Finds the blocks and titles that have every word of the query in them, in any case.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "space": {"type": "string"}, "query": {"type": "string"} },
+      "required": ["space", "query"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": true }
+  },
+  {
+    "name": "read_page",
+    "title": "Read a page",
+    "description": "A page's blocks, each after a line with its id, then what is wrong with them as Typst, the comments, and who is on the page. It begins with a cursor, which stands for the page as you read it here: what you change, you change at a cursor. A long page comes in parts: give the cursor and the block to go on from.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "page": { "type": "string", "description": "Its id, or the start of it" },
+        "from": { "type": "string", "description": "The block's id to go on from" },
+        "cursor": { "type": "string", "description": "With `from`: the cursor of the part before, instead of the page" },
+        "version": {
+          "type": "string",
+          "description": "With `page`: a version of it that page_history names, as it was then"
+        }
+      },
+      "required": ["space"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": true }
+  },
+  {
+    "name": "view_page",
+    "title": "See a page",
+    "description": "Pictures of a Typst page as people see it. Look after making a figure, a table or a layout.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "page": { "type": "string" },
+        "from": { "type": "string", "description": "The block to begin at, for a long page" }
+      },
+      "required": ["space", "page"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": true }
+  },
+  {
+    "name": "read_file",
+    "title": "Read a file",
+    "description": "What is in a file of a page: text by its lines, or a picture. read_page tells which files a page has.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "page": { "type": "string" },
+        "name": { "type": "string" },
+        "line": { "type": "integer", "minimum": 1, "description": "The line to begin at, for a long file" }
+      },
+      "required": ["space", "page", "name"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": true }
+  },
+  {
+    "name": "compute",
+    "title": "Compute",
+    "description": "What Typst code comes to with all that a page defines and the files it can read, such as `heights.len()` or `calc.max(..heights)`. Nothing is written on the page. Of a list with more than 40 items it shows the first 40: ask for a `slice`, or join them to see all.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "page": { "type": "string" },
+        "code": { "type": "string" },
+        "block": {
+          "type": "string",
+          "description": "With what is defined up to this block; the whole page without it"
+        }
+      },
+      "required": ["space", "page", "code"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": true }
+  },
+  {
+    "name": "create_page",
+    "title": "New page",
+    "description": "Makes a Typst page, or a board to put pages on. Answers with its id, and a page's cursor.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "title": { "type": "string" },
+        "on": { "type": "string", "description": "The board it goes on; the space's top level without it" },
+        "board": { "type": "boolean", "description": "Make a board" },
+        "blocks": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "What the page says, a block each, without the title"
+        }
+      },
+      "required": ["space", "title"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": false }
+  },
+  {
+    "name": "add_blocks",
+    "title": "Add blocks",
+    "description": "Adds blocks to a page: at its end, or after a block. Answers with the next cursor, their ids and what is wrong with them.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "cursor": { "type": "string", "description": "The page as you know it: the last cursor you were given for it" },
+        "after": { "type": "string", "description": "A block's id, or \"start\"" },
+        "blocks": { "type": "array", "items": {"type": "string"}, "minItems": 1 }
+      },
+      "required": ["space", "cursor", "blocks"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": false }
+  },
+  {
+    "name": "edit_block",
+    "title": "Edit a block",
+    "description": "Replaces `old` in a block by `new`. `old` must be exactly once in the block as it was at the cursor. Others may have written in the block since: only what differs is changed, where you saw it, and what they wrote stays. Answers with the next cursor, and with the block if it came out other than you wrote it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "cursor": { "type": "string", "description": "The page as you know it: the last cursor you were given for it" },
+        "block": { "type": "string" },
+        "old": { "type": "string", "description": "Empty only for an empty block" },
+        "new": { "type": "string" }
+      },
+      "required": ["space", "cursor", "block", "old", "new"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": true }
+  },
+  {
+    "name": "move_blocks",
+    "title": "Move blocks",
+    "description": "Moves blocks of a page, in the order given, to after another block, with their comments.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "cursor": { "type": "string", "description": "The page as you know it: the last cursor you were given for it" },
+        "blocks": { "type": "array", "items": {"type": "string"}, "minItems": 1 },
+        "after": { "type": "string", "description": "A block that is not one of them, or \"start\"" }
+      },
+      "required": ["space", "cursor", "blocks", "after"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": false }
+  },
+  {
+    "name": "delete_blocks",
+    "title": "Delete blocks",
+    "description": "Deletes blocks of a page. If one has been changed since the cursor, none is deleted, and you are told what it says.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "cursor": { "type": "string", "description": "The page as you know it: the last cursor you were given for it" },
+        "blocks": { "type": "array", "items": {"type": "string"}, "minItems": 1 }
+      },
+      "required": ["space", "cursor", "blocks"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": true }
+  },
+  {
+    "name": "add_file",
+    "title": "Add a file",
+    "description": "Puts a picture or a data file on a page, in a block after another, and answers with that block, which you can then edit. Give a `path` in the folder you work in or a folder for temporary files, or a `name` and the `text`. It must fit in about 120 KB. Whoever can read the space can read it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "cursor": { "type": "string", "description": "The page as you know it: the last cursor you were given for it" },
+        "path": {
+          "type": "string",
+          "description": "A PNG, JPEG, GIF, WebP or SVG picture, or csv, tsv, json, toml, yaml, xml, bib, txt, md or typ"
+        },
+        "name": { "type": "string", "description": "With `text`: what to call it, as in rates.csv" },
+        "text": { "type": "string" },
+        "after": { "type": "string", "description": "The block to put it after; at the end without it" }
+      },
+      "required": ["space", "cursor"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": false }
+  },
+  {
+    "name": "rename_page",
+    "title": "Rename a page",
+    "description": "Gives a page or board another title.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "space": {"type": "string"}, "page": {"type": "string"}, "title": {"type": "string"} },
+      "required": ["space", "page", "title"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": true }
+  },
+  {
+    "name": "move_page",
+    "title": "Move a page",
+    "description": "Puts a page or board on another board.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "page": { "type": "string" },
+        "on": { "type": "string", "description": "The board; the space's top level without it" }
+      },
+      "required": ["space", "page"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": false }
+  },
+  {
+    "name": "delete_page",
+    "title": "Put a page in the trash",
+    "description": "Puts a page or board in the space's trash, where people can put it back from.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "space": {"type": "string"}, "page": {"type": "string"} },
+      "required": ["space", "page"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": true }
+  },
+  {
+    "name": "restore_page",
+    "title": "Put back",
+    "description": "Puts a page or board back from the trash, where it was.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "space": {"type": "string"}, "page": {"type": "string"} },
+      "required": ["space", "page"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": false }
+  },
+  {
+    "name": "undo",
+    "title": "Undo",
+    "description": "Undoes the last change you made to the text of a page. What others have written since stays. Answers with what the blocks say again, and the next cursor.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "cursor": { "type": "string", "description": "The page as you know it: the last cursor you were given for it" }
+      },
+      "required": ["space", "cursor"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": true }
+  },
+  {
+    "name": "comment",
+    "title": "Comment",
+    "description": "Begins a comment on some words of a block. For a question, or a doubt about what somebody else wrote, rather than changing it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "cursor": { "type": "string", "description": "The page as you know it: the last cursor you were given for it" },
+        "block": { "type": "string" },
+        "quote": { "type": "string", "description": "The words, as they are in the block; the first such are taken" },
+        "text": { "type": "string" }
+      },
+      "required": ["space", "cursor", "block", "quote", "text"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": false }
+  },
+  {
+    "name": "reply",
+    "title": "Reply to a comment",
+    "description": "Answers in a comment's thread.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "cursor": { "type": "string", "description": "The page as you know it: the last cursor you were given for it" },
+        "thread": { "type": "string" },
+        "text": { "type": "string" },
+        "resolve": { "type": "boolean", "description": "Also close the thread, when it is settled" }
+      },
+      "required": ["space", "cursor", "thread", "text"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": false }
+  },
+  {
+    "name": "list_comments",
+    "title": "Open comments",
+    "description": "Every open comment thread of a space, by page.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "space": {"type": "string"} },
+      "required": ["space"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": true }
+  },
+  {
+    "name": "page_history",
+    "title": "History of a page",
+    "description": "Who wrote on a page and when, the latest first, and the versions of it that were committed: read_page reads one.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "space": {"type": "string"}, "page": {"type": "string"} },
+      "required": ["space", "page"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": true }
+  },
+  {
+    "name": "list_trash",
+    "title": "The trash",
+    "description": "The pages and boards that were deleted, the latest first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "space": {"type": "string"} },
+      "required": ["space"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": true }
+  },
+  {
+    "name": "whats_new",
+    "title": "What is new",
+    "description": "What others have changed or said anywhere in a space since a checkpoint, by page and with who did, and the next checkpoint. In a changed block `[was → is]`, `[+new]` and `[-gone]` stand among the words around them. Your own changes are not in it. Without `since` it begins one. With `seconds` it waits until something is new.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "since": { "type": "string", "description": "The last checkpoint you were given for this space" },
+        "seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600,
+          "description": "How long at most to wait; not at all without it. Above 50 only if your calls may take that long"
+        }
+      },
+      "required": ["space"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": true }
+  },
+  {
+    "name": "wait_for_changes",
+    "title": "Wait for changes",
+    "description": "Waits until a page is other than at the cursor, and others are done for a moment, and answers with what is new and the next cursor. What has changed already is told at once. Call it again to go on working with somebody.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "cursor": { "type": "string", "description": "The page as you know it: the last cursor you were given for it" },
+        "seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600,
+          "description": "How long at most; 45 without it. Above 50 only if your calls may take that long"
+        }
+      },
+      "required": ["space", "cursor"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": true }
+  }
+]

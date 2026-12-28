@@ -30,10 +30,10 @@ fn back(sp: &mut SpaceState, scope: Scope, redo: bool) -> Option<Went> {
     went
 }
 
-fn node(n: &t::KbNode) -> String {
+fn node(n: &t::KbNode, leaves: &[t::KbLeaf]) -> String {
     match n {
         t::KbNode::MapLeaf(l) => {
-            let l = &l.leaf;
+            let l = &leaves[l.leaf as usize];
             let mut runs: Vec<(String, Vec<String>)> = Vec::new();
             for s in &l.spans {
                 let mut marks: Vec<String> = s.marks.iter().map(|m| format!("{m:?}")).collect();
@@ -54,13 +54,13 @@ fn node(n: &t::KbNode) -> String {
                 .collect();
             format!("{}:{spans}{embeds}", l.kind)
         }
-        t::KbNode::MapChildrenContainer(c) => format!("[{}]", c.children.iter().map(node).collect::<Vec<_>>().join(" | ")),
+        t::KbNode::MapChildrenContainer(c) => format!("[{}]", c.children.iter().map(|n| node(n, leaves)).collect::<Vec<_>>().join(" | ")),
     }
 }
 
 fn look(sp: &SpaceState, page: &Id) -> String {
     let r = kb::page_blocks(&sp.web, page).unwrap();
-    format!("{}\n{}", r.title, r.tree.iter().map(node).collect::<Vec<_>>().join("\n"))
+    format!("{}\n{}", r.title, r.tree.iter().map(|n| node(n, &r.leaves)).collect::<Vec<_>>().join("\n"))
 }
 
 fn leaves(sp: &SpaceState, page: &Id) -> Vec<(Id, Id, String)> {
@@ -102,7 +102,7 @@ fn gesture(sp: &mut SpaceState, rng: &mut Rng, page: Id, other: Id) -> String {
         }
         15 => move_block(sp, &page, &b, [1, -1][at % 2]).map(drop),
         16 => insert_table(sp, &b, at),
-        18 => insert_image(sp, &page, &b, &Value::Bytes(PNG.to_vec())).map(drop),
+        18 => insert_image(sp, &page, &b, &Value::Bytes(PNG.to_vec()), "").map(drop),
         19 => {
             let tag = kb::comments(&sp.web, &page)?.first().map(|c| core_id(&c.tag));
             tag.map_or(Ok(()), |tag| resolve_comment(sp, &page, &tag))
@@ -111,6 +111,23 @@ fn gesture(sp: &mut SpaceState, rng: &mut Rng, page: Id, other: Id) -> String {
         _ => paste_markdown(sp, &page, &b, at, &md::parse(&format!("- one\n  - **two**\n\nthree [x](nool:{}) *y*\n\n# four", hex::encode(other.0)))).map(drop),
     });
     format!("{what} on {:?} {at}..{to}: {}", text, if r.is_ok() { "ok" } else { "refused" })
+}
+
+#[test]
+fn a_paste_is_one_step() {
+    let mut sp = space::in_memory();
+    let page = create_page(&mut sp, None).unwrap();
+    let first = leaves(&sp, &page)[0].0;
+    let scope = Scope::Page(page);
+    let texts = |sp: &SpaceState| -> Vec<String> { leaves(sp, &page).into_iter().map(|l| l.2).collect() };
+    let new: Vec<(Id, &str)> = ["one", "two", "three"].map(|t| (random_origin().unwrap(), t)).into();
+    step(&mut sp, scope, Kind::Other, |sp| open_blocks(sp, &page, first, &new)).unwrap();
+    assert_eq!(texts(&sp), ["", "one", "two", "three"]);
+    assert!(back(&mut sp, scope, false).is_some());
+    assert_eq!(texts(&sp), [""]);
+    assert!(back(&mut sp, scope, true).is_some());
+    assert_eq!(texts(&sp), ["", "one", "two", "three"]);
+    assert!(step(&mut sp, scope, Kind::Other, |sp| open_blocks(sp, &page, first, &new[..1])).is_err(), "there already");
 }
 
 /// Everything undone is the page as it was, by way of the pages it has been; and done again.
@@ -263,7 +280,7 @@ fn canvas_steps_undo() {
                 2 => create_doc(sp, None, Some((x, y)), &ANN).map(drop),
                 3 => set_title(sp, &a, &format!("name {i}"), Some(&ANN)),
                 4 => delete_page(sp, &a, &ANN),
-                5 => reparent(sp, &a, &b, x, y, &ANN),
+                5 => reparent(sp, &a, &b, Some((x, y)), &ANN),
                 6 => add_ref(sp, &a, &b, x, y, &ANN),
                 7 => remove_ref(sp, &a, &b, &ANN),
                 8 => tidy(sp, Some(a), &ANN),

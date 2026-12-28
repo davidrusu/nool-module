@@ -37,9 +37,14 @@ pub(crate) struct Version {
 }
 
 impl Version {
-    fn of(seq: &HashSeq) -> Self {
+    pub(crate) fn of(seq: &HashSeq) -> Self {
         let handle = |id: &Id| seq.interns.get(id).expect("a rendered element is interned");
         Version { elems: seq.iter_ids().map(handle).collect(), chars: seq.iter().collect(), tips: seq.tips() }
+    }
+
+    /// It is the text of the sequence now.
+    pub(crate) fn is(&self, seq: &HashSeq) -> bool {
+        self.tips == seq.tips()
     }
 
     /// Elements before UTF-16 position `pos` (clamped; inside a surrogate pair floors).
@@ -114,13 +119,13 @@ impl Seen {
         b.versions.iter().rev().find(|(n, _)| *n == number).map(|(_, v)| Arc::clone(v))
     }
 
-    fn keep(&mut self, obj: Id, v: Version) -> u64 {
+    fn keep(&mut self, obj: Id, v: Arc<Version>) -> u64 {
         self.last += 1;
         self.clock += 1;
         self.kept += v.elems.len();
         let b = self.blocks.entry(obj).or_insert_with(|| Block { versions: VecDeque::new(), used: 0 });
         b.used = self.clock;
-        b.versions.push_back((self.last, Arc::new(v)));
+        b.versions.push_back((self.last, v));
         if b.versions.len() > KEEP
             && let Some((_, old)) = b.versions.pop_front()
         {
@@ -144,7 +149,13 @@ impl Seen {
             b.used = self.clock;
             return *n;
         }
-        self.keep(obj, Version::of(seq))
+        self.keep(obj, Arc::new(Version::of(seq)))
+    }
+
+    /// The number of a version somebody has held on to: they name what they saw, however long ago.
+    pub(crate) fn hold(&mut self, obj: Id, v: &Arc<Version>) -> u64 {
+        let kept = self.blocks.get(&obj).and_then(|b| b.versions.iter().rev().find(|(_, k)| Arc::ptr_eq(k, v)));
+        kept.map(|(n, _)| *n).unwrap_or_else(|| self.keep(obj, Arc::clone(v)))
     }
 
     /// The version `base` names, when it is kept and is not the current text.
@@ -162,6 +173,18 @@ impl Seen {
                 units(seq, left.map_or(0, |p| p + 1))
             }
             None => pos,
+        }
+    }
+
+    /// What a caret at `pos` of version `base` stands at: right after the character on its left, or
+    /// before the first.
+    pub(crate) fn anchor(&mut self, obj: &Id, seq: &HashSeq, base: Option<u64>, pos: usize) -> Anchor {
+        let v = self.shown(obj, seq, base);
+        let id = |e: &InternedId| *seq.interns.id(*e);
+        match (v.index(pos), v.elems.first()) {
+            (_, None) => Anchor::After(seq.origin()),
+            (0, Some(first)) => Anchor::Before(id(first)),
+            (n, _) => Anchor::After(id(&v.elems[n - 1])),
         }
     }
 
@@ -259,7 +282,7 @@ impl Seen {
         let (mut elems, mut chars) = (v.elems.clone(), v.chars.clone());
         elems.splice(at..end, new.iter().filter_map(|id| seq.interns.get(id)));
         chars.splice(at..end, items.iter().map(char_of));
-        (self.keep(obj, Version { elems, chars, tips }), new)
+        (self.keep(obj, Arc::new(Version { elems, chars, tips })), new)
     }
 
     /// Takes the text from `pos` of version `base` on out of a block, with what peers have since
@@ -343,6 +366,38 @@ fn char_of(p: &Payload) -> char {
 }
 
 /// UTF-16 units in the first `n` elements of the current text.
+/// Where an anchor is in the current text, in UTF-16 units. By a character that is gone it is where
+/// one typed right before that would be: after it is all that was written on from it. None: of one not known here (yet).
+pub(crate) fn stands(seq: &HashSeq, at: &Anchor) -> Option<usize> {
+    if *at.id() == seq.origin() {
+        return Some(0);
+    }
+    let after = usize::from(matches!(at, Anchor::After(_)));
+    if let Some(p) = seq.position_of(at.id()) {
+        return Some(units(seq, p + after));
+    }
+    let typed = HashNode { pins: BTreeSet::new(), op: Op::insert(Anchor::Before(*at.id()), Payload::Char('|')) };
+    let (id, mut tried) = (typed.id(), seq.clone());
+    tried.apply(typed).ok()?;
+    tried.position_of(&id).map(|p| units(seq, p))
+}
+
+/// An anchor as presence has it.
+pub(crate) fn anchor_text(at: &Anchor) -> String {
+    let side = if matches!(at, Anchor::After(_)) { "after" } else { "before" };
+    format!("{side}:{}", hex::encode(at.id().0))
+}
+
+pub(crate) fn anchor_of(text: &str) -> Option<Anchor> {
+    let (side, id) = text.split_once(':')?;
+    let id = crate::kb::parse_tag(id)?;
+    match side {
+        "after" => Some(Anchor::After(id)),
+        "before" => Some(Anchor::Before(id)),
+        _ => None,
+    }
+}
+
 fn units(seq: &HashSeq, n: usize) -> usize {
     seq.iter().take(n).map(char::len_utf16).sum()
 }
