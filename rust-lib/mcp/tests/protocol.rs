@@ -1,6 +1,6 @@
 //! Both ways of speaking the protocol, with a hub that says back what it is asked.
 
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
 use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
 
@@ -59,12 +59,21 @@ fn as_it_was_until_2026() {
     let tools = a.ask("tools/list", json!({}))["result"]["tools"].clone();
     assert!(tools.as_array().unwrap().iter().all(|t| t["name"].is_string() && t["description"].is_string() && t["inputSchema"]["type"] == "object"));
 
+    // One connection is held for as long as the agent runs; the other is the call.
     let said = std::thread::spawn(move || {
-        let (mut stream, _) = hub.accept().unwrap();
-        let mut line = String::new();
-        BufReader::new(&stream).read_line(&mut line).unwrap();
+        let mut both = [(); 2].map(|()| {
+            let (stream, _) = hub.accept().unwrap();
+            let mut line = String::new();
+            BufReader::new(&stream).read_line(&mut line).unwrap();
+            (stream, serde_json::from_str::<Json>(&line).unwrap())
+        });
+        both.sort_by_key(|(_, said)| said["tool"] == "stay");
+        let [(mut stream, said), (held, stays)] = both;
+        assert_eq!((&stays["tool"], &stays["agent"], &stays["key"]), (&json!("stay"), &said["agent"], &said["key"]));
+        held.set_nonblocking(true).unwrap();
+        assert_eq!((&held).read(&mut [0; 1]).unwrap_err().kind(), std::io::ErrorKind::WouldBlock);
         stream.write_all(br#"{"content":[{"type":"text","text":"a\nb"}]}"#).unwrap();
-        serde_json::from_str::<Json>(&line).unwrap()
+        said
     });
     let got = a.ask("tools/call", json!({ "name": "read_page", "arguments": { "page": "ab" } }));
     assert_eq!(got["result"], json!({ "content": [{ "type": "text", "text": "a\nb" }] }));

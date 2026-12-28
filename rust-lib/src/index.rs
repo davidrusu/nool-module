@@ -22,6 +22,8 @@ pub(crate) struct Index {
     known: HashWebClock,
     /// Ops found since that were not a peer's: authored here, not yet drained.
     authored: Vec<DeltaGroup>,
+    /// So many of them have been told of (`new_step`).
+    stepped: usize,
     waiting: HashMap<Id, usize>,
     waiting_total: usize,
     digest: Option<Vec<u8>>,
@@ -40,6 +42,7 @@ impl Index {
         Index {
             known: web.clock(),
             authored: Vec::new(),
+            stepped: 0,
             waiting_total: waiting.values().sum(),
             waiting,
             digest: None,
@@ -98,7 +101,14 @@ impl Index {
     /// What was authored since the last call.
     pub(crate) fn take_authored(&mut self, web: &mut HashWeb) -> Vec<DeltaGroup> {
         self.note_authored(web);
+        self.stepped = 0;
         std::mem::take(&mut self.authored)
+    }
+
+    /// Of what was written here, what came since the last time this was asked.
+    pub(crate) fn new_step(&mut self) -> &[DeltaGroup] {
+        let from = std::mem::replace(&mut self.stepped, self.authored.len());
+        &self.authored[from..]
     }
 
     /// The objects that were authored in since the last call of that.

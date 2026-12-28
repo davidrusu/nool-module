@@ -2,7 +2,13 @@
 //!
 //! The space has a channel, and the keys the chain lets write to it are the space's admins: there
 //! is no other word on who is one. What they write is SQL (λSQL), which every participant replays
-//! into its own SQLite file: the table `members`, whose keys may edit.
+//! into its own SQLite file: the table `members`, whose keys may read or edit, and `keys`, by which
+//! each key of the space is known to be the right one.
+//!
+//! All the world reads the chain, so nothing here is in plain. A member is a row that only who has
+//! the space's key can open (`Row`), and of the key there is a hash. When someone is removed the
+//! space needs another key: `gone` counts removals, and each key says how many it came after, so
+//! it shows when one is owed, also after two admins' removals crossed.
 //!
 //! The node is the one in Basecamp's `blockchain_module`, which every app there shares, and its
 //! wallet pays. One reached by HTTP does as well, for tests.
@@ -115,21 +121,35 @@ pub struct Config {
     pub turn: u32,
 }
 
+/// Someone on the list, sealed by the hub with the key of that epoch.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Member {
-    /// What they sign their edits with (the hub's).
-    pub key: Key,
-    /// What they would write to the channel with, were they an admin.
-    pub chain: Key,
-    pub name: String,
+pub struct Row {
+    /// Whose it is, for those who know their key.
+    pub id: Key,
+    pub epoch: u32,
+    pub sealed: Vec<u8>,
+}
+
+/// A key of the space: not the key, but what it is known by, and the one before it encrypted with it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Epoch {
+    pub epoch: u32,
+    pub hash: Key,
+    pub before: Vec<u8>,
 }
 
 /// The list as the chain has it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct View {
-    /// The keys (`Member::chain`) that may change the list.
+    /// The keys that may change the list.
     pub admins: Vec<Key>,
-    pub members: Vec<Member>,
+    /// Which space it is of, as its first admin said.
+    pub space: Vec<u8>,
+    pub members: Vec<Row>,
+    /// Oldest first.
+    pub keys: Vec<Epoch>,
+    /// Whether someone was removed since the last key.
+    pub owed: bool,
     /// Whether some of the list is final: from then on the channel cannot turn out to be another's.
     pub settled: bool,
 }
@@ -337,11 +357,31 @@ impl Drop for Aborted {
     }
 }
 
-const TABLE: &str = "CREATE TABLE IF NOT EXISTS members (
-    key BLOB PRIMARY KEY NOT NULL CHECK (typeof(key) = 'blob' AND length(key) = 32),
-    chain BLOB NOT NULL CHECK (typeof(chain) = 'blob' AND length(chain) = 32),
-    name TEXT NOT NULL CHECK (typeof(name) = 'text' AND length(CAST(name AS BLOB)) <= 64)
-)";
+/// Each statement does nothing where it was done before.
+const TABLES: [&str; 4] = [
+    "CREATE TABLE IF NOT EXISTS space (one INTEGER PRIMARY KEY CHECK (one = 1), id BLOB NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS members (
+        id BLOB PRIMARY KEY NOT NULL CHECK (typeof(id) = 'blob' AND length(id) = 32),
+        epoch INTEGER NOT NULL,
+        sealed BLOB NOT NULL CHECK (typeof(sealed) = 'blob' AND length(sealed) <= 512)
+    )",
+    "CREATE TABLE IF NOT EXISTS gone (n INTEGER PRIMARY KEY, id BLOB NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS keys (
+        epoch INTEGER PRIMARY KEY,
+        hash BLOB NOT NULL CHECK (typeof(hash) = 'blob' AND length(hash) = 32),
+        before BLOB NOT NULL CHECK (typeof(before) = 'blob' AND length(before) <= 512),
+        gone INTEGER NOT NULL
+    )",
+];
+
+const PUT: &str = "INSERT INTO members (id, epoch, sealed) VALUES (?1, ?2, ?3)
+    ON CONFLICT (id) DO UPDATE SET epoch = excluded.epoch, sealed = excluded.sealed";
+
+/// The next key, if one is owed and nobody else's came first.
+const NEXT: &str = "INSERT INTO keys (epoch, hash, before, gone)
+    SELECT ?1, ?2, ?3, (SELECT count(*) FROM gone)
+    WHERE ?1 = (SELECT max(epoch) + 1 FROM keys)
+      AND (SELECT count(*) FROM gone) > (SELECT max(gone) FROM keys)";
 
 /// A channel being followed, and written to by its admins.
 pub struct Space {
@@ -406,32 +446,64 @@ impl Space {
 
     pub async fn view(&self) -> Result<View> {
         let admins = self.config.admins(self.channel).await?.unwrap_or_default();
-        let members = members_or_none(&self.sql.read_connection()?)?;
-        let settled = !members_or_none(&self.sql.finalized_read_connection()?)?.is_empty();
+        let settled = founded(&self.sql.finalized_read_connection()?)?;
+        let db = self.sql.read_connection()?;
+        if !founded(&db)? {
+            return Ok(View { admins, settled, ..View::default() });
+        }
+        let mut rows = db.prepare("SELECT id, epoch, sealed FROM members ORDER BY id")?;
+        let rows = rows.query_map([], |r| Ok(Row { id: r.get(0)?, epoch: r.get(1)?, sealed: r.get(2)? }))?;
+        let mut keys = db.prepare("SELECT epoch, hash, before FROM keys ORDER BY epoch")?;
+        let keys = keys.query_map([], |r| Ok(Epoch { epoch: r.get(0)?, hash: r.get(1)?, before: r.get(2)? }))?;
         Ok(View {
             admins,
-            members,
+            space: db.query_row("SELECT id FROM space", [], |r| r.get(0))?,
+            members: rows.collect::<rusqlite::Result<_>>()?,
+            keys: keys.collect::<rusqlite::Result<_>>()?,
+            owed: db.query_row("SELECT (SELECT count(*) FROM gone) > (SELECT max(gone) FROM keys)", [], |r| r.get(0))?,
             settled,
         })
     }
 
-    /// Puts someone on the list, or changes their name.
-    pub async fn put(&self, m: &Member) -> Result<()> {
-        self.write(|| TransactionBuilder::new(TABLE)).await?;
-        let put = "INSERT INTO members (key, chain, name) VALUES (?1, ?2, ?3)
-                   ON CONFLICT (key) DO UPDATE SET chain = excluded.chain, name = excluded.name";
+    /// The list's beginning: whose it is, the first key and the first member.
+    pub async fn found(&self, space: &[u8], first: &Epoch, row: &Row) -> Result<()> {
         self.write(|| {
-            TransactionBuilder::new(put)
-                .bind(m.key.to_vec())
-                .bind(m.chain.to_vec())
-                .bind(m.name.clone())
+            let [a, b, c, d] = TABLES;
+            let tx = TransactionBuilder::new(a)
+                .query(b)
+                .query(c)
+                .query(d)
+                .query("INSERT INTO space (one, id) VALUES (1, ?1) ON CONFLICT DO NOTHING")
+                .bind(space.to_vec())
+                .query("INSERT INTO keys (epoch, hash, before, gone) VALUES (0, ?1, ?2, 0) ON CONFLICT DO NOTHING")
+                .bind(first.hash.to_vec())
+                .bind(first.before.clone());
+            put(tx.query(PUT), row)
         })
         .await
     }
 
-    pub async fn remove(&self, key: &Key) -> Result<()> {
-        self.write(|| TransactionBuilder::new("DELETE FROM members WHERE key = ?1").bind(key.to_vec()))
-            .await
+    /// Puts someone on the list, or changes what it says of them.
+    pub async fn put(&self, row: &Row) -> Result<()> {
+        self.write(|| put(TransactionBuilder::new(PUT), row)).await
+    }
+
+    /// Takes someone off it, and changes the key with it: there is no moment when the one is
+    /// done and the other is not. Of two at once the second finds another's key there.
+    pub async fn remove(&self, id: &Key, key: &Epoch) -> Result<()> {
+        self.write(|| {
+            let tx = TransactionBuilder::new("INSERT INTO gone (id) SELECT id FROM members WHERE id = ?1")
+                .bind(id.to_vec())
+                .query("DELETE FROM members WHERE id = ?1")
+                .bind(id.to_vec());
+            next(tx.query(NEXT), key)
+        })
+        .await
+    }
+
+    /// The key that is owed.
+    pub async fn renew(&self, key: &Epoch) -> Result<()> {
+        self.write(|| next(TransactionBuilder::new(NEXT), key)).await
     }
 
     /// Makes `admins` the only ones who may change the list.
@@ -473,21 +545,53 @@ async fn resend(sql: &LogosSql) -> Result<()> {
     Ok(())
 }
 
-fn members_or_none(db: &rusqlite::Connection) -> Result<Vec<Member>> {
-    let there = db.query_row("SELECT count(*) FROM sqlite_schema WHERE name = 'members'", [], |r| {
-        r.get::<_, i64>(0)
-    })?;
-    if there == 0 { Ok(Vec::new()) } else { members(db) }
+fn put(tx: TransactionBuilder, row: &Row) -> TransactionBuilder {
+    tx.bind(row.id.to_vec()).bind(row.epoch).bind(row.sealed.clone())
 }
 
-fn members(db: &rusqlite::Connection) -> Result<Vec<Member>> {
-    let mut rows = db.prepare("SELECT key, chain, name FROM members ORDER BY key")?;
-    let rows = rows.query_map([], |r| {
-        Ok(Member {
-            key: r.get(0)?,
-            chain: r.get(1)?,
-            name: r.get(2)?,
-        })
-    })?;
-    Ok(rows.collect::<rusqlite::Result<_>>()?)
+fn next(tx: TransactionBuilder, key: &Epoch) -> TransactionBuilder {
+    tx.bind(key.epoch).bind(key.hash.to_vec()).bind(key.before.clone())
+}
+
+fn founded(db: &rusqlite::Connection) -> Result<bool> {
+    let there: i64 = db.query_row("SELECT count(*) FROM sqlite_schema WHERE name = 'space'", [], |r| r.get(0))?;
+    Ok(there > 0 && db.query_row("SELECT count(*) FROM space", [], |r| r.get::<_, i64>(0))? > 0)
+}
+
+#[cfg(test)]
+mod tests {
+    use rusqlite::{Connection, params};
+
+    use super::*;
+
+    /// The statements by themselves, as the chain would replay them in any order.
+    #[test]
+    fn a_key_is_owed_for_every_removal_until_one_comes_after_it() {
+        let db = Connection::open_in_memory().unwrap();
+        for _ in 0..2 {
+            TABLES.iter().for_each(|t| assert!(db.execute(t, []).is_ok()));
+        }
+        db.execute("INSERT INTO keys VALUES (0, ?1, x'', 0)", [vec![0u8; 32]]).unwrap();
+        for i in 1..=3u8 {
+            db.execute(PUT, params![vec![i; 32], 0, vec![i]]).unwrap();
+        }
+        let owed = || -> bool {
+            db.query_row("SELECT (SELECT count(*) FROM gone) > (SELECT max(gone) FROM keys)", [], |r| r.get(0)).unwrap()
+        };
+        let next = |epoch: u32, k: u8| db.execute(NEXT, params![epoch, vec![k; 32], vec![k]]).unwrap();
+        let remove = |i: u8| {
+            db.execute("INSERT INTO gone (id) SELECT id FROM members WHERE id = ?1", [vec![i; 32]]).unwrap();
+            db.execute("DELETE FROM members WHERE id = ?1", [vec![i; 32]]).unwrap();
+        };
+        assert_eq!((owed(), next(1, 9)), (false, 0), "not without a reason");
+        remove(1);
+        assert_eq!((next(1, 9), owed()), (1, false));
+        // Another admin's removal, made when there was one key: its own comes too late.
+        remove(2);
+        assert_eq!((next(1, 8), owed()), (0, true), "the first may have gone to whom the second removed");
+        assert_eq!((next(2, 7), owed()), (1, false));
+        // Sent again, neither does anything.
+        remove(2);
+        assert_eq!((next(2, 7), next(3, 7), owed()), (0, 0, false));
+    }
 }

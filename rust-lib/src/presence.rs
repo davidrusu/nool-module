@@ -68,6 +68,7 @@ struct Mine {
     /// What the network last heard, and when.
     sent: Option<(String, Instant)>,
     due: Instant,
+    gone: bool,
 }
 
 /// One space's presence.
@@ -113,13 +114,13 @@ impl Room {
     pub(crate) fn peers(&mut self, now: Instant) -> Vec<String> {
         self.peers.retain(|_, p| now < p.seen + p.ttl);
         let mut all: Vec<(&String, &String)> = self.peers.iter().map(|(sid, p)| (sid, &p.state)).collect();
-        all.extend(self.mine.iter().map(|(sid, m)| (sid, &m.state)));
+        all.extend(self.mine.iter().filter(|(_, m)| !m.gone).map(|(sid, m)| (sid, &m.state)));
         all.sort_unstable(); // each in its place from one time to the next
         all.into_iter().map(|(_, state)| state.clone()).collect()
     }
 
     pub(crate) fn here(&self) -> impl Iterator<Item = &String> {
-        self.mine.values().map(|m| &m.state)
+        self.mine.values().filter(|m| !m.gone).map(|m| &m.state)
     }
 
     /// What the UIs here call their user, if one says so.
@@ -144,8 +145,9 @@ impl Room {
             announced: now,
             sent: None,
             due: now,
+            gone: false,
         });
-        m.announced = now;
+        (m.announced, m.gone) = (now, false);
         if m.state != state {
             m.state = state.to_string();
             let soonest = m.sent.as_ref().map_or(now, |(_, at)| now.max(*at + gap));
@@ -159,7 +161,7 @@ impl Room {
         let every = beat(self.group());
         let mut out = Vec::new();
         self.mine.retain(|_, m| {
-            if now >= m.announced + LOCAL_TTL {
+            if m.gone || now >= m.announced + LOCAL_TTL {
                 out.extend(goodbye(m, now_ms));
                 return false;
             }
@@ -178,6 +180,13 @@ impl Room {
     /// Every UI here leaves: what to send.
     pub(crate) fn leave(&mut self, now_ms: u64) -> Vec<Vec<u8>> {
         self.mine.drain().filter_map(|(_, m)| goodbye(&m, now_ms)).collect()
+    }
+
+    /// One of those here has left: said with the next packets.
+    pub(crate) fn gone(&mut self, sid: &str) {
+        if let Some(m) = self.mine.get_mut(sid) {
+            m.gone = true;
+        }
     }
 
     /// The network came (back) up: say where the UIs here are.

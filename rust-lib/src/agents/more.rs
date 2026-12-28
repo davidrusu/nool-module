@@ -32,12 +32,17 @@ impl Call<'_> {
         Ok(())
     }
 
-    /// `nool-mcp` has read the file, when it was given a path.
+    /// `nool-mcp` has read the file, when it was given a path. A picture comes by its path, for what
+    /// draws Nool here to make ready as it does one that a person adds.
     pub(super) fn add_file(&self) -> HubResult<Content> {
         let name = clean(self.text("name")?).replace(['\n', '"', '\\'], " ");
-        let bytes = match self.args["data"].as_str() {
-            Some(data) => hex::decode(data).map_err(|_| HubError::invalid("the file did not come over whole"))?,
-            None => self.text("text")?.as_bytes().to_vec(),
+        let bytes = if let Some(path) = self.args["picture"].as_str() {
+            self.space()?;
+            self.shared.agents.picture(self.shared, path)?
+        } else if let Some(data) = self.args["data"].as_str() {
+            hex::decode(data).map_err(|_| HubError::invalid("the file did not come over whole"))?
+        } else {
+            self.text("text")?.as_bytes().to_vec()
         };
         let size = bytes.len();
         let file = Value::Bytes(bytes);
@@ -45,22 +50,36 @@ impl Call<'_> {
         if 1 + file.encoded().len() > max {
             return Err(HubError::too_large(format!("{name} has {}, and at most {} fit: make it smaller, or leave out what the page does not need", kilobytes(size), kilobytes(max - 64))));
         }
-        let ((page, block), next) = self.change(|sp, known| {
+        let own = format!("\"{name}\"");
+        let block = self.args["block"].as_str().map(clean);
+        if block.as_ref().is_some_and(|b| !b.contains(&own)) {
+            return Err(HubError::invalid(format!("`block` does not use the file: it is to have {own} in it, where the name it gets goes")));
+        }
+        let ((page, name, made), next) = self.change(|sp, known| {
             if !is_typst(kb::page_kind(&sp.web, &known.page).as_deref()) {
                 return Err(HubError::invalid("only Typst pages take files"));
             }
+            let (name, usual) = kb_edit::keep_file(sp, &known.page, &file, &name)?;
+            if self.args["only_keep"] == true {
+                return Ok((known.page, name, None));
+            }
+            let text = block.map_or(usual, |b| links::whole(&sp.web, &b.replace(&own, &format!("\"{name}\""))));
             let here: Vec<Id> = kb::source(&sp.web, &known.page).iter().map(|b| b.obj).collect();
-            let after = match self.args["after"].as_str() {
+            let after = match self.args["after"].as_str().filter(|a| *a != "end") {
+                Some("start") => None,
                 Some(b) => known.after(b, &here)?,
-                None => None,
+                None => here.last().copied(),
             };
-            let after = after.or(here.last().copied()).ok_or_else(|| HubError::invalid("the page has no block to put it after"))?;
-            Ok((known.page, kb_edit::insert_file(sp, &known.page, &after, &file, &name)?.1))
+            let made = write_after(sp, &known.page, after, &[text])?;
+            Ok((known.page, name, made.first().copied()))
         })?;
-        self.is_at(page, Some((block, 0)))?;
-        let mut out = next.tell();
-        out.push_str("The block that uses it, to be changed as you need it:\n");
-        self.tell_written(&page, Some(&[block]), &mut out)?;
+        self.is_at(page, made.map(|b| (b, 0)))?;
+        let mut out = format!("{}file {name}\n", next.tell());
+        if let Some(made) = made {
+            let blocks = self.web(|web| Ok(kb::source(web, &page)))?;
+            blocks.iter().filter(|b| b.obj == made).for_each(|b| tell_block(&mut out, &b.obj, &b.text));
+            self.tell_wrong(&page, &[made], &mut out)?;
+        }
         Ok(say(out))
     }
 
@@ -142,49 +161,6 @@ impl Call<'_> {
         Ok(say("moved"))
     }
 
-    pub(super) fn move_blocks(&self) -> HubResult<Content> {
-        let said = self.texts("blocks")?;
-        let (page, next) = self.change(|sp, known| {
-            let here: Vec<Id> = kb::source(&sp.web, &known.page).iter().map(|b| b.obj).collect();
-            let mut blocks = Vec::new();
-            for said in &said {
-                let block = known.block(said)?.0;
-                if !here.contains(&block) {
-                    return Err(HubError::not_found(format!("nothing is moved: block {} has been deleted since you read it", short(&block))));
-                }
-                blocks.push(block);
-            }
-            let stay: Vec<Id> = here.iter().filter(|b| !blocks.contains(b)).copied().collect();
-            let mut after = match self.text("after")? {
-                "start" => None,
-                b => {
-                    let named = known.block(b)?.0;
-                    if blocks.contains(&named) {
-                        return Err(HubError::invalid("`after` is one of the blocks that are to be moved"));
-                    }
-                    known.after(b, &stay)?
-                }
-            };
-            use crate::generated::nool_module_types::nool::KbDropBlockRequest_Dir as Dir;
-            let origin = |sp: &SpaceState, b: &Id| sp.web.seq(b).map(|s| s.origin()).ok_or_else(|| HubError::not_found("no such block"));
-            for block in blocks {
-                let (src, beside, dir) = match (after, stay.first()) {
-                    (Some(a), _) => (block, a, Dir::Bottom),
-                    (None, Some(first)) => (block, *first, Dir::Top),
-                    (None, None) => { after = Some(block); continue }
-                };
-                let (from, to) = (origin(sp, &src)?, origin(sp, &beside)?);
-                kb_edit::drop_block(sp, &known.page, &from, &to, &dir)?;
-                after = Some(block);
-            }
-            Ok(known.page)
-        })?;
-        self.is_at(page, None)?;
-        let mut out = format!("moved\n{}", next.tell());
-        self.tell_written(&page, Some(&[]), &mut out)?;
-        Ok(say(out))
-    }
-
     // -- comments --
 
     pub(super) fn list_comments(&self) -> HubResult<Content> {
@@ -259,6 +235,9 @@ impl Call<'_> {
                 let note = if c.note.is_empty() { String::new() } else { format!(": {}", clipped(&c.note, GIST)) };
                 all.push((c.at_ms, format!("{} committed version {}{note}", name_of(&c.author, false), short(&c.version))));
             }
+            if let Some(r) = version::review_of(web, &page).ready {
+                all.push((r.at_ms, format!("{} marked it ready", name_of(&r.author, false))));
+            }
             all.sort_by_key(|a| std::cmp::Reverse(a.0));
             // The same again, next to it, is told once.
             all.dedup_by(|a, b| a.1 == b.1);
@@ -297,7 +276,7 @@ fn kilobytes(n: usize) -> String {
     if n < 1000 { format!("{n} bytes") } else { format!("{} KB", n.div_ceil(1000)) }
 }
 
-fn ago(at_ms: u64) -> String {
+pub(super) fn ago(at_ms: u64) -> String {
     let min = unix_ms().saturating_sub(at_ms) / 60_000;
     match min {
         0 => "just now".into(),

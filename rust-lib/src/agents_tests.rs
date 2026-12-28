@@ -106,6 +106,34 @@ fn reading(sp: &mut SpaceState, page: Id) -> Arc<Reading> {
     sp.reads.get(&cursor).unwrap()
 }
 
+/// Makes steps at what the agent knows.
+fn steps(known: &mut Reading, sp: &mut SpaceState, steps: Json) -> HubResult<edit::Edited> {
+    let page = known.page;
+    let each = |sp: &mut SpaceState, done: bool| if done { sp.step_done(); } else { sp.undo.begin(Scope::Agent(1, page), Kind::Other) };
+    sp.undo.group(true);
+    let done = known.edit(sp, steps.as_array().unwrap(), &each);
+    sp.undo.group(false);
+    done
+}
+
+/// Undoes, or does again, all of a change.
+fn go_back(sp: &mut SpaceState, page: Id, redo: bool) -> (bool, Vec<String>) {
+    let mut went = false;
+    while let Some((_, more)) = undo::undo(sp, Scope::Agent(1, page), redo, went).unwrap() {
+        sp.drain_deltas(1 << 20);
+        went = true;
+        if !more { break }
+    }
+    (went, texts(sp, &page))
+}
+
+/// One edit at what was read: where the caret is then, and what the block says if others have
+/// changed it too.
+fn edit(known: &Reading, sp: &mut SpaceState, block: &str, old: &str, new: &str) -> HubResult<(usize, Option<String>)> {
+    let done = steps(&mut known.clone(), sp, json!([{ "do": "replace", "block": block, "old": old, "new": new }]))?;
+    Ok((done.caret.unwrap().1, done.merged.first().map(|b| kb::text_of(&sp.web, b))))
+}
+
 /// An edit is of what was read, wherever that is by now.
 #[test]
 fn an_edit_is_made_where_it_was_meant() {
@@ -115,11 +143,11 @@ fn an_edit_is_made_where_it_was_meant() {
     let known = reading(&mut sp, p);
     // Ann writes before it, the same words among them, which are not the ones it saw.
     kb_edit::edit(&mut sp, &b[0], 0, 0, "is high? ").unwrap();
-    let (_, caret, now) = Reading::clone(&known).edit(&mut sp, &id, "is high", "is very high").unwrap();
+    let (caret, now) = edit(&known, &mut sp, &id, "is high", "is very high").unwrap();
     assert_eq!(now.as_deref(), Some("is high? the sea is very high"));
     assert_eq!(caret, units("is high? the sea is very "));
     // Again at the cursor it had: beside its first edit, not over it.
-    Reading::clone(&known).edit(&mut sp, &id, "the sea", "The sea").unwrap();
+    edit(&known, &mut sp, &id, "the sea", "The sea").unwrap();
     assert_eq!(texts(&sp, &p)[0], "is high? The sea is very high");
     assert_eq!(differs("f(x, 1)", "f(x, 2)"), (5, 1, "2"));
     assert_eq!(differs("the big sea", "the small sea"), (4, 3, "small"));
@@ -128,15 +156,15 @@ fn an_edit_is_made_where_it_was_meant() {
         let (p, b) = page(&mut sp, &["the high sea"]);
         let known = reading(&mut sp, p);
         kb_edit::edit(&mut sp, &b[0], at, 0, if at == 4 { "wide " } else { " wide" }).unwrap();
-        Reading::clone(&known).edit(&mut sp, &short(&b[0]), "high", "low").unwrap();
+        edit(&known, &mut sp, &short(&b[0]), "high", "low").unwrap();
         assert_eq!(texts(&sp, &p), [all]);
     }
     // What it was not told of cannot be meant.
-    assert!(Reading::clone(&known).edit(&mut sp, &id, "very", "x").unwrap_err().detail.contains("at this cursor:\nthe sea is high"));
+    assert!(edit(&known, &mut sp, &id, "very", "x").unwrap_err().detail.contains("after the steps before:\nthe sea is high"));
     // Ann takes out some of the words that it replaces.
     let known = reading(&mut sp, p);
     kb_edit::edit(&mut sp, &b[1], 0, 4, "").unwrap();
-    let (_, _, now) = Reading::clone(&known).edit(&mut sp, &short(&b[1]), "the end", "an ending").unwrap();
+    let (_, now) = edit(&known, &mut sp, &short(&b[1]), "the end", "an ending").unwrap();
     assert_eq!((now, texts(&sp, &p).remove(1)), (None, "an ending".into()));
 }
 
@@ -149,7 +177,7 @@ fn a_cursor_goes_on_from_an_edit() {
     kb_edit::edit(&mut sp, &b[1], 3, 0, " ann").unwrap();
     for (old, new, all) in [("one", "one, more", "one, more"), ("more", "and more", "one, and more")] {
         let before = read(&sp, &p).unwrap();
-        assert_eq!(known.edit(&mut sp, &short(&b[0]), old, new).unwrap().2, None);
+        assert_eq!(steps(&mut known, &mut sp, json!([{ "do": "replace", "block": short(&b[0]), "old": old, "new": new }])).unwrap().merged, []);
         let now = read(&sp, &p).unwrap();
         known.seen.mine(&before, &now);
         let cursor = sp.reads.keep(&sp.web, known, &now).unwrap();
@@ -160,7 +188,7 @@ fn a_cursor_goes_on_from_an_edit() {
         assert_eq!(news, format!("changed: ── block {} ──\ntwo ann\n", short(&b[1])));
     }
     // The other block it still knows as it read it, and edits so.
-    assert_eq!(known.edit(&mut sp, &short(&b[1]), "two", "2").unwrap().2.as_deref(), Some("2 ann"));
+    assert_eq!(edit(&known, &mut sp, &short(&b[1]), "two", "2").unwrap().1.as_deref(), Some("2 ann"));
 }
 
 #[test]
@@ -172,9 +200,11 @@ fn what_cannot_be_meant_any_more_is_refused() {
     kb_edit::edit(&mut sp, &b[1], 0, 4, "").unwrap();
     kb_edit::delete_block(&mut sp, &p, &b[2]).unwrap();
     // None goes when one says what it has not read.
-    assert!(known.delete(&mut sp, &ids[..2]).unwrap_err().detail.contains("nothing is deleted"));
+    let delete = |ids: &[String]| Json::from(ids.iter().map(|b| json!({ "do": "delete", "block": b })).collect::<Vec<_>>());
+    let no = steps(&mut Reading::clone(&known), &mut sp, delete(&ids[..2])).unwrap_err().detail;
+    assert!(no.contains("Nothing is changed, for step 2 cannot be made") && no.contains("says:\nwords"), "{no}");
     assert_eq!(texts(&sp, &p), ["one", "words", "four"]);
-    assert!(Reading::clone(&known).edit(&mut sp, &ids[2], "three", "3").unwrap_err().detail.contains("has been deleted"));
+    assert!(edit(&known, &mut sp, &ids[2], "three", "3").unwrap_err().detail.contains("has been deleted"));
     // A comment stays with its words, and is refused without them.
     assert_eq!(known.words(&mut sp, &ids[1], "words").unwrap(), (b[1], 0, 5));
     assert!(known.words(&mut sp, &ids[1], "two").unwrap_err().detail.contains("are gone"));
@@ -182,7 +212,7 @@ fn what_cannot_be_meant_any_more_is_refused() {
     let here: Vec<Id> = kb::source(&sp.web, &p).iter().map(|b| b.obj).collect();
     assert_eq!(known.after(&ids[2], &here).unwrap(), Some(b[1]));
     // One that is gone already is no trouble.
-    known.delete(&mut sp, &[ids[2].clone(), ids[3].clone()]).unwrap();
+    steps(&mut Reading::clone(&known), &mut sp, delete(&ids[2..])).unwrap();
     assert_eq!(texts(&sp, &p), ["one", "words"]);
 }
 
@@ -244,13 +274,20 @@ fn a_cursor_lasts() {
     for _ in 0..200 {
         kb_edit::edit_seen(&mut sp, &b[0], None, 0, 0, "x").unwrap();
     }
-    let now = Reading::clone(&known).edit(&mut sp, &short(&b[0]), "end", "END").unwrap().2.unwrap();
+    let now = edit(&known, &mut sp, &short(&b[0]), "end", "END").unwrap().1.unwrap();
     assert!(now.ends_with("xstart, END"), "{now}");
     let first = { reading(&mut sp, p); sp.reads.pages.back().unwrap().0.clone() };
     for _ in 0..CURSORS {
         reading(&mut sp, p);
     }
     assert_eq!(sp.reads.pages.len(), CURSORS);
+    // Those a later one has taken the place of go first: a page that is left for long keeps its last.
+    let (other, _) = page(&mut sp, &["left alone"]);
+    let last = { reading(&mut sp, other); sp.reads.pages.back().unwrap().0.clone() };
+    for _ in 0..CURSORS {
+        reading(&mut sp, p);
+    }
+    assert!(sp.reads.get(&last).is_ok() && sp.reads.pages.len() == CURSORS);
     assert!(sp.reads.get(&first).err().unwrap().detail.contains("read the page again"));
 }
 
@@ -322,4 +359,175 @@ fn what_agents_may_do_is_kept() {
     let again = Agents::new(Some(dir.clone()));
     assert_eq!((again.may("notes"), again.may("other")), (May::Comment, May::Nothing));
     std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// All the steps, each on what those before it left, and undone and done again as one.
+#[test]
+fn steps_are_one_change() {
+    let mut sp = space::in_memory();
+    let (p, b) = page(&mut sp, &["= Rates", "First. Second, more.", "tail", "last"]);
+    let ids: Vec<String> = b.iter().map(short).collect();
+    sp.drain_deltas(1 << 20);
+    let was = texts(&sp, &p);
+    let mut known = Reading::clone(&reading(&mut sp, p));
+    // Ann is in two of them meanwhile.
+    kb_edit::edit(&mut sp, &b[1], 0, 0, "ann ").unwrap();
+    kb_edit::edit(&mut sp, &b[2], 4, 0, " ann").unwrap();
+    sp.drain_deltas(1 << 20);
+    let done = steps(&mut known, &mut sp, json!([
+        { "do": "replace", "block": ids[1], "old": "more", "new": "less" },
+        { "do": "split", "block": ids[1], "before": "Second," },
+        { "do": "replace", "block": ids[1], "old": "First", "new": "1st" },
+        { "do": "move", "block": ids[3], "after": "start" },
+        { "do": "insert", "after": ids[3], "blocks": ["#let a = 1", "#let b = 2"] },
+        { "do": "limit", "block": ids[0], "seconds": 10 },
+        { "do": "join", "block": ids[3], "between": " " },
+    ])).unwrap();
+    sp.drain_deltas(1 << 20);
+    let is = ["last #let a = 1", "#let b = 2", "= Rates", "ann 1st.", "Second, less.", "tail ann"];
+    assert_eq!(texts(&sp, &p), is);
+    assert_eq!((done.opened.len(), done.merged), (1, vec![b[1]]));
+    assert_eq!(read(&sp, &p).unwrap().limits, [(b[0], 10)]);
+    let mut go = |redo: bool| go_back(&mut sp, p, redo);
+    let mut back = was.clone();
+    (back[1], back[2]) = ("ann First. Second, more.".into(), "tail ann".into());
+    assert_eq!(go(false), (true, back.clone()));
+    assert_eq!(go(true), (true, is.map(String::from).to_vec()));
+    assert_eq!(go(false), (true, back));
+}
+
+/// Of a page that is new, the beginning is enough to know what it is.
+#[test]
+fn a_new_page_is_told_of_in_short() {
+    let mut sp = space::in_memory();
+    let was = sp.index.known().clone();
+    let (p, _) = page(&mut sp, &["a", "b", "c", "d", "e", "f"]);
+    sp.drain_deltas(1 << 20);
+    let changed = differ(sp.index.known(), &was);
+    let n = kb::tree_walk(&sp.web).into_iter().find(|n| n.obj == p).unwrap();
+    let told = page_news(&sp, &n, &changed, &was, &|_| String::new()).unwrap();
+    assert!(told.starts_with("new page") && told.contains(": d\n  and 2 more blocks\n") && !told.contains(": e"), "{told}");
+}
+
+/// The end is wherever it is by then: below what the steps before have put there, and others too.
+#[test]
+fn blocks_go_to_the_end() {
+    let mut sp = space::in_memory();
+    let (p, b) = page(&mut sp, &["a", "b", "c"]);
+    let ids: Vec<String> = b.iter().map(short).collect();
+    let mut known = Reading::clone(&reading(&mut sp, p));
+    write_after(&mut sp, &p, Some(b[2]), &["ann".into()]).unwrap();
+    let to_end = |i: usize| json!({ "do": "move", "block": ids[i], "after": "end" });
+    steps(&mut known, &mut sp, json!([to_end(2), { "do": "insert", "after": "end", "blocks": ["d"] }, to_end(0), to_end(1)])).unwrap();
+    assert_eq!(texts(&sp, &p), ["ann", "c", "d", "a", "b"]);
+    steps(&mut known, &mut sp, json!([to_end(1)])).unwrap();
+    assert_eq!(texts(&sp, &p), ["ann", "c", "d", "a", "b"]);
+}
+
+/// When one step cannot be made, none is.
+#[test]
+fn a_step_that_cannot_be_made_stops_all() {
+    let mut sp = space::in_memory();
+    let (p, b) = page(&mut sp, &["one", "two"]);
+    let known = reading(&mut sp, p);
+    let id = short(&b[0]);
+    for (bad, why) in [
+        (json!({ "do": "replace", "block": id, "old": "one", "new": "x" }), "after the steps before:\n1"),
+        (json!({ "do": "split", "block": id, "before": "1" }), "begins with them"),
+        (json!({ "do": "move", "block": id, "after": id }), "after itself"),
+        (json!({ "do": "limit", "block": id, "seconds": 90 }), "1 to 60"),
+        (json!({ "do": "join", "block": short(&b[1]) }), "no block after it"),
+        (json!({ "do": "insert", "blocks": [] }), "`blocks`"),
+        (json!({ "do": "delete", "block": "ffff0000" }), "no block at this cursor"),
+        (json!({ "do": "paint" }), "no step"),
+    ] {
+        let first = json!({ "do": "replace", "block": id, "old": "one", "new": "1" });
+        let no = steps(&mut Reading::clone(&known), &mut sp, json!([first, bad])).unwrap_err().detail;
+        assert!(no.starts_with("Nothing is changed, for step 2 ") && no.contains(why), "{no}");
+        assert_eq!(texts(&sp, &p), ["one", "two"]);
+    }
+    // All there is can be put in the place of all there was.
+    steps(&mut Reading::clone(&known), &mut sp, json!([{ "do": "delete", "block": id }, { "do": "delete", "block": short(&b[1]) }, { "do": "insert", "blocks": ["new", "more"] }])).unwrap();
+    assert_eq!(texts(&sp, &p), ["new", "more"]);
+}
+
+/// Whatever steps are made: the page is as they say, undo takes all of it back, and redo has it
+/// again. With somebody else writing on the page nothing they write is lost.
+#[test]
+fn any_steps_can_be_undone() {
+    for seed in 0..400u64 {
+        let mut rng = seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1;
+        let mut dice = |n: usize| { rng ^= rng << 13; rng ^= rng >> 7; rng ^= rng << 17; (rng % n as u64) as usize };
+        let mut sp = space::in_memory();
+        let (p, b) = page(&mut sp, &["ab cd ef", "gh ij", "kl", "mn op qr st"]);
+        sp.drain_deltas(1 << 20);
+        let known = Reading::clone(&reading(&mut sp, p));
+        let others = seed % 2 == 1;
+        if others {
+            kb_edit::edit(&mut sp, &b[dice(4)], 0, 0, "ANN").unwrap();
+            kb_edit::edit(&mut sp, &b[dice(4)], 2, 0, "BOB").unwrap();
+            if dice(3) == 0 { kb_edit::delete_block(&mut sp, &p, &b[dice(4)]).unwrap() }
+        }
+        sp.drain_deltas(1 << 20);
+        let was = texts(&sp, &p);
+        let mut all = Vec::new();
+        // Each on its own is tried on a copy of what the agent has, so that the list is one that goes.
+        for _ in 0..1 + dice(6) {
+            let (one, two) = (short(&b[dice(4)]), short(&b[dice(4)]));
+            let words = ["ab", "cd", "ef", "gh", "ij", "kl", "mn", "op", "qr", "st"];
+            let word = words[dice(words.len())];
+            let after = if dice(4) == 0 { "start".to_string() } else { two };
+            all.push(match dice(7) {
+                0 => json!({ "do": "replace", "block": one, "old": word, "new": format!("{word}{word}x") }),
+                1 => json!({ "do": "insert", "after": after, "blocks": ["n1", "n2"] }),
+                2 => json!({ "do": "move", "block": one, "after": after }),
+                3 => json!({ "do": "delete", "block": one }),
+                4 => json!({ "do": "split", "block": one, "before": word }),
+                5 => json!({ "do": "join", "block": one }),
+                _ => json!({ "do": "limit", "block": one, "seconds": 1 + dice(60) }),
+            });
+            if edit::goes(&sp, &known, &all).is_err() {
+                all.pop();
+            }
+        }
+        if all.is_empty() {
+            continue;
+        }
+        let says = edit::goes(&sp, &known, &all).unwrap();
+        steps(&mut known.clone(), &mut sp, all.clone().into()).unwrap();
+        sp.drain_deltas(1 << 20);
+        let is = texts(&sp, &p);
+        if !others {
+            assert_eq!(is, says, "{seed}: {all:?}");
+        }
+        for redo in [false, true, false] {
+            assert_eq!(&go_back(&mut sp, p, redo).1, if redo { &is } else { &was }, "{seed}, redo {redo}: {all:?}");
+        }
+    }
+}
+
+#[test]
+fn what_was_moved_is_told() {
+    let of = |ids: &str| ids.bytes().map(|b| (Id([b; 32]), String::new())).collect::<Vec<_>>();
+    let told = |a: &str, b: &str| moved(&of(a), &of(b)).iter().map(|i| i.0[0] as char).collect::<String>();
+    assert_eq!(told("abcde", "abcde"), "");
+    assert_eq!(told("abcde", "eabcd"), "e");
+    assert_eq!(told("abcde", "bcdxea"), "a");
+    assert_eq!(told("abcd", "bd"), "");
+    assert_eq!(told("abc", ""), "");
+}
+
+#[test]
+fn links_are_kept_whole_and_dead_ones_told() {
+    let mut sp = space::in_memory();
+    let (p, b) = page(&mut sp, &["= Here"]);
+    let (q, _) = page(&mut sp, &["see"]);
+    let (sp, whole) = (&mut sp, |id: &Id| hex::encode(id.0));
+    let text = links::whole(&sp.web, &format!("#link(\"nool:{}\")[a] #link(\"nool:{}/{}\")[b] nool:ffff0000", short(&p), short(&p), short(&b[0])));
+    assert_eq!(text, format!("#link(\"nool:{0}\")[a] #link(\"nool:{0}/{1}\")[b] nool:ffff0000", whole(&p), whole(&b[0])));
+    write_after(sp, &q, None, &[text]).unwrap();
+    let dead: Vec<_> = links::dead(&sp.web, &q).into_iter().map(|d| (d.1, d.2)).collect();
+    assert_eq!(dead, [("nool:ffff0000".to_string(), "there is no page \"ffff0000\" here now".to_string())]);
+    kb_edit::delete_page(sp, &p, &ANN).unwrap();
+    assert_eq!(links::dead(&sp.web, &q).len(), 3);
 }

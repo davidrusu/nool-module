@@ -5,17 +5,22 @@
 //! are not changed by it: ops and their ids are the same in every space, and a replica that
 //! answers another encrypts anew what it holds.
 //!
-//! A *private* space's secret is drawn at random and travels in its link. Whoever has it reads
-//! and writes. A *public* space's is made from its name, so that anyone who knows the name has it.
+//! A space's secret is drawn at random and travels in its link: whoever has it reads and writes.
+//! There is no other kind of space, only links that are kept and links that are posted.
+//!
+//! Delivery parts topics over its shards by the application and the version in them alone, so the
+//! version has a byte of the hash: otherwise all of Nool would be on one shard.
 //!
 //! A frame: `0xC7 ‖ version ‖ epoch:4 ‖ nonce:24 ‖ ciphertext ‖ tag:16`, authenticated together
 //! with its topic. Inside, the frame is followed by 0x80 and zeros up to a multiple of 256 bytes,
-//! so its size does not tell one keystroke from the next. The epoch counts keys; there is but one
-//! until spaces have editor lists that change it.
+//! so its size does not tell one keystroke from the next. The epoch counts keys: that of a link is
+//! the only one, and a space that goes by a channel gets another when someone is removed.
 //!
-//! Here a private space is `<name>~<id>`: the id, made from the secret, tells apart two of one
-//! name. The secret is in `<space>.key`. Without that file the space does not open: under its
-//! name alone it would be public.
+//! Here a space is `<name>~<id>`: the id, made from the secret, tells apart two of one name. The
+//! secret is in `<space>.key`, and without that file the space does not open. One that goes by a
+//! channel is `<name>~<id>~<tag>`, the id that of the space it parted from and the tag the start of
+//! the channel; its keys are with its list (access.rs). It has a topic more, its *door*, which
+//! everybody who was invited can work out: there one asks for the key, and is given it.
 
 use std::path::{Path, PathBuf};
 
@@ -29,19 +34,18 @@ pub(crate) type Secret = [u8; 32];
 
 const TAG: u8 = 0xC7;
 const VERSION: u8 = 1;
-const EPOCH: u32 = 0;
 const NONCE: usize = 24;
 const HEAD: usize = 2 + 4 + NONCE;
 const PAD: usize = 256;
 /// The most that encryption adds to a frame.
 pub(crate) const OVERHEAD: usize = HEAD + PAD + 16;
 
-/// Parts a private space's name from its id.
+/// Parts a space's name from its id.
 pub(crate) const MARK: char = '~';
-const ID: usize = 8;
+pub(crate) type Id = [u8; 8];
 
-/// The number goes up when replicas could no longer read each other. 3: all is encrypted.
-const TOPIC_PREFIX: &str = "/nool/3/";
+/// The number goes up when replicas could no longer read each other. 4: no key from a name.
+const TOPIC_PREFIX: &str = "/nool/4-";
 
 /// Editor state must never mix with CRDT frames, so each has a topic of its own.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -51,34 +55,38 @@ pub(crate) enum Stream {
 }
 
 pub(crate) struct Cipher {
-    /// None: made from the name.
-    secret: Option<Secret>,
+    secret: Secret,
+    epoch: u32,
     key: XChaCha20Poly1305,
     frames: String,
     presence: String,
 }
 
 impl Cipher {
-    fn new(root: &Secret, secret: Option<Secret>) -> Self {
-        let room = hex::encode(&blake3::derive_key("nool 2026-12-28 topic", root)[..16]);
+    pub(crate) fn new(secret: Secret) -> Self {
+        Self::of_epoch(secret, 0)
+    }
+
+    /// Where to ask for the key of a space that goes by a channel. No secret: the invite has it all.
+    pub(crate) fn door(id: &Id, channel: &Secret) -> Self {
+        let mut h = blake3::Hasher::new_derive_key("nool 2026-12-28 door");
+        Self::new(*h.update(id).update(channel).finalize().as_bytes())
+    }
+
+    pub(crate) fn of_epoch(secret: Secret, epoch: u32) -> Self {
+        let hash = hex::encode(&blake3::derive_key("nool 2026-12-28 topic", &secret)[..17]);
+        let (room, lane) = hash.split_at(32);
         Cipher {
             secret,
-            key: XChaCha20Poly1305::new(&blake3::derive_key("nool 2026-12-28 frame key", root).into()),
-            frames: format!("{TOPIC_PREFIX}{room}/proto"),
-            presence: format!("{TOPIC_PREFIX}{room}/presence"),
+            epoch,
+            key: XChaCha20Poly1305::new(&blake3::derive_key("nool 2026-12-28 frame key", &secret).into()),
+            frames: format!("{TOPIC_PREFIX}{lane}/{room}/proto"),
+            presence: format!("{TOPIC_PREFIX}{lane}/{room}/presence"),
         }
     }
 
-    pub(crate) fn public(name: &str) -> Self {
-        Self::new(&blake3::derive_key("nool 2026-12-28 public space", name.as_bytes()), None)
-    }
-
-    pub(crate) fn private(secret: Secret) -> Self {
-        Self::new(&secret, Some(secret))
-    }
-
-    pub(crate) fn secret(&self) -> Option<&Secret> {
-        self.secret.as_ref()
+    pub(crate) fn secret(&self) -> &Secret {
+        &self.secret
     }
 
     pub(crate) fn topic(&self, stream: Stream) -> &str {
@@ -94,7 +102,7 @@ impl Cipher {
 
     pub(crate) fn encrypt(&self, stream: Stream, frame: &[u8]) -> HubResult<Vec<u8>> {
         let mut out = vec![TAG, VERSION];
-        out.extend(EPOCH.to_le_bytes());
+        out.extend(self.epoch.to_le_bytes());
         out.resize(HEAD, 0);
         getrandom::getrandom(&mut out[HEAD - NONCE..]).map_err(|e| HubError::failed(e.to_string()))?;
         let mut padded = Vec::with_capacity(frame.len() + PAD);
@@ -111,7 +119,7 @@ impl Cipher {
 
     /// None for anything not encrypted with this key for this topic.
     pub(crate) fn decrypt(&self, stream: Stream, payload: &[u8]) -> Option<Vec<u8>> {
-        if payload.len() < HEAD || payload[..2] != [TAG, VERSION] || payload[2..6] != EPOCH.to_le_bytes() {
+        if payload.len() < HEAD || payload[..2] != [TAG, VERSION] || payload[2..6] != self.epoch.to_le_bytes() {
             return None;
         }
         let (head, body) = payload.split_at(HEAD);
@@ -134,28 +142,46 @@ pub(crate) fn fresh() -> HubResult<Secret> {
 }
 
 /// What the space of this name and secret is called here.
-pub(crate) fn private_name(name: &str, secret: &Secret) -> String {
-    format!("{name}{MARK}{}", hex::encode(&blake3::derive_key("nool 2026-12-28 space id", secret)[..ID]))
+pub(crate) fn space_of(name: &str, secret: &Secret) -> String {
+    format!("{name}{MARK}{}", hex::encode(&blake3::derive_key("nool 2026-12-28 space id", secret)[..size_of::<Id>()]))
 }
 
-pub(crate) fn is_private(space: &str) -> bool {
-    space.contains(MARK)
+/// And one that goes by a channel.
+pub(crate) fn listed(name: &str, id: &Id, channel: &Secret) -> String {
+    format!("{name}{MARK}{}{MARK}{}", hex::encode(id), hex::encode(&channel[..size_of::<Id>()]))
 }
 
-/// A space's cipher, its secret from `dir` if it is private.
+/// A space's name, its id, and whether it goes by a channel. None for what is no space's.
+pub(crate) fn parts(space: &str) -> Option<(&str, Id, bool)> {
+    let mut parts = space.split(MARK);
+    let name = parts.next().filter(|n| !n.is_empty())?;
+    let hex = |p: &str| {
+        let mut id = Id::default();
+        hex::decode_to_slice(p, &mut id).ok().map(|()| id)
+    };
+    let id = hex(parts.next()?)?;
+    let listed = parts.next().map(hex);
+    (listed != Some(None) && parts.next().is_none()).then_some((name, id, listed.is_some()))
+}
+
+/// A space's cipher, its secret from `dir`.
 pub(crate) fn load(dir: &Path, space: &str) -> HubResult<Cipher> {
-    let Some((name, _)) = space.split_once(MARK) else { return Ok(Cipher::public(space)) };
+    let (name, _) = space.split_once(MARK).ok_or_else(by_link)?;
     let path = key_path(dir, space);
     let bytes = std::fs::read(&path)
-        .map_err(|e| HubError::failed(format!("this private space's key cannot be read ({e}): open it with its link again")))?;
+        .map_err(|e| HubError::failed(format!("this space's key cannot be read ({e}): open it with its link again")))?;
     let secret = Secret::try_from(bytes)
         .ok()
-        .filter(|s| private_name(name, s) == space)
-        .ok_or_else(|| HubError::failed("this private space's key is damaged: open it with its link again"))?;
-    Ok(Cipher::private(secret))
+        .filter(|s| space_of(name, s) == space)
+        .ok_or_else(|| HubError::failed("this space's key is damaged: open it with its link again"))?;
+    Ok(Cipher::new(secret))
 }
 
-/// Keeps a private space's secret, for `load`.
+pub(crate) fn by_link() -> HubError {
+    HubError::invalid("a space is opened with its link")
+}
+
+/// Keeps a space's secret, for `load`.
 pub(crate) fn keep(dir: &Path, space: &str, secret: &Secret) -> HubResult<()> {
     write_whole(&key_path(dir, space), secret, true).map_err(|e| HubError::failed(format!("saving the space's key: {e}")))
 }
@@ -170,7 +196,7 @@ mod tests {
 
     #[test]
     fn only_the_secret_opens_it_and_only_where_it_was_sent() {
-        let (a, b) = (Cipher::private([1; 32]), Cipher::private([2; 32]));
+        let (a, b) = (Cipher::new([1; 32]), Cipher::new([2; 32]));
         for len in [0, 1, 254, 255, 256, 257, 100_000] {
             let frame = vec![0; len]; // zeros, like the padding
             let sent = a.encrypt(Stream::Frames, &frame).unwrap();
@@ -191,27 +217,31 @@ mod tests {
     }
 
     #[test]
-    fn a_public_space_is_its_name_and_a_private_one_is_not() {
-        let sent = Cipher::public("garden").encrypt(Stream::Frames, b"x").unwrap();
-        assert!(Cipher::public("garden").decrypt(Stream::Frames, &sent).is_some());
-        assert!(Cipher::public("gardens").decrypt(Stream::Frames, &sent).is_none());
-        let topics = [Cipher::public("garden"), Cipher::private([1; 32]), Cipher::private([2; 32])]
-            .map(|c| c.topic(Stream::Frames).to_string());
-        assert!(topics[0] != topics[1] && topics[1] != topics[2] && !topics[0].contains("garden"));
+    fn spaces_part_over_the_shards_and_the_topics_of_one_do_not() {
+        // What delivery hashes: `/<application>/<version>/<name>/<encoding>`.
+        let lane = |c: &Cipher, s| c.topic(s).split('/').nth(2).unwrap().to_string();
+        let mut lanes = std::collections::HashSet::new();
+        for i in 0..64 {
+            let c = Cipher::new([i; 32]);
+            assert_eq!(c.topic(Stream::Frames).split('/').count(), 5);
+            assert_eq!(lane(&c, Stream::Frames), lane(&c, Stream::Presence));
+            lanes.insert(lane(&c, Stream::Frames));
+        }
+        assert!(lanes.len() > 40);
     }
 
     #[test]
-    fn a_private_space_without_its_key_does_not_open() {
+    fn a_space_without_its_key_does_not_open() {
         let dir = std::env::temp_dir().join(format!("nool-cipher-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let secret = fresh().unwrap();
-        let space = private_name("lab", &secret);
+        let space = space_of("lab", &secret);
         assert!(load(&dir, &space).is_err());
         keep(&dir, &space, &secret).unwrap();
-        assert_eq!(load(&dir, &space).unwrap().secret(), Some(&secret));
+        assert_eq!(load(&dir, &space).unwrap().secret(), &secret);
         keep(&dir, &space, &[7; 32]).unwrap();
         assert!(load(&dir, &space).is_err(), "another space's key");
-        assert!(load(&dir, "lab").unwrap().secret().is_none());
+        assert!(load(&dir, "lab").is_err(), "a name alone opens nothing");
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

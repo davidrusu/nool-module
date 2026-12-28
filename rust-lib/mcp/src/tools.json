@@ -10,12 +10,7 @@
     "name": "list_pages",
     "title": "Pages of a space",
     "description": "Every board and page of a space, indented by the board it is on, with its id and kind.",
-    "inputSchema": {
-      "type": "object",
-      "properties": { "space": {"type": "string"} },
-      "required": ["space"],
-      "additionalProperties": false
-    },
+    "inputSchema": { "type": "object", "properties": { "space": { "type": "string" } }, "required": ["space"], "additionalProperties": false },
     "annotations": { "readOnlyHint": true }
   },
   {
@@ -24,7 +19,7 @@
     "description": "Finds the blocks and titles that have every word of the query in them, in any case.",
     "inputSchema": {
       "type": "object",
-      "properties": { "space": {"type": "string"}, "query": {"type": "string"} },
+      "properties": { "space": { "type": "string" }, "query": { "type": "string" } },
       "required": ["space", "query"],
       "additionalProperties": false
     },
@@ -33,17 +28,19 @@
   {
     "name": "read_page",
     "title": "Read a page",
-    "description": "A page's blocks, each after a line with its id, then what is wrong with them as Typst, the comments, and who is on the page. It begins with a cursor, which stands for the page as you read it here: what you change, you change at a cursor. A long page comes in parts: give the cursor and the block to go on from.",
+    "description": "A page's blocks, each after a line with its id, then what is wrong with them as Typst, the comments, and who is on the page. It begins with a cursor, which stands for the page as you read it here: what you change, you change at a cursor. Of a board it tells the cards. A long page comes in parts: give the cursor and the block to go on from.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "space": { "type": "string" },
         "page": { "type": "string", "description": "Its id, or the start of it" },
+        "outline": { "type": "boolean", "description": "Only its headings, with their blocks, and no cursor: to find your way, or a heading to link to" },
         "from": { "type": "string", "description": "The block's id to go on from" },
         "cursor": { "type": "string", "description": "With `from`: the cursor of the part before, instead of the page" },
-        "version": {
-          "type": "string",
-          "description": "With `page`: a version of it that page_history names, as it was then"
+        "version": { "type": "string", "description": "With `page`: a version of it that page_history names, as it was then" },
+        "json": {
+          "type": "boolean",
+          "description": "For a program: only the title and the blocks, as JSON with whole ids. `next` is the block to go on `from`"
         }
       },
       "required": ["space"],
@@ -60,9 +57,36 @@
       "properties": {
         "space": { "type": "string" },
         "page": { "type": "string" },
-        "from": { "type": "string", "description": "The block to begin at, for a long page" }
+        "from": { "type": "string", "description": "The block to begin at, for a long page" },
+        "to": { "type": "string", "description": "The last block to show; the page's end without it" },
+        "try": {
+          "type": "array",
+          "description": "Other words in a block for this answer only, as with other values. The page stays as it is and nobody else sees it",
+          "items": {
+            "type": "object",
+            "properties": {
+              "block": { "type": "string" },
+              "old": { "type": "string", "description": "Words that are in the block once, as in `replace`" },
+              "new": { "type": "string" }
+            },
+            "required": ["block", "old", "new"],
+            "additionalProperties": false
+          }
+        }
       },
       "required": ["space", "page"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": true }
+  },
+  {
+    "name": "read_board",
+    "title": "Read a board",
+    "description": "The cards on a board and where each is: how far right and down, in units of which a page's card is 480 wide and 560 high. One that has no place is laid out by itself, below the others.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "space": { "type": "string" }, "board": { "type": "string", "description": "The space's top level without it" } },
+      "required": ["space"],
       "additionalProperties": false
     },
     "annotations": { "readOnlyHint": true }
@@ -94,9 +118,20 @@
         "space": { "type": "string" },
         "page": { "type": "string" },
         "code": { "type": "string" },
-        "block": {
-          "type": "string",
-          "description": "With what is defined up to this block; the whole page without it"
+        "block": { "type": "string", "description": "With what is defined up to this block; the whole page without it" },
+        "try": {
+          "type": "array",
+          "description": "Other words in a block for this answer only, as with other values. The page stays as it is and nobody else sees it",
+          "items": {
+            "type": "object",
+            "properties": {
+              "block": { "type": "string" },
+              "old": { "type": "string", "description": "Words that are in the block once, as in `replace`" },
+              "new": { "type": "string" }
+            },
+            "required": ["block", "old", "new"],
+            "additionalProperties": false
+          }
         }
       },
       "required": ["space", "page", "code"],
@@ -107,7 +142,7 @@
   {
     "name": "create_page",
     "title": "New page",
-    "description": "Makes a Typst page, or a board to put pages on. Answers with its id, and a page's cursor.",
+    "description": "Makes a Typst page, or a board to put pages on. Answers with its id, the ids of its blocks, a page's cursor, and what Typst finds wrong. `blocks` is what the page says, without its title. In Typst:\n- one paragraph, heading (`= Title`), list, table, figure or definition to a block; a block of code or math that spans lines stays in one\n- in text, write `\\@`, `\\#`, `\\$`, `\\*`, `\\_`, `\\<` for the signs themselves; in math, a word of several letters goes in quotes: `$\"rate\"_1$`\n- within the page, link by label: `= Results <results>` and `#link(<results>)[the results]`, also before the heading is there. `#outline()` makes a list of contents\n- to other pages: `#link(\"nool:<page>\")[words]`, `#link(\"nool:<page>/<block>\")[words]`, with ids as short as you are shown them. So make the page that others link to first\n- pictures and data come after, with add_file",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -115,11 +150,7 @@
         "title": { "type": "string" },
         "on": { "type": "string", "description": "The board it goes on; the space's top level without it" },
         "board": { "type": "boolean", "description": "Make a board" },
-        "blocks": {
-          "type": "array",
-          "items": { "type": "string" },
-          "description": "What the page says, a block each, without the title"
-        }
+        "blocks": { "type": "array", "items": { "type": "string" }, "description": "What the page says, a block each" }
       },
       "required": ["space", "title"],
       "additionalProperties": false
@@ -127,69 +158,36 @@
     "annotations": { "readOnlyHint": false, "destructiveHint": false }
   },
   {
-    "name": "add_blocks",
-    "title": "Add blocks",
-    "description": "Adds blocks to a page: at its end, or after a block. Answers with the next cursor, their ids and what is wrong with them.",
+    "name": "edit",
+    "title": "Edit a page",
+    "description": "Changes a page in steps, made as one change: people see it at once, one undo takes all of it back, and if one step cannot be made none is. The steps are:\n- replace: in `block`, `old` by `new`. `old` must be there exactly once\n- insert: `blocks`, new ones, after the block `after`, or at the end of the page without it\n- move: `block` to after the block `after`, or to the \"start\" or \"end\" of the page, with its comments\n- delete: `block`. Refused if somebody has changed it since the cursor\n- split: `block` in two, before the words `before`\n- join: the block after `block` onto its end, with `between` in between\n- limit: gives `block` so many `seconds` to run, instead of 3, for all who read the page\nEach step works on what the steps before it left; blocks go by the ids they have at the cursor. Others may have written since: what they wrote stays, and yours goes where you saw it. Answers with the next cursor, what each block you changed says now, the ids of new ones, and what Typst finds wrong with the page after all of it.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "space": { "type": "string" },
         "cursor": { "type": "string", "description": "The page as you know it: the last cursor you were given for it" },
-        "after": { "type": "string", "description": "A block's id, or \"start\"" },
-        "blocks": { "type": "array", "items": {"type": "string"}, "minItems": 1 }
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "do": { "type": "string", "enum": ["replace", "insert", "move", "delete", "split", "join", "limit"] },
+              "block": { "type": "string", "description": "The id of the block; for all but insert" },
+              "old": { "type": "string", "description": "replace: empty only for an empty block" },
+              "new": { "type": "string", "description": "replace" },
+              "blocks": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "insert: what they say, in order" },
+              "after": { "type": "string", "description": "insert and move: a block's id, \"start\" or \"end\"" },
+              "before": { "type": "string", "description": "split: words that are in the block exactly once" },
+              "between": { "type": "string", "description": "join: a line break without it" },
+              "seconds": { "type": "integer", "minimum": 1, "maximum": 60, "description": "limit" }
+            },
+            "required": ["do"],
+            "additionalProperties": false
+          }
+        }
       },
-      "required": ["space", "cursor", "blocks"],
-      "additionalProperties": false
-    },
-    "annotations": { "readOnlyHint": false, "destructiveHint": false }
-  },
-  {
-    "name": "edit_block",
-    "title": "Edit a block",
-    "description": "Replaces `old` in a block by `new`. `old` must be exactly once in the block as it was at the cursor. Others may have written in the block since: only what differs is changed, where you saw it, and what they wrote stays. Answers with the next cursor, and with the block if it came out other than you wrote it.",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "space": { "type": "string" },
-        "cursor": { "type": "string", "description": "The page as you know it: the last cursor you were given for it" },
-        "block": { "type": "string" },
-        "old": { "type": "string", "description": "Empty only for an empty block" },
-        "new": { "type": "string" }
-      },
-      "required": ["space", "cursor", "block", "old", "new"],
-      "additionalProperties": false
-    },
-    "annotations": { "readOnlyHint": false, "destructiveHint": true }
-  },
-  {
-    "name": "move_blocks",
-    "title": "Move blocks",
-    "description": "Moves blocks of a page, in the order given, to after another block, with their comments.",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "space": { "type": "string" },
-        "cursor": { "type": "string", "description": "The page as you know it: the last cursor you were given for it" },
-        "blocks": { "type": "array", "items": {"type": "string"}, "minItems": 1 },
-        "after": { "type": "string", "description": "A block that is not one of them, or \"start\"" }
-      },
-      "required": ["space", "cursor", "blocks", "after"],
-      "additionalProperties": false
-    },
-    "annotations": { "readOnlyHint": false, "destructiveHint": false }
-  },
-  {
-    "name": "delete_blocks",
-    "title": "Delete blocks",
-    "description": "Deletes blocks of a page. If one has been changed since the cursor, none is deleted, and you are told what it says.",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "space": { "type": "string" },
-        "cursor": { "type": "string", "description": "The page as you know it: the last cursor you were given for it" },
-        "blocks": { "type": "array", "items": {"type": "string"}, "minItems": 1 }
-      },
-      "required": ["space", "cursor", "blocks"],
+      "required": ["space", "cursor", "steps"],
       "additionalProperties": false
     },
     "annotations": { "readOnlyHint": false, "destructiveHint": true }
@@ -197,73 +195,26 @@
   {
     "name": "add_file",
     "title": "Add a file",
-    "description": "Puts a picture or a data file on a page, in a block after another, and answers with that block, which you can then edit. Give a `path` in the folder you work in or a folder for temporary files, or a `name` and the `text`. It must fit in about 120 KB. Whoever can read the space can read it.",
+    "description": "Puts a picture or a data file on a page, in one new block, and answers with the block and the name the file got, which is not quite the one you gave: code on the page goes by that. Give a `path` in the folder you work in or a folder for temporary files, or a `name` and the `text`. For a picture with a caption, give the whole figure as `block` here, rather than write it into the page before. A PNG or JPEG may have up to 100 MB: the page gets a small one, and the whole one is stored for whoever looks at it. Other files must fit in about 120 KB. Whoever can read the space can read it.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "space": { "type": "string" },
         "cursor": { "type": "string", "description": "The page as you know it: the last cursor you were given for it" },
-        "path": {
-          "type": "string",
-          "description": "A PNG, JPEG, GIF, WebP or SVG picture, or csv, tsv, json, toml, yaml, xml, bib, txt, md or typ"
-        },
+        "path": { "type": "string", "description": "A PNG, JPEG, GIF, WebP or SVG picture, or csv, tsv, json, toml, yaml, xml, bib, txt, md or typ" },
         "name": { "type": "string", "description": "With `text`: what to call it, as in rates.csv" },
         "text": { "type": "string" },
-        "after": { "type": "string", "description": "The block to put it after; at the end without it" }
+        "after": { "type": "string", "description": "The block to put it after, \"start\" or \"end\"; at the end without it" },
+        "block": {
+          "type": "string",
+          "description": "What the block is to say, with the file by the name you gave it, which is put right for you: `#figure(image(\"dot.png\"), caption: [A dot])`. Without it, the picture alone, or a `#let` that reads the data"
+        },
+        "only_keep": {
+          "type": "boolean",
+          "description": "No block: for several files that one block is to use. Add each, then write the block with the names you are given"
+        }
       },
       "required": ["space", "cursor"],
-      "additionalProperties": false
-    },
-    "annotations": { "readOnlyHint": false, "destructiveHint": false }
-  },
-  {
-    "name": "rename_page",
-    "title": "Rename a page",
-    "description": "Gives a page or board another title.",
-    "inputSchema": {
-      "type": "object",
-      "properties": { "space": {"type": "string"}, "page": {"type": "string"}, "title": {"type": "string"} },
-      "required": ["space", "page", "title"],
-      "additionalProperties": false
-    },
-    "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": true }
-  },
-  {
-    "name": "move_page",
-    "title": "Move a page",
-    "description": "Puts a page or board on another board.",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "space": { "type": "string" },
-        "page": { "type": "string" },
-        "on": { "type": "string", "description": "The board; the space's top level without it" }
-      },
-      "required": ["space", "page"],
-      "additionalProperties": false
-    },
-    "annotations": { "readOnlyHint": false, "destructiveHint": false }
-  },
-  {
-    "name": "delete_page",
-    "title": "Put a page in the trash",
-    "description": "Puts a page or board in the space's trash, where people can put it back from.",
-    "inputSchema": {
-      "type": "object",
-      "properties": { "space": {"type": "string"}, "page": {"type": "string"} },
-      "required": ["space", "page"],
-      "additionalProperties": false
-    },
-    "annotations": { "readOnlyHint": false, "destructiveHint": true }
-  },
-  {
-    "name": "restore_page",
-    "title": "Put back",
-    "description": "Puts a page or board back from the trash, where it was.",
-    "inputSchema": {
-      "type": "object",
-      "properties": { "space": {"type": "string"}, "page": {"type": "string"} },
-      "required": ["space", "page"],
       "additionalProperties": false
     },
     "annotations": { "readOnlyHint": false, "destructiveHint": false }
@@ -271,14 +222,31 @@
   {
     "name": "undo",
     "title": "Undo",
-    "description": "Undoes the last change you made to the text of a page. What others have written since stays. Answers with what the blocks say again, and the next cursor.",
+    "description": "Takes back the last change you made to a page, with all its steps. What others have written since stays. Ask again for the one before. Answers with what is other now, and the next cursor. Give a `cursor` for what a page says, or a `page` for its title or board, or for what you arranged on a board.",
     "inputSchema": {
       "type": "object",
       "properties": {
         "space": { "type": "string" },
-        "cursor": { "type": "string", "description": "The page as you know it: the last cursor you were given for it" }
+        "cursor": { "type": "string", "description": "The page as you know it: the last cursor you were given for it" },
+        "page": { "type": "string", "description": "Instead of a cursor: a page or board, or \"top\" for the space's top level" }
       },
-      "required": ["space", "cursor"],
+      "required": ["space"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": true }
+  },
+  {
+    "name": "redo",
+    "title": "Redo",
+    "description": "Does again what you undid last. As undo.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "cursor": { "type": "string", "description": "The page as you know it: the last cursor you were given for it" },
+        "page": { "type": "string", "description": "As in undo" }
+      },
+      "required": ["space"],
       "additionalProperties": false
     },
     "annotations": { "readOnlyHint": false, "destructiveHint": true }
@@ -323,12 +291,110 @@
     "name": "list_comments",
     "title": "Open comments",
     "description": "Every open comment thread of a space, by page.",
+    "inputSchema": { "type": "object", "properties": { "space": { "type": "string" } }, "required": ["space"], "additionalProperties": false },
+    "annotations": { "readOnlyHint": true }
+  },
+  {
+    "name": "mark_ready",
+    "title": "Mark a page ready",
+    "description": "Says that a page, as it is now, is ready for people to look at and commit. Committing a version is theirs. For when your user asked you for a draft and it is done.",
     "inputSchema": {
       "type": "object",
-      "properties": { "space": {"type": "string"} },
+      "properties": {
+        "space": { "type": "string" },
+        "cursor": { "type": "string", "description": "The page as you know it: the last cursor you were given for it" },
+        "note": { "type": "string", "description": "What to look at, in a line" },
+        "withdraw": { "type": "boolean", "description": "Take back that it is ready" }
+      },
+      "required": ["space", "cursor"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": false }
+  },
+  {
+    "name": "rename_page",
+    "title": "Rename a page",
+    "description": "Gives a page or board another title. With the `cursor` you have on a page instead of `page`, it answers with the next.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "space": { "type": "string" }, "page": { "type": "string" }, "cursor": { "type": "string" }, "title": { "type": "string" } },
+      "required": ["space", "title"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": true, "idempotentHint": true }
+  },
+  {
+    "name": "move_page",
+    "title": "Move a page",
+    "description": "Puts a page or board on another board.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "page": { "type": "string" },
+        "on": { "type": "string", "description": "The board; the space's top level without it" }
+      },
+      "required": ["space", "page"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": false }
+  },
+  {
+    "name": "arrange_board",
+    "title": "Arrange a board",
+    "description": "Puts cards at places on a board, and shows pages of other boards there too. People see cards that would overlap side by side. Leave 80 between cards; a board on a board is up to 1040 wide and 760 high. Answers with the board as it is then.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "space": { "type": "string" },
+        "board": { "type": "string", "description": "The space's top level without it" },
+        "place": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": { "page": { "type": "string" }, "x": { "type": "integer" }, "y": { "type": "integer" } },
+            "required": ["page"],
+            "additionalProperties": false
+          },
+          "description": "A card of this board goes to `x`, `y`. A page that belongs on another board is shown here as well, below the others if you give no place"
+        },
+        "take_off": { "type": "array", "items": { "type": "string" }, "description": "Pages of other boards that are no longer to be shown here" },
+        "tidy": { "type": "boolean", "description": "First lets go of the places of all the board's own cards, so that they are laid out by themselves" }
+      },
       "required": ["space"],
       "additionalProperties": false
     },
+    "annotations": { "readOnlyHint": false, "destructiveHint": false }
+  },
+  {
+    "name": "delete_page",
+    "title": "Put a page in the trash",
+    "description": "Puts a page or board in the space's trash, where people can put it back from. What is on a board stays in the space, at its top level: delete or move that first.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "space": { "type": "string" }, "page": { "type": "string" } },
+      "required": ["space", "page"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": true }
+  },
+  {
+    "name": "restore_page",
+    "title": "Put back",
+    "description": "Puts a page or board back from the trash, where it was.",
+    "inputSchema": {
+      "type": "object",
+      "properties": { "space": { "type": "string" }, "page": { "type": "string" } },
+      "required": ["space", "page"],
+      "additionalProperties": false
+    },
+    "annotations": { "readOnlyHint": false, "destructiveHint": false }
+  },
+  {
+    "name": "list_trash",
+    "title": "The trash",
+    "description": "The pages and boards that were deleted, the latest first.",
+    "inputSchema": { "type": "object", "properties": { "space": { "type": "string" } }, "required": ["space"], "additionalProperties": false },
     "annotations": { "readOnlyHint": true }
   },
   {
@@ -337,20 +403,8 @@
     "description": "Who wrote on a page and when, the latest first, and the versions of it that were committed: read_page reads one.",
     "inputSchema": {
       "type": "object",
-      "properties": { "space": {"type": "string"}, "page": {"type": "string"} },
+      "properties": { "space": { "type": "string" }, "page": { "type": "string" } },
       "required": ["space", "page"],
-      "additionalProperties": false
-    },
-    "annotations": { "readOnlyHint": true }
-  },
-  {
-    "name": "list_trash",
-    "title": "The trash",
-    "description": "The pages and boards that were deleted, the latest first.",
-    "inputSchema": {
-      "type": "object",
-      "properties": { "space": {"type": "string"} },
-      "required": ["space"],
       "additionalProperties": false
     },
     "annotations": { "readOnlyHint": true }
@@ -358,7 +412,7 @@
   {
     "name": "whats_new",
     "title": "What is new",
-    "description": "What others have changed or said anywhere in a space since a checkpoint, by page and with who did, and the next checkpoint. In a changed block `[was → is]`, `[+new]` and `[-gone]` stand among the words around them. Your own changes are not in it. Without `since` it begins one. With `seconds` it waits until something is new.",
+    "description": "What others have changed or said anywhere in a space since a checkpoint, by page and with who did, and the next checkpoint. In a changed block `[was → is]`, `[+new]` and `[-gone]` stand among the words around them. Your own changes are not in it. Without `since` it begins one. With `seconds` it waits until something is new. Of a new page it tells the beginning.",
     "inputSchema": {
       "type": "object",
       "properties": {

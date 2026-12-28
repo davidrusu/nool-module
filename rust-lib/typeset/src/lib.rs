@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 
 use rayon::prelude::*;
 use serde::{Deserialize, Serialize};
-use tiny_skia::Pixmap;
+use tiny_skia::{FilterQuality, Pixmap, PixmapPaint, Transform};
 use typst::foundations::{Label, Smart, Value};
 use typst::introspection::{MetadataElem, Tag};
 use typst::model::Destination;
@@ -196,7 +196,7 @@ impl Setter {
     pub fn set(&mut self, screen: &Screen, formatting: &str, blocks: &[Block], open: &HashMap<usize, HashSet<String>>, soon: Duration) -> Set {
         let asked = Instant::now();
         let Screen { width, ink, .. } = screen;
-        let ink = format!("#set text(fill: rgb(\"{ink}\"))\n#set line(stroke: rgb(\"{ink}\"))\n#set table(stroke: 0.5pt + rgb(\"{ink}\"))\n#show link: it => if type(it.dest) == str {{ underline(it) }} else {{ it }}\n\
+        let ink = format!("#set text(fill: rgb(\"{ink}\"))\n#set line(stroke: rgb(\"{ink}\"))\n#set table(stroke: 0.5pt + rgb(\"{ink}\"))\n#show link: it => if type(it.dest) in (str, label) {{ underline(it) }} else {{ it }}\n\
              #show outline.entry: it => link(it.element.location(), it.indented(it.prefix(), it.body()))");
         // One long page as wide as the screen has room for, whatever paper it is for.
         let paper = format!(
@@ -435,9 +435,14 @@ fn picture(frame: &Frame, name: u128, scale: f32, part: &Ran, down: &dyn Fn(&Des
     Picture { name, top: -ROOM, width: frame.width().to_pt(), height: frame.height().to_pt(), png: Arc::new(png), map: Arc::new(read(frame, part, down)) }
 }
 
+/// Basecamp shows no picture with more pixels to a side.
+const SIDE: f64 = 4095.0;
+
 fn drawn(frame: Frame, scale: f32) -> Vec<u8> {
+    // Of a very long block it is better to see less finely than nothing.
+    let scale = f64::from(scale).min(SIDE / frame.width().max(frame.height()).to_pt().max(1.0));
     let page = Page { frame, bleed: Default::default(), fill: Smart::Custom(None), numbering: None, supplement: Default::default(), number: 1 };
-    let opts = RenderOptions { pixel_per_pt: (scale as f64).into(), ..Default::default() };
+    let opts = RenderOptions { pixel_per_pt: scale.into(), ..Default::default() };
     encoded(typst_render::render(&page, &opts)).unwrap_or_default()
 }
 
@@ -448,30 +453,64 @@ fn read(frame: &Frame, part: &Ran, down: &dyn Fn(&Destination) -> Option<Abs>) -
 }
 
 /// A page's pictures on paper, `width` points wide, as sheets no higher than `high` pixels. A
-/// block is cut only when it is higher than that by itself.
-pub fn sheets(blocks: &[Drawn], width: f64, scale: f32, high: u32) -> Vec<Vec<u8>> {
+/// block is cut only when it is higher than that by itself. With each, the first block on it.
+pub fn sheets(blocks: &[Drawn], width: f64, scale: f32, high: u32) -> Vec<(usize, Vec<u8>)> {
     let pixels = |points: f64| (points * f64::from(scale)).round() as i32;
     let wide = pixels(width + 2.0 * ROOM).max(1) as u32;
     let high = high.max(1);
-    let mut sheets: Vec<(Pixmap, i32)> = Vec::new();
-    for b in blocks {
+    let mut sheets: Vec<(usize, Pixmap, i32)> = Vec::new();
+    for (i, b) in blocks.iter().enumerate() {
         let Some((p, drawn)) = b.picture.as_ref().and_then(|p| Some((p, Pixmap::decode_png(&p.png).ok()?))) else { continue };
         let tall = pixels(b.height.max(p.top + p.height));
-        if sheets.last().is_none_or(|(s, y)| *y + tall > s.height() as i32) {
+        if sheets.last().is_none_or(|(_, s, y)| *y + tall > s.height() as i32) {
             let Some(mut paper) = Pixmap::new(wide, high.max((tall + 2 * pixels(ROOM)) as u32).min(high * 4)) else { continue };
             paper.fill(tiny_skia::Color::WHITE);
-            sheets.push((paper, pixels(ROOM)));
+            sheets.push((i, paper, pixels(ROOM)));
         }
-        let Some((paper, y)) = sheets.last_mut() else { continue };
-        let left = (paper.width() as i32 - drawn.width() as i32) / 2;
-        paper.draw_pixmap(left.max(0), *y + pixels(p.top), drawn.as_ref(), &Default::default(), Default::default(), None);
+        let Some((_, paper, y)) = sheets.last_mut() else { continue };
+        lay(paper, p, &drawn, *y + pixels(p.top), scale);
         *y += pixels(b.height);
     }
-    let cut = |(paper, y): (Pixmap, i32)| {
+    let cut = |(first, paper, y): (usize, Pixmap, i32)| {
         let end = ((y + pixels(ROOM)).max(1) as u32).min(paper.height());
-        paper.clone_rect(tiny_skia::IntRect::from_xywh(0, 0, paper.width(), end)?).and_then(|p| encoded(p).ok())
+        paper.clone_rect(tiny_skia::IntRect::from_xywh(0, 0, paper.width(), end)?).and_then(|p| Some((first, encoded(p).ok()?)))
     };
     sheets.into_iter().filter_map(cut).collect()
+}
+
+/// Puts a block's picture on paper, `top` pixels down and in the middle.
+fn lay(paper: &mut Pixmap, p: &Picture, drawn: &Pixmap, top: i32, scale: f32) {
+    let by = (p.width * f64::from(scale) / f64::from(drawn.width())) as f32;
+    let left = (paper.width() as f32 - drawn.width() as f32 * by) / 2.0;
+    // Whole pixels, that letters stay sharp.
+    let (by, how) = if (by - 1.0).abs() < 0.01 { (1.0, FilterQuality::Nearest) } else { (by, FilterQuality::Bilinear) };
+    let at = Transform::from_row(by, 0.0, 0.0, by, left.max(0.0).round(), top as f32);
+    paper.draw_pixmap(0, 0, drawn.as_ref(), &PixmapPaint { quality: how, ..Default::default() }, at, None);
+}
+
+/// The top of a page as one picture, `high` points of it.
+pub fn face(blocks: &[Drawn], scale: f32, high: f64) -> Option<Picture> {
+    let mut y = 0.0;
+    let mut seen = Vec::new();
+    for b in blocks {
+        if y >= high {
+            break;
+        }
+        seen.extend(b.picture.as_ref().map(|p| (y + p.top, p)));
+        y += b.height;
+    }
+    let (first, _) = seen.first()?;
+    let top = first.min(0.0);
+    let end = seen.iter().map(|(y, p)| y + p.height).fold(0.0, f64::max).min(high);
+    let width = seen.iter().map(|s| s.1.width).fold(0.0, f64::max);
+    let pixels = |points: f64| (points * f64::from(scale)).round() as i32;
+    let mut paper = Pixmap::new(pixels(width).max(1) as u32, pixels(end - top).max(1) as u32)?;
+    for (y, p) in &seen {
+        if let Ok(drawn) = Pixmap::decode_png(&p.png) {
+            lay(&mut paper, p, &drawn, pixels(y - top), scale);
+        }
+    }
+    Some(Picture { name: seen[0].1.name, top, width, height: end - top, png: Arc::new(encoded(paper).ok()?), map: Arc::default() })
 }
 
 /// Quickly, rather than small: it is made anew for every letter written.

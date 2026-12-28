@@ -619,3 +619,32 @@ fn code_comes_to_something() {
     let (name, says) = comes(2, "nothing-here + 1");
     assert!(name.is_empty() && says.contains("unknown variable"), "{says}");
 }
+
+fn sides(png: &[u8]) -> (u32, u32) {
+    let p = Pixmap::decode_png(png).unwrap();
+    (p.width(), p.height())
+}
+
+#[test]
+fn a_card_is_one_picture() {
+    let (d, ..) = set("", &["#let a = 1", "One", "#rect(height: 100pt)", "Two", "#rect(height: 900pt)", "Three"]);
+    let it = face(&d, 2.0, 300.0).unwrap();
+    assert!((it.top + it.height - 300.0).abs() < 0.01, "it ends where it was told to: {} {}", it.top, it.height);
+    let (w, h) = sides(&it.png);
+    assert_eq!((f64::from(w), f64::from(h)), ((it.width * 2.0).round(), (it.height * 2.0).round()));
+    // It begins as the first block does, letter for letter.
+    let first = Pixmap::decode_png(&d[1].picture.as_ref().unwrap().png).unwrap();
+    let paper = Pixmap::decode_png(&it.png).unwrap();
+    let left = (w - first.width()) / 2;
+    assert!((0..first.width()).all(|x| (0..20).all(|y| paper.pixel(x + left, y) == first.pixel(x, y))));
+    assert!(face(&d[..1], 2.0, 300.0).is_none());
+}
+
+#[test]
+fn a_very_long_block_is_shown_too() {
+    let (d, ..) = set("", &["#rect(height: 5000pt)", "after"]);
+    let p = d[0].picture.as_ref().unwrap();
+    let (w, h) = sides(&p.png);
+    assert!(p.height > 5000.0 && w <= 4096 && h <= 4096 && h > 4000, "{w} {h}");
+    assert!(sheets(&d, 480.0, 2.0, 1000).iter().all(|(_, s)| sides(s).0 == 480 * 2 + (4.0 * ROOM) as u32));
+}

@@ -100,19 +100,15 @@ fn a_damaged_list_or_key_is_refused() {
 #[test]
 fn only_an_admin_changes_the_list_and_one_always_stays() {
     let [ann, bob, eve]: [Key; 3] = [[1; 32], [2; 32], [3; 32]];
-    let open = Access::open();
-    let a = open.guard(&ann, true, "ann").unwrap();
-    assert_eq!(a.members().unwrap()[&ann], member("ann", Role::Admin));
+    let a = first(&ann, "ann");
     assert!(a.may_edit());
-    assert_eq!(a.guard(&eve, true, "eve").unwrap(), a, "a list there is stays");
 
     let add = |a: &Access, by: &Key, who: Key, role| a.changed(by, Change::Put(who, member("x", role)));
     let a = add(&a, &ann, bob, Role::Editor).unwrap();
     for by in [&bob, &eve] {
         assert!(add(&a, by, eve, Role::Editor).is_err());
-        assert!(a.guard(by, false, "").is_err());
     }
-    assert!(open.changed(&ann, Change::Remove(bob)).is_err(), "an open space has no list");
+    assert!(Access::open().changed(&ann, Change::Remove(bob)).is_err(), "an open space has no list");
 
     // The last admin neither leaves nor steps down; after another is made one, both work.
     assert!(a.changed(&ann, Change::Remove(ann)).is_err());
@@ -120,14 +116,32 @@ fn only_an_admin_changes_the_list_and_one_always_stays() {
     let a = add(&a, &ann, bob, Role::Admin).unwrap();
     let a = a.changed(&ann, Change::Remove(ann)).unwrap();
     assert_eq!((a.may_edit(), a.role(&bob), a.role(&ann)), (false, Some(Role::Admin), None));
-    assert_eq!(a.guard(&bob, false, "").unwrap(), open);
+}
+
+fn first(me: &Key, name: &str) -> Access {
+    Access::new(Some(Members::from([(*me, member(name, Role::Admin))])), me)
 }
 
 #[test]
 fn names_and_roles_are_kept() {
     let dir = Dir::new("names");
-    let a = Access::open().guard(&[1; 32], true, "ann \"é\"").unwrap();
-    let a = a.changed(&[1; 32], Change::Put([2; 32], member("", Role::Editor))).unwrap();
+    let mut a = first(&[1; 32], "ann \"é\"");
+    for (k, role) in [(2, Role::Editor), (3, Role::Reader)] {
+        a = a.changed(&[1; 32], Change::Put([k; 32], member("", role))).unwrap();
+    }
     a.save(&dir.0, "lab").unwrap();
     assert_eq!(Access::load(&dir.0, "lab", &[1; 32]).unwrap(), a);
+}
+
+/// The keys are in the file.
+#[test]
+fn a_list_with_keys_is_for_its_owner_alone() {
+    let dir = Dir::new("private");
+    Access::found([9; 32], &[1; 32], [2; 32], "ann", [3; 32]).save(&dir.0, "lab").unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = std::fs::metadata(list_path(&dir.0, "lab")).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o600);
+    }
 }

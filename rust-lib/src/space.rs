@@ -16,7 +16,7 @@ use hashseq::hashweb::DeltaGroup;
 use hashseq::{HashWeb, Id};
 
 use crate::access::{Access, Key};
-use crate::cipher::Cipher;
+use crate::cipher::{Cipher, Stream};
 use crate::cursor::HubCursor;
 use crate::seen::Seen;
 use crate::exchange::{CONTROL_TAG, Exchange, Out};
@@ -53,6 +53,8 @@ pub(crate) struct SpaceState {
     pub last_dropped_bytes: u64,
     /// What it sends and hears with. Without one it does neither.
     pub cipher: Option<Arc<Cipher>>,
+    /// Where its key is asked for, if it goes by a list on the chain (cipher.rs).
+    pub door: Option<Arc<Cipher>>,
     /// Who may edit. Shared, so a seal can be made or checked without the state lock.
     pub access: Arc<Access>,
     /// Who asks to be added to those, or this hub asking (requests.rs).
@@ -130,12 +132,33 @@ impl SpaceState {
             last_dropped_bytes: 0,
             send_failures: 0,
             cipher: None,
+            door: None,
             access: Arc::new(Access::open()),
             requests: Requests::default(),
             refused_frames: 0,
             recent_sent: VecDeque::new(),
             exchange: Exchange::new(),
         }
+    }
+
+    /// The topics it is on.
+    pub(crate) fn topics(&self) -> Vec<String> {
+        let of = |c: &Option<Arc<Cipher>>, s| c.as_ref().map(|c| c.topic(s).to_string());
+        let all = [of(&self.cipher, Stream::Frames), of(&self.cipher, Stream::Presence), of(&self.door, Stream::Frames)];
+        all.into_iter().flatten().collect()
+    }
+
+    /// Goes by the key its list says is in force. The topics it was on, when that is another.
+    pub(crate) fn rekey(&mut self) -> Option<Vec<String>> {
+        let now = self.access.anchor()?.cipher();
+        let topic = |c: Option<&Cipher>| c.map(|c| c.topic(Stream::Frames).to_string());
+        if topic(now.as_ref()) == topic(self.cipher.as_deref()) {
+            return None;
+        }
+        let door = self.door.take();
+        let left = self.topics();
+        (self.cipher, self.door) = (now.map(Arc::new), door);
+        Some(left)
     }
 
     /// The ops-only wire snapshot (hello, bootstrap, quiesce compare).
@@ -188,12 +211,20 @@ impl SpaceState {
             .collect()
     }
 
+    /// What was written since the last is one step to undo. It is sent with the rest
+    /// (`drain_deltas`). Answers which objects it changed, and what each was.
+    pub(crate) fn step_done(&mut self) -> Vec<(Id, Option<hashseq::Clock>)> {
+        let changed = self.index.note_authored(&mut self.web);
+        let (gone, carried) = (std::mem::take(&mut self.seen.gone), std::mem::take(&mut self.seen.carried));
+        self.undo.end(&self.web, self.index.new_step(), gone, carried);
+        changed
+    }
+
     /// The ops authored since the last drain, as 0xDF delta frames within `cap`.
     /// Also queues them for the network (`take_net_frames`).
     pub(crate) fn drain_deltas(&mut self, cap: usize) -> Vec<Vec<u8>> {
+        self.step_done();
         let groups = self.index.take_authored(&mut self.web);
-        let (gone, carried) = (std::mem::take(&mut self.seen.gone), std::mem::take(&mut self.seen.carried));
-        self.undo.end(&self.web, &groups, gone, carried);
         if groups.is_empty() {
             return Vec::new();
         }
@@ -320,13 +351,9 @@ pub(crate) fn persisted(dir: &Path) -> Vec<String> {
         .filter_map(|e| {
             let name = e.file_name().to_string_lossy().into_owned();
             let stem = name.strip_suffix(".bin")?;
-            let ok = !stem.is_empty()
-                && stem.len() <= 64
-                && !stem.starts_with('.')
-                && stem
-                    .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_' || b == b'.' || b == crate::cipher::MARK as u8);
-            ok.then(|| stem.to_string())
+            // A file without an id is of an older Nool, and no link leads to it.
+            crate::cipher::parts(stem)?;
+            Some(stem.to_string())
         })
         .collect()
 }
@@ -396,6 +423,17 @@ pub(crate) fn take_for_persist(space: &mut SpaceState) -> Option<Save> {
         }
         _ => Some(Save::All(encode_hashweb(&space.web))),
     }
+}
+
+/// A space as one frame, pictures and all.
+pub(crate) fn whole(space: &mut SpaceState) -> Vec<u8> {
+    space.index.note_authored(&mut space.web);
+    encode_hashweb(&space.web)
+}
+
+/// To write the space under another name.
+pub(crate) fn copy(space: &mut SpaceState) -> Save {
+    Save::All(whole(space))
 }
 
 /// The whole space, whatever its log.
@@ -709,19 +747,20 @@ mod persist_tests {
         assert_eq!(load_or_create(&d, "new").unwrap().web.object_count(), 0);
 
         // A directory in its place fails to read, as a file without permission does.
-        std::fs::create_dir(d.join("held.bin")).unwrap();
-        assert!(load_or_create(&d, "held").is_err());
-        assert!(d.join("held.bin").is_dir());
+        std::fs::create_dir(d.join("held~0123456789abcdef.bin")).unwrap();
+        assert!(load_or_create(&d, "held~0123456789abcdef").is_err());
+        assert!(d.join("held~0123456789abcdef.bin").is_dir());
 
         let mut web = HashWeb::new();
         web.create_seq(Id([1; 32]));
-        write_state(&d, "kept", &Save::All(encode_hashweb(&web))).unwrap();
-        assert_eq!(load_or_create(&d, "kept").unwrap().web.object_count(), 1);
+        write_state(&d, "kept~0123456789abcdef", &Save::All(encode_hashweb(&web))).unwrap();
+        assert_eq!(load_or_create(&d, "kept~0123456789abcdef").unwrap().web.object_count(), 1);
 
-        std::fs::write(d.join("bad.bin"), b"not a space").unwrap();
-        assert_eq!(load_or_create(&d, "bad").unwrap().web.object_count(), 0);
+        std::fs::write(d.join("bad~0123456789abcdef.bin"), b"not a space").unwrap();
+        assert_eq!(load_or_create(&d, "bad~0123456789abcdef").unwrap().web.object_count(), 0);
+        std::fs::write(d.join("older.bin"), b"no id").unwrap();
         let names: Vec<String> = std::fs::read_dir(&d).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
-        assert!(names.iter().any(|n| n.starts_with("bad.bin.corrupt-")), "set aside: {names:?}");
+        assert!(names.iter().any(|n| n.starts_with("bad~0123456789abcdef.bin.corrupt-")), "set aside: {names:?}");
         assert_eq!(persisted(&d).len(), 2, "held and kept: {names:?}");
         std::fs::remove_dir_all(&d).unwrap();
     }

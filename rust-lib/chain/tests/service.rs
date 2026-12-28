@@ -45,17 +45,18 @@ impl Chain {
     }
 }
 
-fn member(who: u8, name: &str) -> Json {
-    json!({ "key": hex::encode([who; 32]), "chain": hex::encode(chain_key(&[who; 32])), "name": name })
+fn row(who: u8) -> Json {
+    json!({ "id": hex::encode([who; 32]), "epoch": 0, "sealed": hex::encode([who; 40]) })
 }
 
-fn names(s: &Json) -> Vec<&str> {
-    s["view"]["members"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .map(|m| m["name"].as_str().unwrap())
-        .collect()
+fn claim(who: u8) -> Json {
+    let first = json!({ "epoch": 0, "hash": hex::encode([1; 32]), "before": "" });
+    json!({ "op": "claim", "space": "lab", "of": "0102", "key": first, "row": row(who) })
+}
+
+fn ids(s: &Json) -> Vec<u8> {
+    let rows = s["view"]["rows"].as_array().into_iter().flatten();
+    rows.map(|m| u8::from_str_radix(&m["id"].as_str().unwrap()[..2], 16).unwrap()).collect()
 }
 
 #[test]
@@ -69,7 +70,7 @@ fn without_a_node_it_says_so_and_keeps_what_was_asked() {
         json!({ "chain": hex::encode(chain_key(&[1; 32])), "funded": false })
     );
     assert_eq!(c.call(json!({ "op": "state", "space": "lab" })), Json::Null);
-    let claimed = c.call(json!({ "op": "claim", "space": "lab", "member": member(1, "ann") }));
+    let claimed = c.call(claim(1));
     let s = c.until("no node is told", |s| !s["problem"].is_null());
     assert_eq!(
         (&s["channel"], &s["waiting"], &s["view"]),
@@ -100,30 +101,23 @@ fn a_space_is_claimed_followed_and_handed_on() {
     let (node, funds) = (std::env::var("NODE").unwrap(), std::env::var("FUNDS").unwrap());
     let start = |who| Chain::start(who, &node, Some(&funds), dir.path());
     let (ann, bob) = (start(11), start(12));
-    let claim = json!({ "op": "claim", "space": "lab", "member": member(11, "ann") });
-    let channel = ann.call(claim)["channel"].clone();
-    ann.call(json!({ "op": "put", "space": "lab", "member": member(12, "bob") }));
+    let channel = ann.call(claim(11))["channel"].clone();
+    ann.call(json!({ "op": "put", "space": "lab", "row": row(12) }));
     let s = ann.until("claimed, with two on the list", |s| {
-        s["waiting"] == 0 && names(s).len() == 2
+        s["waiting"] == 0 && ids(s).len() == 2
     });
     assert_eq!((&s["channel"], &s["problem"]), (&channel, &Json::Null));
 
     // Bob has the invite: he reads the list, and may not change it.
     bob.call(json!({ "op": "follow", "space": "lab", "channel": channel }));
-    let s = bob.until("bob sees it", |s| names(s).len() == 2);
-    let admin = |s: &Json, name| {
-        s["view"]["members"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|m| m["name"] == name)
-            .unwrap()["admin"]
-            == true
+    let s = bob.until("bob sees it", |s| ids(s).len() == 2);
+    let admin = |s: &Json, who: u8| {
+        s["view"]["admins"].as_array().unwrap().contains(&hex::encode(chain_key(&[who; 32])).into())
     };
-    assert!(admin(&s, "ann") && !admin(&s, "bob"));
-    bob.call(json!({ "op": "put", "space": "lab", "member": member(13, "eve") }));
+    assert!(admin(&s, 11) && !admin(&s, 12) && s["view"]["of"] == "0102");
+    bob.call(json!({ "op": "put", "space": "lab", "row": row(13) }));
     let s = bob.until("bob is refused", |s| s["waiting"] == 0);
-    assert_eq!(names(&s).len(), 2);
+    assert_eq!(ids(&s).len(), 2);
     assert_eq!(
         (&s["refused"], &s["problem"]),
         (&json!("this key is not an admin of the space"), &Json::Null)
@@ -132,13 +126,13 @@ fn a_space_is_claimed_followed_and_handed_on() {
     // Made an admin, he may, without starting again.
     let both = [11, 12].map(|w| hex::encode(chain_key(&[w; 32])));
     ann.call(json!({ "op": "admins", "space": "lab", "admins": both }));
-    bob.until("bob is an admin", |s| admin(s, "bob"));
-    bob.call(json!({ "op": "put", "space": "lab", "member": member(14, "dan") }));
-    ann.until("ann sees whom bob added", |s| names(s).contains(&"dan"));
+    bob.until("bob is an admin", |s| admin(s, 12));
+    bob.call(json!({ "op": "put", "space": "lab", "row": row(14) }));
+    ann.until("ann sees whom bob added", |s| ids(s).contains(&14));
 
     // Closed and started again, it is all there.
     drop(ann);
     let ann = start(11);
     ann.call(json!({ "op": "follow", "space": "lab", "channel": channel }));
-    ann.until("and after a restart", |s| names(s).len() == 3);
+    ann.until("and after a restart", |s| ids(s).len() == 3);
 }

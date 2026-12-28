@@ -21,7 +21,9 @@ use fips205::traits::{SerDes, Signer, Verifier};
 use serde_json::{Value as Json, json};
 
 use crate::chain::Seen;
+use crate::cipher::{Cipher, Secret};
 use crate::error::{HubError, HubResult};
+use crate::roster;
 
 pub(crate) type Key = [u8; slh::PK_LEN];
 
@@ -74,6 +76,11 @@ impl Identity {
         blake3::derive_key("nool 2026-12-22 chain key", &self.secret.clone().into_bytes())
     }
 
+    /// And what opens the parcels for it (handover.rs).
+    pub(crate) fn card_seed(&self) -> [u8; 32] {
+        blake3::derive_key("nool 2026-12-28 card", &self.secret.clone().into_bytes())
+    }
+
     pub(crate) fn seal(&self, space: &str, frame: &[u8]) -> HubResult<Vec<u8>> {
         let signature = self
             .secret
@@ -96,11 +103,18 @@ fn signed(space: &str, frame: &[u8]) -> Vec<u8> {
     m
 }
 
-/// Both edit; an admin also changes the list.
+/// An admin also changes the list. A reader has the key and nothing else.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Role {
     Admin,
     Editor,
+    Reader,
+}
+
+impl Role {
+    pub(crate) fn edits(self) -> bool {
+        self != Role::Reader
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -133,9 +147,19 @@ impl Change {
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Anchor {
     pub channel: [u8; 32],
-    /// Whether the channel is the space's, as far as this hub knows. Until then it is drawn at
-    /// random and being asked for.
+    /// Whether the channel is the space's, as far as this hub knows. Until then it is being asked
+    /// for.
     pub claimed: bool,
+    /// The space's keys, by epoch.
+    pub keys: BTreeMap<u32, Secret>,
+    /// The epoch the channel is at, and the hash of its key: this hub may lack the key itself.
+    pub top: Option<(u32, Key)>,
+    /// One made here for the epoch after that, kept before the chain is told of it.
+    pub next: Option<(u32, Secret)>,
+    /// Whether this hub is on the list, which shows without the key.
+    pub on_list: bool,
+    /// The one who parted this from an open space, until it is said there.
+    pub offer: Option<String>,
     /// The list as the chain last had it.
     pub listed: Members,
     /// Changes made here that it has not shown yet, oldest first.
@@ -149,7 +173,36 @@ pub(crate) struct Anchor {
 
 impl Anchor {
     fn new(channel: [u8; 32], claimed: bool, pending: Vec<Change>) -> Self {
-        Anchor { channel, claimed, listed: Members::new(), pending, settled: false, problem: None, refused: None }
+        Anchor {
+            channel,
+            claimed,
+            keys: BTreeMap::new(),
+            top: None,
+            next: None,
+            on_list: false,
+            offer: None,
+            listed: Members::new(),
+            pending,
+            settled: false,
+            problem: None,
+            refused: None,
+        }
+    }
+
+    /// The key in force, if this hub has it.
+    pub(crate) fn key(&self) -> Option<(u32, Secret)> {
+        match self.top {
+            Some((epoch, hash)) => {
+                let secret = self.keys.get(&epoch)?;
+                (roster::hash(&self.channel, epoch, secret) == hash).then_some((epoch, *secret))
+            }
+            // The first, on its way to the chain.
+            None => self.keys.get(&0).filter(|_| !self.claimed).map(|k| (0, *k)),
+        }
+    }
+
+    pub(crate) fn cipher(&self) -> Option<Cipher> {
+        self.key().map(|(epoch, secret)| Cipher::of_epoch(secret, epoch))
     }
 
     /// The list in force.
@@ -176,7 +229,7 @@ impl Access {
     }
 
     pub(crate) fn new(members: Option<Members>, me: &Key) -> Self {
-        let mine = members.as_ref().is_none_or(|m| m.contains_key(me));
+        let mine = members.as_ref().is_none_or(|m| m.get(me).is_some_and(|m| m.role.edits()));
         Access { members, anchor: None, mine }
     }
 
@@ -188,46 +241,57 @@ impl Access {
         self.anchor.as_ref()
     }
 
-    /// The list in `channel` from here on, for one who was invited.
-    pub(crate) fn follow(&self, channel: [u8; 32], me: &Key) -> HubResult<Self> {
-        match &self.anchor {
-            Some(a) if a.channel == channel => Ok(self.clone()),
-            Some(_) => Err(HubError::invalid("the space is tied to another editor list")),
-            None => Ok(Self::anchored(Anchor::new(channel, true, Vec::new()), me)),
-        }
+    /// The list in `channel`, for one who was invited.
+    pub(crate) fn follow(channel: [u8; 32], me: &Key) -> Self {
+        Self::anchored(Anchor::new(channel, true, Vec::new()), me)
     }
 
-    /// A list that was here alone, on its way to a channel of its own.
-    pub(crate) fn publish(&self, channel: [u8; 32], me: &Key, my_chain: [u8; 32]) -> HubResult<Self> {
-        let Some(members) = self.members.as_ref().filter(|_| self.anchor.is_none()) else {
-            return Ok(self.clone());
-        };
-        if self.role(me) != Some(Role::Admin) {
-            return Err(HubError::not_admin());
-        }
-        let mut pending = Vec::new();
-        for (k, m) in members {
-            let mut m = m.clone();
-            if k == me {
-                m.chain = Some(my_chain);
-            }
-            whole(&m)?;
-            pending.push(Change::Put(*k, m));
-        }
-        Ok(Self::anchored(Anchor::new(channel, false, pending), me))
+    /// A list on its way to `channel`, with `me` its first admin, and the space's first key.
+    pub(crate) fn found(channel: [u8; 32], me: &Key, my_chain: [u8; 32], name: &str, key: Secret) -> Self {
+        let first = Member { name: name.into(), role: Role::Admin, chain: Some(my_chain) };
+        let mut a = Anchor::new(channel, false, vec![Change::Put(*me, first)]);
+        a.keys.insert(0, key);
+        a.offer = Some(name.into());
+        Self::anchored(a, me)
+    }
+
+    /// The same with its keys or its offer changed.
+    pub(crate) fn with(&self, me: &Key, f: impl FnOnce(&mut Anchor)) -> Self {
+        let Some(mut a) = self.anchor.clone() else { return self.clone() };
+        f(&mut a);
+        Self::anchored(a, me)
     }
 
     /// What the chain has shown since `at` was its channel.
     pub(crate) fn saw(&self, at: &[u8; 32], seen: Seen, me: &Key) -> Self {
         let Some(mut a) = self.anchor.clone().filter(|a| a.channel == *at) else { return self.clone() };
-        a.channel = seen.channel;
         a.claimed = seen.claimed;
+        a.on_list = seen.on_list;
+        a.keys.extend(seen.keys);
+        a.next = seen.next;
+        a.top = seen.top;
         a.settled = seen.settled;
         a.pending.drain(..seen.done.min(a.pending.len()));
         a.listed = seen.listed.unwrap_or(a.listed);
         a.problem = seen.problem;
         a.refused = seen.refused.or(a.refused);
         Self::anchored(a, me)
+    }
+
+    /// With a key that was handed over, if the chain says it is the one.
+    pub(crate) fn given(&self, epoch: u32, secret: &Secret, me: &Key) -> Option<Self> {
+        let a = self.anchor.as_ref()?;
+        let right = a.top == Some((epoch, roster::hash(&a.channel, epoch, secret)));
+        right.then(|| {
+            self.with(me, |a| {
+                a.keys.insert(epoch, *secret);
+            })
+        })
+    }
+
+    /// Whether the space has a key that this hub lacks.
+    pub(crate) fn locked(&self) -> bool {
+        self.anchor.as_ref().is_some_and(|a| a.key().is_none())
     }
 
     pub(crate) fn members(&self) -> Option<&Members> {
@@ -266,23 +330,6 @@ impl Access {
         Ok(Self::new(Some(members), me))
     }
 
-    /// An open space with a list of its own from here on, `me` its first admin; or one opened
-    /// to anyone.
-    pub(crate) fn guard(&self, me: &Key, guarded: bool, name: &str) -> HubResult<Self> {
-        match (self.guarded(), guarded) {
-            (false, true) => {
-                let member = Member { name: name.into(), role: Role::Admin, chain: None };
-                Ok(Self::new(Some(Members::from([(*me, member)])), me))
-            }
-            (true, false) if self.anchor.is_some() => {
-                Err(HubError::invalid("this space's editor list is on the chain, where others go by it"))
-            }
-            (true, false) if self.role(me) == Some(Role::Admin) => Ok(Self::open()),
-            (true, false) => Err(HubError::not_admin()),
-            _ => Ok(self.clone()),
-        }
-    }
-
     pub(crate) fn may_edit(&self) -> bool {
         self.mine
     }
@@ -291,7 +338,7 @@ impl Access {
     pub(crate) fn takes_from(&self, sender: Option<&Key>) -> bool {
         match (&self.members, sender) {
             (None, _) => true,
-            (Some(members), Some(key)) => members.contains_key(key),
+            (Some(members), Some(key)) => members.get(key).is_some_and(|m| m.role.edits()),
             (Some(_), None) => false,
         }
     }
@@ -337,6 +384,7 @@ impl Access {
             let role = match v["role"].as_str()? {
                 "admin" => Role::Admin,
                 "editor" => Role::Editor,
+                "reader" => Role::Reader,
                 _ => return None,
             };
             Some((k, Member { name: v["name"].as_str()?.into(), role, chain }))
@@ -349,10 +397,18 @@ impl Access {
             Some(_) => key(&v["remove"]).map(Change::Remove),
             None => member(v).map(|(k, m)| Change::Put(k, m)),
         };
+        let numbered = |v: &Json| Some((u32::try_from(v[0].as_u64()?).ok()?, key(&v[1])?));
+        let maybe = |v: &Json| if v.is_null() { Some(None) } else { numbered(v).map(Some) };
+        let keys = list["keys"].as_array().and_then(|k| k.iter().map(numbered).collect::<Option<_>>());
         let pending = list["pending"].as_array().and_then(|p| p.iter().map(change).collect::<Option<_>>());
         let anchor = Anchor {
             channel: key(&list["channel"]).ok_or_else(|| bad("a channel that is not one"))?,
             claimed: list["claimed"].as_bool().ok_or_else(|| bad("no `claimed`"))?,
+            keys: keys.ok_or_else(|| bad("a key that is not one"))?,
+            top: maybe(&list["top"]).ok_or_else(|| bad("a key that is not one"))?,
+            next: maybe(&list["next"]).ok_or_else(|| bad("a key that is not one"))?,
+            on_list: list["on_list"] == true,
+            offer: list["offer"].as_str().map(String::from),
             listed: members,
             pending: pending.ok_or_else(|| bad("a change that is not one"))?,
             settled: list["settled"].as_bool().ok_or_else(|| bad("no `settled`"))?,
@@ -366,7 +422,12 @@ impl Access {
         let path = list_path(dir, space);
         match &self.members {
             Some(members) => {
-                let role = |r| if r == Role::Admin { "admin" } else { "editor" };
+                let role = |r| match r {
+                    Role::Admin => "admin",
+                    Role::Editor => "editor",
+                    Role::Reader => "reader",
+                };
+                let numbered = |(n, k): (u32, Key)| json!([n, hex::encode(k)]);
                 let member = |k: &Key, m: &Member| {
                     json!({ "key": hex::encode(k), "name": m.name, "role": role(m.role), "chain": m.chain.map(hex::encode) })
                 };
@@ -378,13 +439,18 @@ impl Access {
                         "channel": hex::encode(a.channel),
                         "claimed": a.claimed,
                         "settled": a.settled,
+                        "keys": a.keys.iter().map(|(n, k)| numbered((*n, *k))).collect::<Vec<_>>(),
+                        "top": a.top.map(numbered),
+                        "next": a.next.map(numbered),
+                        "on_list": a.on_list,
+                        "offer": a.offer,
                         "pending": a.pending.iter().map(|c| match c {
                             Change::Put(k, m) => member(k, m),
                             Change::Remove(k) => json!({ "remove": hex::encode(k) }),
                         }).collect::<Vec<_>>(),
                     }),
                 };
-                write_whole(&path, file.to_string().as_bytes(), false)
+                write_whole(&path, file.to_string().as_bytes(), self.anchor.is_some())
             }
             None => match std::fs::remove_file(&path) {
                 Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),

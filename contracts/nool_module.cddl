@@ -48,8 +48,8 @@ nool.failure_code =
   "read-only" /
   "failed"
 
-; [A-Za-z0-9._-], no leading dot: a public space, which anyone who knows its name reads. A private
-; one is `<name>~<id>` here, as private_space answers it.
+; `<name>~<id>`, as add_space answers it; the name is [A-Za-z0-9._-], no leading dot. One that goes
+; by a list on the chain is `<name>~<id>~<tag>`, the id that of the space it parted from.
 nool.space = tstr .size (1..64)
 
 nool.id = bstr .size 32
@@ -75,9 +75,7 @@ nool.network_state =
 
 ; Idempotent: loads (or creates) the space's replica and subscribes its topics. A space
 ; joined while the network is down subscribes when it comes up, and says hello then.
-; `channel` is the other half of an invite to a space whose list is on the chain: from then on
-; that list says who edits. A space already tied to another channel keeps it, and the call fails.
-nool.join_space_request = { space: nool.space, ? channel: nool.channel }
+nool.join_space_request = { space: nool.space }
 
 nool.join_space_response =
   {} /
@@ -85,19 +83,31 @@ nool.join_space_response =
 
 nool.space_secret = bstr .size 32
 
-; A private space, to be joined: a new one of this name, or with a `secret` the one a link leads to.
-; Whoever has the secret reads and writes it.
-nool.private_space_request = { name: nool.space, ? secret: nool.space_secret }
+; A space, to be joined: a new one of this name (at most 47 letters), or with a `secret` the one a
+; link leads to. Whoever has the secret reads and writes it. Or with `listed` one that goes by a
+; list on the chain, as the invite to it says: joined, the hub asks for its key, as `as`. Who is on
+; the list is given it, and who is not waits for an admin.
+nool.add_space_request = {
+  name: nool.space,
+  ? secret: nool.space_secret,
+  ? listed: nool.listed,
+  ? as: tstr .size (0..64),
+}
 
-nool.private_space_response =
+nool.listed = { id: nool.space_origin, channel: nool.channel }
+
+nool.space_origin = bstr .size 8
+
+nool.add_space_response =
   { space: nool.space } /
   { failure: nool.failure }
 
-; What to put in the link to a space joined here. Absent for a public one.
+; What to put in the link to a space joined here: the secret, or for one that goes by a list on
+; the chain what says where to ask.
 nool.space_link_request = { space: nool.space }
 
 nool.space_link_response =
-  { ? secret: nool.space_secret } /
+  { ? secret: nool.space_secret, ? listed: nool.listed } /
   { failure: nool.failure }
 
 ; Persists the space and unsubscribes its topics. The state file stays: joining again
@@ -133,6 +143,8 @@ nool.space_health = {
   ; pictures are still wanted. The regular check-in does not count.
   catching_up: bool,
   access: nool.access_mode,
+  ; It has a key this hub lacks (space_access).
+  locked: bool,
   ; Edits from the network dropped because no editor signed them.
   refused_frames: uint64,
   ; Requests to edit that wait for this hub's user, an admin.
@@ -207,8 +219,8 @@ nool.space_chain = {
 
 nool.space_access_request = { space: nool.space }
 
-; Both edit the space; an admin also changes the list.
-nool.role = "admin" / "editor"
+; An admin also changes the list. A reader has the space's key and does not edit.
+nool.role = "admin" / "editor" / "reader"
 
 ; The name is the one an admin gave the key.
 nool.member = {
@@ -219,9 +231,11 @@ nool.member = {
   ? chain: nool.chain_key,
 }
 
-; Someone who may only read asks to edit. The key is theirs for certain; the name is what they
-; call themselves. To grant it, put them on the list (space_member_set) with both keys.
+; Someone asks to be let in, or one who may only read to edit. The key is theirs for certain; the
+; name is what they call themselves. To grant it, put them on the list (space_member_set) with both
+; keys.
 nool.asker = {
+  reads: bool, ; already
   key: nool.member_key,
   chain: nool.chain_key,
   name: tstr .size (0..64),
@@ -230,7 +244,10 @@ nool.asker = {
 
 ; `members` is absent when the space is open, `role` when this hub's key is not on the list.
 ; Admins come first, then by name. `requests` is what waits for an answer here, the oldest first:
-; only an admin has any. `asked_ms`: when this hub's own user asked, until they may edit.
+; only an admin has any. `asked_ms`: when this hub's own user asked, until it is granted. `locked`:
+; the space has a key this hub lacks, so nothing of it is read or sent; `on_list`: and yet it is on
+; the list, so somebody who has the key will hand it over. `offers`: the lists on the chain that
+; somebody made for this space, the newest last.
 nool.space_access_response =
   {
     mode: nool.access_mode,
@@ -239,10 +256,16 @@ nool.space_access_response =
     ? chain: nool.space_chain,
     requests: [* nool.asker],
     ? asked_ms: uint64,
+    locked: bool,
+    on_list: bool,
+    offers: [* nool.offer],
   } /
   { failure: nool.failure }
 
-; Asks the space's admins to let this hub's user edit, as `name`. An admin who
+; `by`: what they called themselves. `line`: the space here that goes by it.
+nool.offer = { channel: nool.channel, by: tstr .size (0..64), at_ms: uint64, ? line: nool.space }
+
+; Asks the space's admins to let this hub's user in, or edit, as `name`. An admin who
 ; is away gets it later. For 30 days, or until the list has this hub's key, the hub says it again
 ; when it starts and when someone arrives. Asking again makes a new request of it, which an admin
 ; who turned down the first one sees.
@@ -271,19 +294,23 @@ nool.space_access_set_response =
   { mode: nool.access_mode } /
   { failure: nool.failure }
 
-; An open space gets a list with this hub's key on it, as `name` and admin; or one with a list is
-; opened to anyone. With `shared`, the list goes into a channel of its own on the chain, for a
-; fee, as does one that was here before; one that is on the chain stays there. This and the two below are for
-; admins. A list keeps at least one admin: a change that would leave none fails.
-nool.space_guard_request = {
-  space: nool.space,
-  guarded: bool,
-  ? name: tstr .size (0..64),
-  ? shared: bool,
-}
+; Parts a space from the open one `space`: `line` starts as a copy of it, has a list of its own in a
+; channel on the chain, with this hub's key on it as `name` and admin, and a key that only those on
+; the list are given. For a fee. Once the list is final on the chain, `space` tells of it
+; (space_access: `offers`). A space's name is at most 30 letters for this.
+nool.space_attach_request = { space: nool.space, name: tstr .size (0..64) }
 
-nool.space_guard_response =
-  { mode: nool.access_mode } /
+nool.space_attach_response =
+  { line: nool.space } /
+  { failure: nool.failure }
+
+; Brings what `from` has into `into`, both joined and of one origin: of the changes made to either
+; since they parted, `into` then has all. It cannot be taken back. `changed`: whether there was
+; anything.
+nool.space_merge_request = { into: nool.space, from: nool.space }
+
+nool.space_merge_response =
+  { changed: bool } /
   { failure: nool.failure }
 
 ; Puts a key on the list, or changes its name and role.
@@ -900,7 +927,8 @@ nool.kb_set_block = {
 ; be asked for again. The one that is `doing` something is running, so far for `took` milliseconds of
 ; the `limit` seconds it has: 3, or what its kind says (`typst:<seconds>`, to 60). It is at the names
 ; it defines, or at the words. All of them have run when the page is `laying` out, for so many
-; milliseconds. `card`: only to be looked at, so the pages that are written in stay at hand. With
+; milliseconds. `card`: only to be looked at, so the pages that are written in stay at hand. `face`:
+; the page's top is one picture, the first block's, so many hundredths of a point high. With
 ; `since`, what an answer `said`, only the blocks that are not as they were in it, and those `gone`;
 ; without, or if there was another answer after that, all of them.
 nool.kb_open = { block: nool.id, path: tstr }
@@ -916,6 +944,7 @@ nool.kb_typeset_request = {
   open: [* nool.kb_open],
   ? writing: nool.kb_writing,
   ? card: bool,
+  ? face: int32,
 }
 nool.kb_typeset_response =
   { said: uint32, blocks: [* nool.kb_set_block], gone: [* nool.id], formatting: [* nool.kb_mistake], ? laying: uint32 } /
@@ -1022,6 +1051,14 @@ nool.kb_board_log_entry = {
   ? x: int32,
   ? y: int32,
 }
+
+; The headings of all Typst documents of the space, in the order of its pages: a link goes to one
+; as `nool:<page>/<block>`.
+nool.kb_headings_request = { space: nool.space }
+nool.kb_headings_response =
+  { headings: [* nool.kb_heading] } /
+  { failure: nool.failure }
+nool.kb_heading = { page: nool.id, block: nool.id, text: tstr }
 
 ; The space's board log, newest first, at most `limit` entries (default 200). The log is one
 ; append-only text seq (origin "nool.board-log.v1" zero-padded to 32 bytes), one line per
@@ -1874,7 +1911,21 @@ nool.agents_set_response =
   {} /
   { failure: nool.failure }
 
+; How an `agents_picture_event` went: the picture as it goes on a page, or why there is none.
+nool.agents_picture_request = {
+  id: uint64,
+  ? bytes: bstr,
+  ? failure: tstr,
+}
+nool.agents_picture_response =
+  {} /
+  { failure: nool.failure }
+
 ; -- events --
+
+; An agent puts the PNG or JPEG picture at `path`, on this computer, on a page. Whoever draws Nool
+; here makes it ready, as one that a person adds, and answers with `agents_picture`.
+nool.agents_picture_event = { id: uint64, path: tstr }
 
 ; A frame merged into the hub (from the network, from a local peer, or authored here):
 ; apply it to your replica. The same tagged encoding as `apply_frame`.

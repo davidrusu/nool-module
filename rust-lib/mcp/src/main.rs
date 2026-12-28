@@ -7,6 +7,7 @@
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Ipv4Addr, TcpStream};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -28,6 +29,7 @@ const NO_VERSION: i64 = -32022;
 
 fn main() {
     let door = door();
+    let stays = Arc::new(AtomicBool::new(false));
     let agent = Arc::new(Mutex::new(json!({ "id": format!("{}-{:?}", std::process::id(), std::time::SystemTime::now()), "name": "Agent" })));
     for line in std::io::stdin().lock().lines() {
         let Ok(line) = line else { break };
@@ -85,6 +87,9 @@ fn main() {
                 }
                 let call = json!({ "agent": *agent.lock().unwrap(), "tool": name, "args": args });
                 let door = door.clone();
+                if !stays.swap(true, Ordering::AcqRel) {
+                    stay(door.clone(), call["agent"].clone(), stays.clone());
+                }
                 // One may wait while others are answered.
                 std::thread::spawn(move || {
                     let result = ask(&door, call).unwrap_or_else(|no| json!({ "content": [{ "type": "text", "text": no }], "isError": true }));
@@ -140,12 +145,24 @@ fn with_file(tool: &str, args: &mut Json) -> Result<(), String> {
     let Some(path) = args["path"].as_str().filter(|_| tool == "add_file").map(str::to_owned) else { return Ok(()) };
     let work = std::env::current_dir().and_then(|d| d.canonicalize()).ok().filter(|d| d.parent().is_some());
     let places: Vec<PathBuf> = work.into_iter().chain([std::env::temp_dir(), "/tmp".into()].iter().filter_map(|d| d.canonicalize().ok())).collect();
-    let (name, bytes) = file_at(Path::new(&path), &places)?;
-    (args["name"], args["data"]) = (name.into(), bytes.iter().map(|b| format!("{b:02x}")).collect::<String>().into());
+    let (name, file) = file_at(Path::new(&path), &places)?;
+    args["name"] = name.into();
+    match file {
+        Own::Bytes(bytes) => args["data"] = bytes.iter().map(|b| format!("{b:02x}")).collect::<String>().into(),
+        Own::Picture(path) => args["picture"] = path.to_string_lossy().into(),
+    }
     Ok(())
 }
 
-fn file_at(path: &Path, places: &[PathBuf]) -> Result<(String, Vec<u8>), String> {
+/// What a file comes to the hub as. A PNG or JPEG goes by where it is, however large: Nool takes out
+/// what the camera wrote in it, and stores a large one apart from the page.
+#[derive(Debug, PartialEq)]
+enum Own {
+    Bytes(Vec<u8>),
+    Picture(PathBuf),
+}
+
+fn file_at(path: &Path, places: &[PathBuf]) -> Result<(String, Own), String> {
     // As it really is, whatever links lead there.
     let real = path.canonicalize().map_err(|e| format!("{}: {e}", path.display()))?;
     let within = places.iter().filter_map(|p| real.strip_prefix(p).ok()).any(|p| !p.iter().any(|n| n.as_encoded_bytes().starts_with(b".")));
@@ -159,10 +176,12 @@ fn file_at(path: &Path, places: &[PathBuf]) -> Result<(String, Vec<u8>), String>
     }
     let of = |e: std::io::Error| format!("{}: {e}", path.display());
     let about = std::fs::metadata(&real).map_err(of)?;
-    if !about.is_file() || about.len() > LARGE {
+    let picture = matches!(kind.as_str(), "png" | "jpg" | "jpeg");
+    if !about.is_file() || (about.len() > LARGE && !picture) {
         return Err(format!("{} is no file, or far too large", path.display()));
     }
-    Ok((real.file_name().unwrap_or_default().to_string_lossy().into(), std::fs::read(&real).map_err(of)?))
+    let name = real.file_name().unwrap_or_default().to_string_lossy().into();
+    Ok((name, if picture { Own::Picture(real) } else { Own::Bytes(std::fs::read(&real).map_err(of)?) }))
 }
 
 /// The file that says where the hub is: beside this program as it was started, which is by a link
@@ -174,16 +193,34 @@ fn door() -> PathBuf {
     dir.unwrap_or_default().join("door")
 }
 
-fn ask(door: &Path, mut call: Json) -> Result<Json, String> {
-    let closed = |_| "Nool is not open, or agents are not let in. Ask your user to open Nool and look under ⋯, agents.".to_string();
-    let to: Json = serde_json::from_slice(&std::fs::read(door).map_err(closed)?).unwrap_or_default();
+/// Has a connection open for as long as this program runs, so that the hub sees when it ends: the
+/// agent is then gone from where people see it. When Nool is closed that ends, and the next call
+/// begins another.
+fn stay(door: PathBuf, agent: Json, stays: Arc<AtomicBool>) {
+    std::thread::spawn(move || {
+        if let Ok(stream) = begin(&door, json!({ "agent": agent, "tool": "stay" })) {
+            (&stream).read_exact(&mut [0; 1]).ok(); // it says nothing, and ends
+        }
+        stays.store(false, Ordering::Release);
+    });
+}
+
+/// Says something to the hub.
+fn begin(door: &Path, mut call: Json) -> std::io::Result<TcpStream> {
+    let to: Json = serde_json::from_slice(&std::fs::read(door)?).unwrap_or_default();
     let port = to["port"].as_u64().and_then(|p| u16::try_from(p).ok()).unwrap_or(0);
-    let mut stream = TcpStream::connect((Ipv4Addr::LOCALHOST, port)).map_err(closed)?;
+    let mut stream = TcpStream::connect((Ipv4Addr::LOCALHOST, port))?;
     call["key"] = to["key"].clone();
+    stream.write_all(format!("{call}\n").as_bytes())?;
+    Ok(stream)
+}
+
+fn ask(door: &Path, call: Json) -> Result<Json, String> {
+    let closed = |_| "Nool is not open, or agents are not let in. Ask your user to open Nool and look under ⋯, agents.".to_string();
+    let stream = begin(door, call).map_err(closed)?;
     let mut answer = String::new();
     let mut talk = || {
         stream.set_read_timeout(Some(LONG))?;
-        stream.write_all(format!("{call}\n").as_bytes())?;
         BufReader::new(&stream).read_to_string(&mut answer)
     };
     let gone = |e: String| format!("Nool did not answer ({e}). It may have been closed; a change may or may not have been made.");
@@ -208,7 +245,7 @@ mod tests {
         std::os::unix::fs::symlink(home.join("b.csv"), work.join("link.csv")).unwrap();
         let places = [work.canonicalize().unwrap()];
         let at = |p: &str| file_at(&work.join(p), &places);
-        assert_eq!(at("a.csv").unwrap(), ("a.csv".into(), b"1,2".to_vec()));
+        assert_eq!(at("a.csv").unwrap(), ("a.csv".into(), Own::Bytes(b"1,2".to_vec())));
         for not in ["key", ".git/a.txt", "link.csv", "../home/b.csv", "none.csv", "."] {
             assert!(at(not).is_err(), "{not}");
         }
@@ -218,5 +255,13 @@ mod tests {
     #[test]
     fn the_tools_are_a_list() {
         assert!(tools().len() > 20 && tools().iter().all(|t| t["name"].is_string() && t["inputSchema"]["type"] == "object"));
+    }
+
+    /// Claude Code cuts longer ones off without a word to anybody, and other programs may too.
+    #[test]
+    fn what_is_told_is_short_enough() {
+        let long = |s: &str| s.len() > 2000;
+        assert!(!long(INSTRUCTIONS), "{}", INSTRUCTIONS.len());
+        assert!(tools().iter().all(|t| !long(t["description"].as_str().unwrap())));
     }
 }

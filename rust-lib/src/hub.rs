@@ -23,6 +23,7 @@ use logos_sdk::typed::BoundedText;
 use crate::agents::{Agents, May};
 use crate::access::{self, Access, Change, Identity, Key, Member, Role};
 use crate::chain::{self, Link, Seen};
+use crate::handover::{self, Opener};
 use crate::error::{
     HubError, HubResult, answer, bounded_detail, core_id, idx, space_name, wire_id, wire_idx,
     wire_space,
@@ -33,13 +34,13 @@ use crate::generated::nool_module_types::nool as t;
 use crate::exchange::{Out, Why};
 use crate::net::{self, NetCmd, NetView};
 use crate::presence::{self, Room};
-use crate::requests::{self, Requests};
+use crate::requests::{self, Request, Requests};
 use crate::space::{self, Heard, Merged, SpaceState};
 use crate::sync;
 use crate::typesetter::hundredths;
 use crate::undo::{self, Kind, Scope, Went};
 use crate::kb_edit::{self, Actor, Focus};
-use crate::{dag, doc, foreign, hands, kb, seen, trash, version};
+use crate::{dag, doc, foreign, hands, kb, offers, seen, trash, version};
 
 /// How this hub reaches the chain. Told at every start, and not kept.
 #[derive(Default)]
@@ -60,7 +61,7 @@ pub(crate) struct State {
     pub(crate) spaces: HashMap<String, SpaceState>,
     net: NetView,
     pub(crate) presence: HashMap<String, Room>,
-    /// The private spaces of a hub that keeps nothing.
+    /// The spaces of a hub that keeps nothing.
     pub(crate) secrets: HashMap<String, Secret>,
 }
 
@@ -77,6 +78,7 @@ pub(crate) struct Shared {
     services: Services,
     net_tx: Sender<NetCmd>,
     me: Identity,
+    opener: Opener,
     chain_tx: Sender<chain::Cmd>,
     chain: Mutex<ChainSetup>,
     /// `<state_dir>/chain`: λSQL's databases.
@@ -104,6 +106,10 @@ impl Shared {
         if let Some(space) = wire_space(space) {
             self.emit(&t::FrameEvent { space, frame: frame.to_vec() });
         }
+    }
+
+    pub(crate) fn want_picture(&self, id: u64, path: &str) {
+        self.emit(&t::AgentsPictureEvent { id, path: path.into() });
     }
 
     fn queue(&self, cmd: NetCmd) {
@@ -215,9 +221,21 @@ impl Shared {
                 access.save(&dir, name).map_err(|e| HubError::failed(format!("saving the editor list: {e}")))?;
             }
             let mode = access_mode(&access);
+            let made_here = |a: &Access| a.anchor().and_then(|a| Some(a.next?.0)).filter(|_| !a.locked());
+            let new_key = access.anchor().and_then(|a| a.top).map(|(e, _)| e).filter(|e| made_here(&sp.access) == Some(*e) && !access.locked());
             sp.access = Arc::new(access);
-            if changed && sp.requests.settle(&sp.access, &self.me.key) {
+            let left = sp.rekey();
+            let settled = (changed || left.is_some()) && sp.requests.settle(&sp.access, &self.me.key, Instant::now());
+            if new_key.is_some() {
+                sp.requests.hand_out(Instant::now());
+            }
+            if settled {
                 self.keep_requests(&st, name);
+            }
+            if let Some(topics) = left {
+                st.presence.remove(name);
+                self.queue(NetCmd::Leave { space: name.into(), topics, byes: None });
+                self.queue(NetCmd::Join(name.into()));
             }
             (mode, changed)
         };
@@ -256,7 +274,74 @@ impl Shared {
     pub(crate) fn saw(&self, space: &str, channel: &[u8; 32], seen: Seen) {
         let Some(space) = wire_space(space) else { return };
         if let Err(e) = self.change_access(&space, |a| Ok(a.saw(channel, seen, &self.me.key))) {
-            eprintln!("nool_module: the list from the chain: {e:?}");
+            return eprintln!("nool_module: the list from the chain: {e:?}");
+        }
+        let name = space.0.as_str();
+        let early = {
+            let mut st = self.lock();
+            let Some(sp) = st.spaces.get_mut(name) else { return };
+            let Some(a) = sp.access.anchor().filter(|a| a.top.is_some() && a.key().is_none()) else { return self.tell_offer(st, name) };
+            // Changed while it was away, or never had: whoever hears it hands the key over.
+            if a.on_list && sp.requests.asked_ms().is_none() {
+                sp.requests.ask(self.request("", true));
+            }
+            sp.requests.early().to_vec()
+        };
+        early.into_iter().for_each(|(epoch, secret)| self.given(name, epoch, secret));
+    }
+
+    /// Says in the space it was parted from that there is a list, once that is so for good.
+    fn tell_offer(&self, st: MutexGuard<'_, State>, line: &str) {
+        let offer = || {
+            let a = st.spaces.get(line)?.access.anchor().filter(|a| a.settled)?;
+            let (name, id, _) = cipher::parts(line)?;
+            let open = format!("{name}{}{}", cipher::MARK, hex::encode(id));
+            st.spaces.contains_key(&open).then_some((open, a.channel, a.offer.clone()?))
+        };
+        let Some((open, channel, by)) = offer() else { return };
+        drop(st);
+        let told = self.author(&open, |sp| offers::say(sp, &channel, &by, unix_ms()));
+        if let (Ok(()), Some(space)) = (told, wire_space(line)) {
+            let _ = self.change_access(&space, |a| Ok(a.with(&self.me.key, |a| a.offer = None)));
+        }
+    }
+
+    fn request(&self, name: &str, key: bool) -> Request {
+        let chain = nool_chain::chain_key(&self.me.chain_seed());
+        Request { name: name.into(), chain, asked_ms: unix_ms(), key, card: self.opener.card().to_vec() }
+    }
+
+    /// Someone handed this hub a key. It is kept until the chain says whether it is right.
+    fn given(&self, name: &str, epoch: u32, secret: Secret) {
+        let Some(space) = wire_space(name) else { return };
+        let right = self.change_access(&space, |a| a.given(epoch, &secret, &self.me.key).ok_or_else(|| HubError::failed("not known")));
+        if right.is_err()
+            && let Some(sp) = self.lock().spaces.get_mut(name)
+            && sp.access.locked()
+            && !sp.requests.early().contains(&(epoch, secret))
+        {
+            sp.requests.keep_early(epoch, secret);
+        }
+        let _ = self.chain_tx.send(chain::Cmd::Look);
+    }
+
+    /// At the door of a space: a key for somebody, or somebody who asks.
+    fn at_door(&self, space: &str, frame: &[u8]) {
+        if self.lock().net.offline {
+            return;
+        }
+        let Some((epoch, to, parcel)) = requests::parcel_in(frame) else {
+            return if requests::is_one(frame) { self.inbound_request(space, frame) };
+        };
+        if to != self.me.key {
+            let mut st = self.lock();
+            if let Some(sp) = st.spaces.get_mut(space)
+                && sp.access.anchor().and_then(|a| a.top).is_some_and(|(top, _)| top == epoch)
+            {
+                sp.requests.given(&to);
+            }
+        } else if let Some(secret) = self.opener.open(parcel, &requests::purpose(space, epoch)) {
+            self.given(space, epoch, secret);
         }
     }
 
@@ -268,9 +353,10 @@ impl Shared {
         }
     }
 
-    /// Someone asks to edit `space`. For an admin alone.
+    /// Someone asks for something in `space`.
     fn inbound_request(&self, space: &str, payload: &[u8]) {
-        if self.access(space).is_none_or(|a| a.role(&self.me.key) != Some(Role::Admin)) {
+        // Without a door there is but editing to ask for, of an admin.
+        if self.access(space).is_none_or(|a| a.locked() || a.anchor().is_none() && a.role(&self.me.key) != Some(Role::Admin)) {
             return;
         }
         // Off the lock, as for any seal.
@@ -280,7 +366,7 @@ impl Shared {
             return;
         }
         let Some(sp) = st.spaces.get_mut(space) else { return };
-        if sp.requests.hear(&sp.access, &self.me.key, from, frame, unix_ms()) {
+        if sp.requests.hear(&sp.access, &self.me.key, from, frame, Instant::now(), unix_ms()) {
             self.keep_requests(&st, space);
         }
     }
@@ -291,6 +377,14 @@ impl Shared {
 
     pub(crate) fn cipher(&self, space: &str) -> Option<Arc<Cipher>> {
         self.lock().spaces.get(space)?.cipher.clone()
+    }
+
+    pub(crate) fn door(&self, space: &str) -> Option<Arc<Cipher>> {
+        self.lock().spaces.get(space)?.door.clone()
+    }
+
+    pub(crate) fn topics(&self, space: &str) -> Vec<String> {
+        self.lock().spaces.get(space).map_or(Vec::new(), SpaceState::topics)
     }
 
     pub(crate) fn guarded(&self, space: &str) -> bool {
@@ -376,14 +470,14 @@ impl Shared {
     /// What is due in every space: hellos and offers, and the presence packets, which come back
     /// to the worker to send at once (behind a long answer in the queue they would arrive stale).
     pub(crate) fn tick(&self) -> Vec<(String, Vec<u8>)> {
-        let (due, asks, presence) = {
+        let (due, asks, parcels, presence) = {
             let mut st = self.lock();
             if !st.net.active() {
                 return Vec::new();
             }
             let (now, now_ms) = (Instant::now(), unix_ms());
             let State { spaces, presence, .. } = &mut *st;
-            let (mut due, mut asks) = (Vec::new(), Vec::new());
+            let (mut due, mut asks, mut parcels) = (Vec::new(), Vec::new(), Vec::new());
             let mut packets = Vec::new();
             for (name, sp) in spaces {
                 let room = presence.entry(name.clone()).or_default();
@@ -391,15 +485,25 @@ impl Shared {
                 if !out.is_empty() {
                     due.push((name.clone(), out));
                 }
-                asks.extend(sp.requests.due(now, now_ms).map(|f| (name.clone(), f)));
+                asks.extend(sp.requests.due(now, now_ms).map(|f| (name.clone(), f, sp.door.is_some())));
+                if let Some(key) = sp.access.anchor().and_then(|a| a.key()) {
+                    parcels.extend(sp.requests.parcels(&sp.access, now).into_iter().map(|(to, card)| (name.clone(), key, to, card)));
+                }
                 packets.extend(room.due(now, now_ms).into_iter().map(|p| (name.clone(), p)));
             }
-            (due, asks, packets)
+            (due, asks, parcels, packets)
         };
-        for (space, frame) in asks {
+        for (space, frame, door) in asks {
             match self.me.seal(&space, &frame) {
+                Ok(frame) if door => self.queue(NetCmd::Door { space, frame }),
                 Ok(sealed) => self.network_send(&space, sealed),
-                Err(e) => eprintln!("nool_module: asking to edit {space:?}: {e:?}"),
+                Err(e) => eprintln!("nool_module: asking in {space:?}: {e:?}"),
+            }
+        }
+        for (space, (epoch, secret), to, card) in parcels {
+            match handover::pack(&card, &secret, &requests::purpose(&space, epoch)) {
+                Ok(p) => self.queue(NetCmd::Door { space, frame: requests::parcel_frame(epoch, &to, &p) }),
+                Err(e) => eprintln!("nool_module: a key for someone in {space:?}: {e:?}"),
             }
         }
         for (space, out) in due {
@@ -424,6 +528,50 @@ impl Shared {
         if let Some(room) = self.lock().presence.get_mut(space) {
             room.resync(Instant::now());
         }
+    }
+
+    /// Every space there is here, joined or not.
+    fn known(&self) -> BTreeSet<String> {
+        let st = self.lock();
+        let kept = st.dir.as_deref().map(space::persisted).unwrap_or_default();
+        st.spaces.keys().cloned().chain(kept).collect()
+    }
+
+    /// Loads a space that was added here, and goes on the network with it.
+    fn join(&self, name: &str) -> HubResult<()> {
+        {
+            let mut st = self.lock();
+            if !st.spaces.contains_key(name) {
+                let (_, id, listed) = cipher::parts(name).ok_or_else(cipher::by_link)?;
+                let mut sp = match &st.dir {
+                    Some(dir) => {
+                        let access = Access::load(dir, name, &self.me.key)?;
+                        let mut sp = space::load_or_create(dir, name)?;
+                        sp.access = Arc::new(access);
+                        sp.requests = Requests::load(dir, name);
+                        sp
+                    }
+                    None => space::in_memory(),
+                };
+                if listed {
+                    let a = sp.access.anchor().ok_or_else(cipher::by_link)?;
+                    let door = Cipher::door(&id, &a.channel);
+                    (sp.cipher, sp.door) = (a.cipher().map(Arc::new), Some(Arc::new(door)));
+                } else {
+                    let secret = || st.secrets.get(name).copied().ok_or_else(cipher::by_link);
+                    sp.cipher = Some(Arc::new(match &st.dir {
+                        Some(dir) => cipher::load(dir, name)?,
+                        None => Cipher::new(secret()?),
+                    }));
+                }
+                st.spaces.insert(name.to_string(), sp);
+            }
+        }
+        self.queue(NetCmd::Join(name.to_string()));
+        if let Some(space) = wire_space(name) {
+            self.emit(&t::SpaceJoinedEvent { space });
+        }
+        Ok(())
     }
 
     pub(crate) fn joined(&self) -> Vec<String> {
@@ -515,9 +663,9 @@ impl Shared {
                         (dir, space::take_all(sp))
                     }
                     _ => {
-                        let cipher = st.spaces.remove(name).and_then(|sp| sp.cipher);
+                        let (topics, cipher) = st.spaces.remove(name).map_or_else(Default::default, |sp| (sp.topics(), sp.cipher));
                         let byes = st.presence.remove(name).map_or_else(Vec::new, |mut r| r.leave(unix_ms()));
-                        return Ok(Some(NetCmd::Leave(name.to_string(), cipher, byes)));
+                        return Ok(Some(NetCmd::Leave { space: name.to_string(), topics, byes: cipher.map(|c| (c, byes)) }));
                     }
                 }
             };
@@ -539,10 +687,12 @@ impl Shared {
     pub(crate) fn inbound(&self, ev: dt::MessageReceivedEvent) {
         let topic = ev.content_topic.0.as_str();
         let found = self.lock().spaces.iter().find_map(|(name, sp)| {
-            let cipher = sp.cipher.as_ref()?;
-            Some((name.clone(), Arc::clone(cipher), cipher.stream(topic)?))
+            let of = |c: &Option<Arc<Cipher>>| c.as_ref().and_then(|c| Some((Arc::clone(c), c.stream(topic)?)));
+            let (cipher, stream, door) =
+                of(&sp.cipher).map(|(c, s)| (c, s, false)).or_else(|| of(&sp.door).map(|(c, s)| (c, s, true)))?;
+            Some((name.clone(), cipher, stream, door))
         });
-        let Some((space, cipher, stream)) = found else { return };
+        let Some((space, cipher, stream, door)) = found else { return };
         let Some(frame) = cipher.decrypt(stream, ev.payload.as_bytes()) else {
             if let Some(sp) = self.lock().spaces.get_mut(&space) {
                 sp.refused_frames += 1;
@@ -550,6 +700,7 @@ impl Shared {
             return;
         };
         match stream {
+            _ if door => self.at_door(&space, &frame),
             Stream::Frames => self.inbound_frame(&space, &frame),
             Stream::Presence => self.record_presence(&space, &frame),
         }
@@ -642,6 +793,7 @@ fn member_of(m: t::Member) -> (Key, Member) {
     let role = match m.role {
         t::Role::Admin => Role::Admin,
         t::Role::Editor => Role::Editor,
+        t::Role::Reader => Role::Reader,
     };
     (m.key.0, Member { name: m.name.as_str().to_string(), role, chain: m.chain.map(|c| c.0) })
 }
@@ -769,6 +921,7 @@ impl Provider for Hub {
             }),
             services,
             net_tx,
+            opener: Opener::new(&me.card_seed()),
             me,
             chain_tx,
             chain: Mutex::new(ChainSetup::default()),
@@ -823,66 +976,59 @@ impl Provider for Hub {
 
     fn join_space(&self, request: t::JoinSpaceRequest) -> Result<t::JoinSpaceResponse, Failure> {
         answer((|| {
-            let name = space_name(&request.space)?.to_string();
-            {
-                let mut st = self.shared.lock();
-                if !st.spaces.contains_key(&name) {
-                    let cipher = match &st.dir {
-                        Some(dir) => cipher::load(dir, &name)?,
-                        None => match st.secrets.get(&name) {
-                            Some(secret) => Cipher::private(*secret),
-                            None if cipher::is_private(&name) => return Err(HubError::invalid("open this private space with its link")),
-                            None => Cipher::public(&name),
-                        },
-                    };
-                    let mut loaded = match &st.dir {
-                        Some(dir) => {
-                            let access = Access::load(dir, &name, &self.shared.me.key)?;
-                            let mut sp = space::load_or_create(dir, &name)?;
-                            sp.access = Arc::new(access);
-                            sp.requests = Requests::load(dir, &name);
-                            sp
-                        }
-                        None => space::in_memory(),
-                    };
-                    loaded.cipher = Some(Arc::new(cipher));
-                    st.spaces.insert(name.clone(), loaded);
-                }
-            }
-            if let Some(channel) = &request.channel {
-                self.shared.edit_access(&request.space, |a| a.follow(channel.0, &self.shared.me.key))?;
-            }
-            self.shared.queue(NetCmd::Join(name));
-            self.shared.emit(&t::SpaceJoinedEvent { space: request.space.clone() });
+            self.shared.join(space_name(&request.space)?)?;
             Ok(t::JoinSpaceResponse::Map(t::JoinSpaceResponse_Map {}))
         })())
     }
 
-    fn private_space(&self, request: t::PrivateSpaceRequest) -> Result<t::PrivateSpaceResponse, Failure> {
+    fn add_space(&self, request: t::AddSpaceRequest) -> Result<t::AddSpaceResponse, Failure> {
         answer((|| {
             let name = space_name(&request.name)?;
-            if cipher::is_private(name) {
+            if name.contains(cipher::MARK) {
                 return Err(HubError::invalid("give the name alone"));
             }
-            let secret = match request.secret {
-                Some(s) => s.0,
-                None => cipher::fresh()?,
-            };
-            let space = cipher::private_name(name, &secret);
-            let wire = wire_space(&space).ok_or_else(|| HubError::invalid("a private space's name is at most 47 letters"))?;
             let mut st = self.shared.lock();
-            match &st.dir {
-                Some(dir) => cipher::keep(dir, &space, &secret)?,
-                None => drop(st.secrets.insert(space, secret)),
-            }
-            Ok(t::PrivateSpaceResponse::MapSpace(t::PrivateSpaceResponse_MapSpace { space: wire }))
+            let too_long = || HubError::invalid("the space's name is too long");
+            let wire = if let Some(l) = &request.listed {
+                let space = cipher::listed(name, &l.id.0, &l.channel.0);
+                let wire = wire_space(&space).ok_or_else(too_long)?;
+                let dir = st.dir.as_ref().ok_or_else(|| HubError::failed("this hub keeps nothing"))?;
+                let me = &self.shared.me.key;
+                if Access::load(dir, &space, me)?.anchor().is_none() {
+                    let saving = |e| HubError::failed(format!("saving the space's list: {e}"));
+                    Access::follow(l.channel.0, me).save(dir, &space).map_err(saving)?;
+                    if let Some(name) = &request.r#as {
+                        let mut asks = Requests::default();
+                        asks.ask(self.shared.request(name.as_str(), true));
+                        asks.save(dir, &space).map_err(saving)?;
+                    }
+                }
+                wire
+            } else {
+                let secret = match request.secret {
+                    Some(s) => s.0,
+                    None => cipher::fresh()?,
+                };
+                let space = cipher::space_of(name, &secret);
+                let wire = wire_space(&space).ok_or_else(too_long)?;
+                match &st.dir {
+                    Some(dir) => cipher::keep(dir, &space, &secret)?,
+                    None => drop(st.secrets.insert(space, secret)),
+                }
+                wire
+            };
+            Ok(t::AddSpaceResponse::MapSpace(t::AddSpaceResponse_MapSpace { space: wire }))
         })())
     }
 
     fn space_link(&self, request: t::SpaceLinkRequest) -> Result<t::SpaceLinkResponse, Failure> {
         answer(self.with_space(&request.space, |sp| {
-            let secret = sp.cipher.as_ref().and_then(|c| c.secret()).map(|s| t::SpaceSecret(*s));
-            Ok(t::SpaceLinkResponse::Map(t::SpaceLinkResponse_Map { secret }))
+            let (_, id, _) = cipher::parts(request.space.0.as_str()).ok_or_else(cipher::by_link)?;
+            let (secret, listed) = match sp.access.anchor() {
+                Some(a) => (None, a.settled.then_some(t::Listed { id: t::SpaceOrigin(id), channel: t::Channel(a.channel) })),
+                None => (sp.cipher.as_ref().map(|c| t::SpaceSecret(*c.secret())), None),
+            };
+            Ok(t::SpaceLinkResponse::Map(t::SpaceLinkResponse_Map { secret, listed }))
         }))
     }
 
@@ -897,14 +1043,8 @@ impl Provider for Hub {
     }
 
     fn list_spaces(&self, _: t::ListSpacesRequest) -> Result<t::ListSpacesResponse, Failure> {
-        let (dir, joined) = {
-            let st = self.shared.lock();
-            (st.dir.clone(), st.spaces.keys().cloned().collect::<BTreeSet<_>>())
-        };
-        let mut all = joined.clone();
-        if let Some(dir) = dir {
-            all.extend(space::persisted(&dir));
-        }
+        let joined: BTreeSet<String> = self.shared.joined().into_iter().collect();
+        let all = self.shared.known();
         Ok(t::ListSpacesResponse {
             spaces: all.iter().filter_map(|s| wire_space(s)).collect(),
             joined: joined.iter().filter_map(|s| wire_space(s)).collect(),
@@ -926,6 +1066,7 @@ impl Provider for Hub {
                     cursors: sp.cursors.len() as u64,
                     peers: peers as u64,
                     access: access_mode(&sp.access),
+                    locked: sp.access.locked(),
                     refused_frames: sp.refused_frames,
                     asking: sp.requests.count() as u64,
                     catching_up: sp.exchange.catching_up(Instant::now()),
@@ -982,10 +1123,12 @@ impl Provider for Hub {
     }
 
     fn space_access(&self, request: t::SpaceAccessRequest) -> Result<t::SpaceAccessResponse, Failure> {
+        let known = self.shared.known();
         answer(self.with_space(&request.space, |sp| {
             let wire = |r| match r {
                 Role::Admin => t::Role::Admin,
                 Role::Editor => t::Role::Editor,
+                Role::Reader => t::Role::Reader,
             };
             let members = sp.access.members().map(|members| {
                 let mut members: Vec<_> = members.iter().collect();
@@ -1005,9 +1148,21 @@ impl Provider for Hub {
                 chain: t::ChainKey(r.chain),
                 name: name_of(&r.name),
                 asked_ms: r.asked_ms,
+                reads: !r.key,
             });
-            Ok(t::SpaceAccessResponse::MapModeRequests(t::SpaceAccessResponse_MapModeRequests {
+            let origin = |s: &str| cipher::parts(s).map(|(name, id, _)| (name.to_string(), id));
+            let of = origin(request.space.0.as_str());
+            let offers = offers::read(&sp.web).into_iter().map(|o| t::Offer {
+                line: of.as_ref().and_then(|(name, id)| wire_space(&cipher::listed(name, id, &o.channel))).filter(|l| known.contains(l.0.as_str())),
+                channel: t::Channel(o.channel),
+                by: name_of(&o.by),
+                at_ms: o.at_ms,
+            });
+            Ok(t::SpaceAccessResponse::MapLockedModeOffersOnListRequests(t::SpaceAccessResponse_MapLockedModeOffersOnListRequests {
                 requests: requests.collect(),
+                locked: sp.access.locked(),
+                on_list: sp.access.anchor().is_some_and(|a| a.on_list),
+                offers: offers.collect(),
                 asked_ms: sp.requests.asked_ms(),
                 mode: access_mode(&sp.access),
                 role: sp.access.role(&self.shared.me.key).map(wire),
@@ -1036,26 +1191,53 @@ impl Provider for Hub {
         }).map(|mode| t::SpaceAccessSetResponse::MapMode(t::SpaceAccessSetResponse_MapMode { mode })))
     }
 
-    fn space_guard(&self, request: t::SpaceGuardRequest) -> Result<t::SpaceGuardResponse, Failure> {
-        let me = &self.shared.me.key;
-        let name = request.name.as_ref().map_or("", |n| n.as_str());
-        let shared = request.guarded && request.shared == Some(true);
-        let chain_key = match self.shared.chain().me {
-            None if shared => return answer(Err(HubError::failed("Nool is not connected to the blockchain"))),
-            me => me.filter(|_| shared),
-        };
-        let list = |a: &Access| {
-            let a = a.guard(me, request.guarded, name)?;
-            match chain_key {
-                None => Ok(a),
-                Some(mine) => {
-                    let mut channel = [0; 32];
-                    getrandom::getrandom(&mut channel).map_err(|e| HubError::failed(e.to_string()))?;
-                    a.publish(channel, me, mine)
-                }
+    fn space_attach(&self, request: t::SpaceAttachRequest) -> Result<t::SpaceAttachResponse, Failure> {
+        answer((|| {
+            let sh = &self.shared;
+            let from = space_name(&request.space)?;
+            let (name, id, listed) = cipher::parts(from).ok_or_else(cipher::by_link)?;
+            if listed {
+                return Err(HubError::invalid("this space has a list of editors already"));
             }
-        };
-        answer(self.shared.edit_access(&request.space, list).map(|mode| t::SpaceGuardResponse::MapMode(t::SpaceGuardResponse_MapMode { mode })))
+            let mine = sh.chain().me.ok_or_else(|| HubError::failed("Nool is not connected to the blockchain"))?;
+            let channel = cipher::fresh()?;
+            let line = cipher::listed(name, &id, &channel);
+            let wire = wire_space(&line).ok_or_else(|| HubError::invalid("a space with a list of editors has a name of at most 30 letters"))?;
+            let all = sh.with_space(from, |sp| Ok(space::copy(sp)))?;
+            let dir = sh.lock().dir.clone().ok_or_else(|| HubError::failed("this hub keeps nothing"))?;
+            let saving = |e| HubError::failed(format!("saving the new space: {e}"));
+            Access::found(channel, &sh.me.key, mine, request.name.as_str(), cipher::fresh()?).save(&dir, &line).map_err(saving)?;
+            space::write_state(&dir, &line, &all).map_err(saving)?;
+            sh.join(&line)?;
+            let _ = sh.chain_tx.send(chain::Cmd::Look);
+            Ok(t::SpaceAttachResponse::MapLine(t::SpaceAttachResponse_MapLine { line: wire }))
+        })())
+    }
+
+    fn space_merge(&self, request: t::SpaceMergeRequest) -> Result<t::SpaceMergeResponse, Failure> {
+        answer((|| {
+            let sh = &self.shared;
+            let (into, from) = (space_name(&request.into)?, space_name(&request.from)?);
+            let id = |s| cipher::parts(s).map(|(_, id, _)| id).ok_or_else(cipher::by_link);
+            if into == from || id(into)? != id(from)? {
+                return Err(HubError::invalid("these two have nothing in common"));
+            }
+            let all = sh.with_space(from, |sp| Ok(space::whole(sp)))?;
+            let max = sh.max_frame();
+            let learned = sh.with_space(into, |sp| {
+                if !sp.access.may_edit() {
+                    return Err(HubError::read_only(into));
+                }
+                space::merge_frame(sp, &all, max)
+            })?;
+            let Merged::Learned(now) = learned else {
+                return Ok(t::SpaceMergeResponse::MapChanged(t::SpaceMergeResponse_MapChanged { changed: false }));
+            };
+            sh.emit_frame(into, &now);
+            // Whoever is there sees that this hub has more, and asks for it.
+            sh.want_hello(into, Why::Gap);
+            Ok(t::SpaceMergeResponse::MapChanged(t::SpaceMergeResponse_MapChanged { changed: true }))
+        })())
     }
 
     fn space_member_set(&self, request: t::SpaceMemberSetRequest) -> Result<t::SpaceMemberSetResponse, Failure> {
@@ -1082,8 +1264,7 @@ impl Provider for Hub {
             if sp.access.may_edit() {
                 return Err(HubError::invalid("you can edit this space already"));
             }
-            let mine = nool_chain::chain_key(&self.shared.me.chain_seed());
-            sp.requests.ask(request.name.as_str(), mine, unix_ms());
+            sp.requests.ask(self.shared.request(request.name.as_str(), sp.access.locked()));
             self.shared.keep_requests(&st, name);
             Ok(t::SpaceAskResponse::Map(t::SpaceAskResponse_Map {}))
         })())
@@ -1560,10 +1741,15 @@ impl Provider for Hub {
                 if let Ok(Some(Value::Bytes(b))) = bytes { Some(b) } else { None }
             });
             let writing = r.writing.and_then(|w| Some((blocks.iter().position(|b| b.obj == core_id(&w.block))?, w.at)));
-            let ((drawn, wrong, laying), written) = match writing {
+            let ((mut drawn, wrong, laying), written) = match writing {
                 Some((i, at)) => self.typesetter.write(page, i, crate::typesetter::byte(&blocks[i].text, at), &programs, set),
                 None => (set(&programs), None),
             };
+            if let Some(high) = r.face {
+                let face = nool_typeset::face(&drawn, screen.scale, f64::from(high) / 100.0);
+                drawn.iter_mut().for_each(|d| d.picture = None);
+                drawn.iter_mut().take(1).for_each(|d| d.picture.clone_from(&face));
+            }
             let source = |i: usize| crate::typesetter::source(&blocks[i].text, written.as_ref().filter(|_| writing.is_some_and(|w| w.0 == i)));
             let mut said = self.typesetter.said();
             let was = if r.since == Some(said.n) { std::mem::take(&mut said.blocks) } else { HashMap::new() };
@@ -1734,6 +1920,10 @@ impl Provider for Hub {
             kb_edit::delete_page(sp, &core_id(&r.page), &actor(&r.author))?;
             Ok(t::KbDeletePageResponse::Map(t::KbDeletePageResponse_Map {}))
         }))
+    }
+
+    fn kb_headings(&self, r: t::KbHeadingsRequest) -> Result<t::KbHeadingsResponse, Failure> {
+        answer(self.read(&r.space, |web| Ok(t::KbHeadingsResponse::MapHeadings(t::KbHeadingsResponse_MapHeadings { headings: kb::headings(web) }))))
     }
 
     fn kb_trash(&self, r: t::KbTrashRequest) -> Result<t::KbTrashResponse, Failure> {
@@ -2223,6 +2413,12 @@ impl Provider for Hub {
     fn agents_set(&self, r: t::AgentsSetRequest) -> Result<t::AgentsSetResponse, Failure> {
         let set = if r.on { Agents::open(&self.shared) } else { self.shared.agents.shut_out() };
         answer(set.map(|()| t::AgentsSetResponse::Map(t::AgentsSetResponse_Map {})).map_err(|e| HubError::failed(format!("agents: {e}"))))
+    }
+
+    fn agents_picture(&self, r: t::AgentsPictureRequest) -> Result<t::AgentsPictureResponse, Failure> {
+        let made = r.bytes.ok_or_else(|| r.failure.unwrap_or_else(|| "it could not be read".into()));
+        self.shared.agents.picture_made(r.id, made);
+        Ok(t::AgentsPictureResponse::Map(t::AgentsPictureResponse_Map {}))
     }
 
     // -- presence --

@@ -48,6 +48,7 @@ mod error;
 mod exchange;
 mod foreign;
 mod hands;
+mod handover;
 mod hub;
 pub mod import;
 mod kb;
@@ -55,8 +56,10 @@ mod kb_edit;
 mod lease;
 mod md;
 mod net;
+mod offers;
 mod presence;
 mod requests;
+mod roster;
 #[cfg(test)]
 mod bench;
 mod index;

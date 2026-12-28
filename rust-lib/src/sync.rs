@@ -284,11 +284,12 @@ const WANT_ENTRY: usize = 64;
 pub(crate) fn missing_artifacts(web: &HashWeb, skip: impl Fn(&Id) -> bool, max: usize) -> Vec<(Id, Id)> {
     let mut out = Vec::new();
     let mut seen = HashSet::new();
-    for (kind, origin, nodes) in web.deltas_for(&HashWebClock::new()) {
-        let obj = hashseq::value::object_id(kind, &origin);
+    // One object at a time: the ops of a whole space are gigabytes.
+    for obj in web.objects() {
+        let Some((.., nodes)) = web.delta_of(obj, &Clock::default()) else { continue };
         for id in nodes.iter().flat_map(HashNode::value_refs) {
-            if !skip(id) && lacks(web, &obj, id) && seen.insert(*id) {
-                out.push((obj, *id));
+            if !skip(id) && lacks(web, obj, id) && seen.insert(*id) {
+                out.push((*obj, *id));
                 if out.len() == max {
                     return out;
                 }

@@ -7,8 +7,10 @@
     logos_nool_module_MODULE_call_surface;
     logos_nool_module_MODULE_free;
     logos_nool_module_MODULE_dispatch;
+    logos_nool_module_CALL_nool_Add_space;
     logos_nool_module_CALL_nool_Agents;
     logos_nool_module_CALL_nool_Agents_let;
+    logos_nool_module_CALL_nool_Agents_picture;
     logos_nool_module_CALL_nool_Agents_set;
     logos_nool_module_CALL_nool_Announce_presence;
     logos_nool_module_CALL_nool_Apply_frame;
@@ -43,6 +45,7 @@
     logos_nool_module_CALL_nool_Kb_drop_block;
     logos_nool_module_CALL_nool_Kb_drop_to_end;
     logos_nool_module_CALL_nool_Kb_edit;
+    logos_nool_module_CALL_nool_Kb_headings;
     logos_nool_module_CALL_nool_Kb_insert_block;
     logos_nool_module_CALL_nool_Kb_insert_image;
     logos_nool_module_CALL_nool_Kb_insert_page_link;
@@ -97,7 +100,6 @@
     logos_nool_module_CALL_nool_Placement;
     logos_nool_module_CALL_nool_Position_of;
     logos_nool_module_CALL_nool_Presence;
-    logos_nool_module_CALL_nool_Private_space;
     logos_nool_module_CALL_nool_Provide_bytes;
     logos_nool_module_CALL_nool_Put;
     logos_nool_module_CALL_nool_Read_key;
@@ -108,10 +110,11 @@
     logos_nool_module_CALL_nool_Space_access;
     logos_nool_module_CALL_nool_Space_access_set;
     logos_nool_module_CALL_nool_Space_ask;
-    logos_nool_module_CALL_nool_Space_guard;
+    logos_nool_module_CALL_nool_Space_attach;
     logos_nool_module_CALL_nool_Space_link;
     logos_nool_module_CALL_nool_Space_member_remove;
     logos_nool_module_CALL_nool_Space_member_set;
+    logos_nool_module_CALL_nool_Space_merge;
     logos_nool_module_CALL_nool_Space_request_dismiss;
     logos_nool_module_CALL_nool_Space_status;
     logos_nool_module_CALL_nool_Status;

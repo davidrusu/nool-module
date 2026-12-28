@@ -6,12 +6,13 @@ use crate::access::Access;
 /// The library and the chain behind it, in as much as the hub sees of them.
 #[derive(Default)]
 struct Fake {
-    following: Option<Key>,
     /// Everyone's: what the chain has.
+    of: Json,
     admins: Vec<Key>,
-    rows: Members,
-    waiting: usize,
-    problem: Option<String>,
+    rows: BTreeMap<String, Json>,
+    keys: Vec<Json>,
+    owed: bool,
+    late: Option<Json>,
     refused: Option<String>,
     taken: bool,
     /// Every job, as it was asked for.
@@ -24,36 +25,33 @@ struct Fake {
     lose: bool,
 }
 
+const SPACE: &str = "lab~0101010101010101~0909090909090909";
+const CHANNEL: Key = [9; 32];
 const ME: Key = [1; 32];
+const BOB: Key = [2; 32];
 const MY_CHAIN: Key = [101; 32];
+const FIRST: Secret = [77; 32];
 
 impl Fake {
-    fn call(&mut self, q: &Json) -> Json {
+    /// `following`: the caller's.
+    fn call(&mut self, me: Key, following: &mut Option<Key>, q: &Json) -> Json {
         let op = q["op"].as_str().unwrap();
         match op {
-            "me" => return json!({ "chain": hex::encode(MY_CHAIN) }),
+            "me" => return json!({ "chain": hex::encode(me) }),
             "state" => {
-                let Some(channel) = self.following else { return Json::Null };
-                let members: Vec<_> = self
-                    .rows
-                    .iter()
-                    .map(|(k, m)| {
-                        let mut w = wire(k, m);
-                        w["admin"] = self.admins.contains(&m.chain.unwrap()).into();
-                        w
-                    })
-                    .collect();
+                let Some(channel) = following else { return Json::Null };
                 let admins: Vec<_> = self.admins.iter().map(hex::encode).collect();
-                let view = json!({ "admins": admins, "members": members, "settled": !self.rows.is_empty() });
-                return json!({ "channel": hex::encode(channel), "waiting": self.waiting, "problem": self.problem,
+                let rows: Vec<_> = self.rows.values().collect();
+                let view = json!({ "of": self.of, "admins": admins, "rows": rows, "keys": self.keys, "owed": self.owed, "settled": !self.keys.is_empty() });
+                return json!({ "channel": hex::encode(channel), "waiting": usize::from(self.late.is_some()), "problem": null,
                     "refused": self.refused, "taken": self.taken, "view": view });
             }
             "leave" => {
-                self.following = None;
+                *following = None;
                 return json!({});
             }
             "follow" => {
-                self.following = key(&q["channel"]);
+                *following = key(&q["channel"]);
                 return json!({});
             }
             _ => (),
@@ -61,41 +59,48 @@ impl Fake {
         self.asked.push(op.into());
         (self.refused, self.taken) = (None, false);
         if op == "claim" {
-            self.following = key(&q["channel"]);
+            *following = key(&q["channel"]);
         }
         if self.slow {
-            self.waiting = 1;
-            return json!({});
-        }
-        if let Some(why) = self.refuse.take() {
+            self.late = Some(q.clone());
+        } else if let Some(why) = self.refuse.take() {
             self.refused = Some(why);
-            return json!({});
+        } else if !self.undo {
+            self.carry_out(q);
         }
-        if self.undo {
-            return json!({});
-        }
-        let row = || {
-            let m = &q["member"];
-            let member = Member { name: m["name"].as_str().unwrap().into(), role: Role::Editor, chain: key(&m["chain"]) };
-            (key(&m["key"]).unwrap(), member)
-        };
-        match op {
+        json!({})
+    }
+
+    fn carry_out(&mut self, q: &Json) {
+        let mut row = || drop(self.rows.insert(q["row"]["id"].as_str().unwrap().into(), q["row"].clone()));
+        match q["op"].as_str().unwrap() {
             "claim" if std::mem::take(&mut self.lose) => (self.taken, self.refused) = (true, Some("taken".into())),
             "claim" => {
-                self.admins = vec![MY_CHAIN];
-                self.rows.extend([row()]);
+                row();
+                (self.admins, self.of, self.keys) = (vec![MY_CHAIN], q["of"].clone(), vec![q["key"].clone()]);
             }
-            "put" => self.rows.extend([row()]),
-            "remove" => drop(self.rows.remove(&key(&q["key"]).unwrap())),
+            "put" => row(),
+            "remove" => {
+                self.owed |= self.rows.remove(q["id"].as_str().unwrap()).is_some();
+                self.next(&q["key"]);
+            }
+            "renew" => self.next(&q["key"]),
             "admins" => self.admins = q["admins"].as_array().unwrap().iter().map(|a| key(a).unwrap()).collect(),
             op => panic!("{op}"),
         }
-        json!({})
+    }
+
+    fn next(&mut self, k: &Json) {
+        if self.owed && k["epoch"] == self.keys.len() {
+            self.keys.push(k.clone());
+            self.owed = false;
+        }
     }
 }
 
 /// A hub's side of one space.
 struct Side {
+    me: Key,
     chain: Arc<Mutex<Fake>>,
     link: Link,
     access: Access,
@@ -103,21 +108,30 @@ struct Side {
 }
 
 impl Side {
-    fn new(access: Access) -> Self {
-        let chain = Arc::new(Mutex::new(Fake::default()));
-        let of = Arc::clone(&chain);
-        let link = Link::new(Box::new(move |q| Ok(of.lock().unwrap().call(q)))).unwrap();
-        Side { chain, link, access, tries: 0 }
+    fn on(chain: &Arc<Mutex<Fake>>, me: Key, access: Access) -> Self {
+        let of = Arc::clone(chain);
+        let following = Mutex::new(None);
+        let call = move |q: &Json| Ok(of.lock().unwrap().call([100 + me[0]; 32], &mut following.lock().unwrap(), q));
+        Side { me, chain: Arc::clone(chain), link: Link::new(Box::new(call)).unwrap(), access, tries: 0 }
+    }
+
+    fn new() -> Self {
+        Self::on(&Arc::default(), ME, Access::found(CHANNEL, &ME, MY_CHAIN, "ann", FIRST))
     }
 
     /// One that has claimed a channel, with someone besides itself on the list.
     fn settled() -> Self {
-        let mut s = Self::new(mine().publish([9; 32], &ME, MY_CHAIN).unwrap());
-        s.change(Change::Put([2; 32], member("bob", Role::Editor, 2)));
+        let mut s = Self::new();
+        s.change(Change::Put(BOB, member("bob", Role::Editor, 2)));
         s.steps(5);
         assert_eq!(s.anchor().pending, []);
         s.chain.lock().unwrap().asked.clear();
         s
+    }
+
+    /// Another, who was invited to the same space.
+    fn invited(&self, me: Key) -> Self {
+        Self::on(&self.chain, me, Access::follow(CHANNEL, &me))
     }
 
     fn anchor(&self) -> &Anchor {
@@ -125,15 +139,24 @@ impl Side {
     }
 
     fn change(&mut self, c: Change) {
-        self.access = self.access.changed(&ME, c).unwrap();
+        self.access = self.access.changed(&self.me, c).unwrap();
     }
 
     fn steps(&mut self, n: usize) {
         for _ in 0..n {
             let a = self.anchor().clone();
-            let seen = self.link.step("lab", &a, &ME, &mut self.tries).unwrap();
-            self.access = self.access.saw(&a.channel, seen, &ME);
+            let seen = self.link.step(SPACE, &a, &self.me, &mut self.tries).unwrap();
+            self.access = self.access.saw(&a.channel, seen, &self.me);
         }
+    }
+
+    /// The key in force, as another hub would hand it over.
+    fn hands(&self, to: &mut Side) -> bool {
+        let (epoch, secret) = self.anchor().key().unwrap();
+        let given = to.access.given(epoch, &secret, &to.me);
+        let right = given.is_some();
+        to.access = given.unwrap_or_else(|| to.access.clone());
+        right
     }
 
     fn asked(&self) -> Vec<String> {
@@ -145,58 +168,122 @@ fn member(name: &str, role: Role, who: u8) -> Member {
     Member { name: name.into(), role, chain: Some([100 + who; 32]) }
 }
 
-fn mine() -> Access {
-    Access::open().guard(&ME, true, "ann").unwrap()
-}
-
 #[test]
-fn a_list_goes_to_a_channel_and_is_in_force_meanwhile() {
-    let mut s = Side::new(mine().publish([9; 32], &ME, MY_CHAIN).unwrap());
-    s.change(Change::Put([2; 32], member("bob", Role::Admin, 2)));
+fn a_list_goes_to_its_channel_and_is_in_force_meanwhile() {
+    let mut s = Side::new();
+    s.change(Change::Put(BOB, member("bob", Role::Admin, 2)));
     let all = s.access.members().cloned();
     assert_eq!(all.as_ref().unwrap().len(), 2);
     s.chain.lock().unwrap().slow = true;
     s.steps(3);
     assert_eq!((s.access.members(), s.anchor().claimed, s.anchor().settled), (all.as_ref(), false, false));
+    assert_eq!(s.anchor().key(), Some((0, FIRST)), "its key is good from the start");
     assert_eq!(s.asked(), ["claim"], "asked for once");
 
     // It went through at last.
     {
         let mut c = s.chain.lock().unwrap();
-        (c.slow, c.waiting) = (false, 0);
-        c.admins = vec![MY_CHAIN];
-        c.rows.insert(ME, Member { name: "ann".into(), role: Role::Admin, chain: Some(MY_CHAIN) });
+        c.slow = false;
+        let q = c.late.take().unwrap();
+        c.carry_out(&q);
     }
     s.steps(4);
     assert_eq!((s.access.members(), s.anchor().claimed, s.anchor().settled), (all.as_ref(), true, true));
     assert_eq!((s.anchor().pending.len(), s.asked()), (0, vec!["put".into(), "admins".into()]));
-    assert_eq!(s.anchor().listed, all.unwrap());
+    assert_eq!((&s.anchor().listed, s.anchor().key()), (&all.unwrap(), Some((0, FIRST))));
     s.steps(3);
     assert!(s.asked().is_empty(), "nothing more to ask");
 }
 
 #[test]
-fn a_channel_someone_else_got_first_is_given_up_for_another() {
-    let mut s = Side::new(mine().publish([9; 32], &ME, MY_CHAIN).unwrap());
+fn a_channel_someone_else_got_first_is_not_asked_for_again() {
+    let mut s = Side::new();
     s.chain.lock().unwrap().lose = true;
     s.steps(5);
-    assert_ne!(s.anchor().channel, [9; 32]);
-    assert_eq!(s.chain.lock().unwrap().following, Some(s.anchor().channel));
-    assert!(s.anchor().claimed && s.anchor().settled && s.anchor().pending.is_empty());
+    assert_eq!((s.anchor().claimed, s.anchor().problem.as_deref()), (false, Some("taken")));
+    assert_eq!(s.asked(), ["claim"]);
 }
 
 #[test]
 fn an_admin_is_no_longer_one_before_their_row_goes() {
     let mut s = Side::settled();
-    s.change(Change::Put([2; 32], member("bob", Role::Admin, 2)));
+    s.change(Change::Put(BOB, member("bob", Role::Admin, 2)));
     s.steps(2);
     assert_eq!((s.anchor().pending.len(), s.asked()), (0, vec!["admins".into()]));
-    s.change(Change::Remove([2; 32]));
-    assert_eq!(s.access.role(&[2; 32]), None, "at once here");
-    s.steps(3);
+    s.change(Change::Remove(BOB));
+    assert_eq!(s.access.role(&BOB), None, "at once here");
+    s.steps(4);
     assert_eq!(s.asked(), ["admins", "remove"]);
     assert_eq!(s.chain.lock().unwrap().admins, [MY_CHAIN]);
     assert_eq!((s.anchor().pending.len(), s.anchor().listed.len()), (0, 1));
+}
+
+#[test]
+fn whoever_is_removed_lacks_the_key_that_comes_after() {
+    let mut s = Side::settled();
+    s.change(Change::Put([3; 32], member("cat", Role::Reader, 3)));
+    s.steps(2);
+    let (mut bob, mut cat) = (s.invited(BOB), s.invited([3; 32]));
+    for other in [&mut bob, &mut cat] {
+        other.steps(2);
+        assert!(other.access.locked() && other.anchor().on_list, "on the list, and yet without the key");
+        assert!(!other.access.may_edit() && other.anchor().cipher().is_none());
+        assert!(other.access.given(0, &[5; 32], &other.me).is_none(), "not any key will do");
+        assert!(s.hands(other));
+        other.steps(1);
+        assert_eq!(other.access.members(), s.access.members());
+    }
+    assert!(bob.access.may_edit() && !cat.access.may_edit(), "a reader only reads");
+    assert!(!s.access.takes_from(Some(&cat.me)) && s.access.takes_from(Some(&BOB)));
+
+    s.change(Change::Remove(BOB));
+    s.steps(1);
+    let next = s.anchor().next;
+    assert!(next.is_some() && s.asked() == ["put"], "kept before anyone is told");
+    s.steps(2);
+    assert_eq!((s.anchor().key(), s.anchor().next), (next, None));
+    for other in [&mut bob, &mut cat] {
+        other.steps(1);
+        assert!(other.access.locked());
+    }
+    assert!(!bob.anchor().on_list && !bob.access.may_edit() && bob.access.members().unwrap().is_empty());
+    assert!(s.hands(&mut cat));
+    cat.steps(1);
+    assert_eq!(cat.access.members(), s.access.members());
+
+    // Someone new reads what was written under the first key too.
+    s.change(Change::Put([4; 32], member("dan", Role::Editor, 4)));
+    s.steps(2);
+    let mut dan = s.invited([4; 32]);
+    dan.steps(2);
+    assert!(s.hands(&mut dan));
+    dan.steps(1);
+    assert_eq!((dan.access.members(), &dan.anchor().keys), (s.access.members(), &s.anchor().keys));
+    assert_eq!(dan.anchor().keys.len(), 2);
+}
+
+#[test]
+fn a_removal_that_crossed_another_gets_a_key_of_its_own() {
+    let mut s = Side::settled();
+    s.chain.lock().unwrap().owed = true;
+    s.steps(4);
+    assert_eq!((s.asked(), s.anchor().keys.len()), (vec!["renew".into()], 2));
+    // Not for those who are no admins to see to.
+    s.chain.lock().unwrap().owed = true;
+    let mut bob = s.invited(BOB);
+    bob.steps(2);
+    assert!(s.hands(&mut bob));
+    bob.steps(3);
+    assert!(s.asked().is_empty());
+}
+
+#[test]
+fn a_list_made_for_another_space_is_refused() {
+    let s = Side::settled();
+    s.chain.lock().unwrap().of = "0202020202020202".into();
+    let mut bob = s.invited(BOB);
+    bob.steps(3);
+    assert!(bob.anchor().problem.is_some() && bob.anchor().top.is_none() && bob.access.locked());
 }
 
 #[test]
@@ -218,30 +305,11 @@ fn a_refused_change_is_undone_here_and_said() {
 fn a_change_that_never_holds_is_given_up() {
     let mut s = Side::settled();
     s.chain.lock().unwrap().undo = true;
-    s.change(Change::Remove([2; 32]));
-    s.steps(20);
+    s.change(Change::Remove(BOB));
+    s.steps(25);
     assert_eq!(s.asked().len(), usize::from(TRIES));
-    assert_eq!((s.access.role(&[2; 32]), s.anchor().pending.len()), (Some(Role::Editor), 0));
+    assert_eq!((s.access.role(&BOB), s.anchor().pending.len()), (Some(Role::Editor), 0));
     assert!(s.anchor().refused.is_some());
-}
-
-#[test]
-fn an_invited_reader_goes_by_the_chain_alone() {
-    let s = Side::settled();
-    let eve: Key = [5; 32];
-    let a = Access::open().follow([9; 32], &eve).unwrap();
-    assert!(a.guarded() && !a.may_edit() && !a.takes_from(Some(&ME)), "nobody edits until the list is read");
-    assert!(a.follow([8; 32], &eve).is_err(), "not another's list");
-    let mut tries = 0;
-    s.link.leave("lab");
-    let mut a = a;
-    for _ in 0..2 {
-        let seen = s.link.step("lab", a.anchor().unwrap(), &eve, &mut tries).unwrap();
-        a = a.saw(&[9; 32], seen, &eve);
-    }
-    assert!(!a.may_edit() && a.takes_from(Some(&ME)) && a.takes_from(Some(&[2; 32])));
-    assert!(a.changed(&eve, Change::Remove(ME)).is_err());
-    assert!(s.asked().is_empty());
 }
 
 #[test]
@@ -250,8 +318,10 @@ fn it_is_all_kept() {
     std::fs::create_dir_all(&dir).unwrap();
     let mut s = Side::settled();
     s.change(Change::Put([3; 32], member("dan", Role::Admin, 3)));
-    s.change(Change::Remove([2; 32]));
-    for a in [s.access, mine().publish([9; 32], &ME, MY_CHAIN).unwrap()] {
+    s.change(Change::Remove(BOB));
+    s.steps(3);
+    let new = Side::new().access;
+    for a in [s.access, new] {
         a.save(&dir, "lab").unwrap();
         assert_eq!(Access::load(&dir, "lab", &ME).unwrap(), a);
     }
@@ -261,12 +331,9 @@ fn it_is_all_kept() {
 #[test]
 fn half_a_key_will_not_do_on_the_chain() {
     let bob = Member { chain: None, ..member("bob", Role::Editor, 2) };
-    let alone = mine().changed(&ME, Change::Put([2; 32], bob.clone())).unwrap();
-    assert!(alone.publish([9; 32], &ME, MY_CHAIN).is_err());
     let s = Side::settled();
     assert!(s.access.changed(&ME, Change::Put([3; 32], bob.clone())).is_err());
     // One that is on the list already keeps the other half.
-    let renamed = s.access.changed(&ME, Change::Put([2; 32], Member { name: "rob".into(), ..bob })).unwrap();
-    assert_eq!(renamed.members().unwrap()[&[2; 32]], member("rob", Role::Editor, 2));
-    assert!(s.access.guard(&ME, false, "").is_err(), "it stays on the chain");
+    let renamed = s.access.changed(&ME, Change::Put(BOB, Member { name: "rob".into(), ..bob })).unwrap();
+    assert_eq!(renamed.members().unwrap()[&BOB], member("rob", Role::Editor, 2));
 }

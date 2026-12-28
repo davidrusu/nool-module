@@ -199,6 +199,12 @@ impl Undo {
         self.group = on.then_some(false);
     }
 
+    /// Whether steps go together, as it was, and from now on is `on`: an agent's steps are none of
+    /// those a person is making.
+    pub(crate) fn swap_group(&mut self, on: Option<bool>) -> Option<bool> {
+        std::mem::replace(&mut self.group, on)
+    }
+
     pub(crate) fn placed(&mut self, obj: Id, was: Option<Id>, now: Id) {
         if self.open.is_some() {
             reg(&mut self.writes.places, Reg { key: obj, was, now });

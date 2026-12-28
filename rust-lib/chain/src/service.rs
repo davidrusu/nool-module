@@ -16,7 +16,7 @@ use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
 use tokio::task::JoinHandle;
 use tokio::time::{sleep, timeout};
 
-use crate::{Config, Error, Key, Member, Space, View, chain_key};
+use crate::{Config, Epoch, Error, Key, Row, Space, View, chain_key};
 
 pub struct Service {
     /// Until it is dropped.
@@ -63,10 +63,13 @@ struct State {
 }
 
 enum Job {
-    /// Claims the channel, with this member the first on its list.
-    Claim(Member),
-    Put(Member),
-    Remove(Key),
+    /// Claims the channel for a space, with its first key and the first on its list.
+    Claim(Vec<u8>, Epoch, Row),
+    Put(Row),
+    /// Takes someone off the list; the next key comes with it.
+    Remove(Key, Epoch),
+    /// The next key, by itself.
+    Renew(Epoch),
     Admins(Vec<Key>),
 }
 
@@ -114,7 +117,7 @@ impl Service {
                 return Ok(json!({}));
             }
             "claim" => {
-                let first = member(&q["member"])?;
+                let job = Job::Claim(bytes(&q["of"])?, epoch(&q["key"])?, row(&q["row"])?);
                 let channel = if q["channel"].is_null() {
                     rand::random()
                 } else {
@@ -123,7 +126,7 @@ impl Service {
                 self.follow(space, channel);
                 send(
                     lock(&self.spaces).get(space).ok_or("not following that space")?,
-                    Job::Claim(first),
+                    job,
                 )?;
                 return Ok(json!({ "channel": hex(&channel) }));
             }
@@ -135,8 +138,9 @@ impl Service {
                 let spaces = lock(&self.spaces);
                 return Ok(spaces.get(space).map_or(Json::Null, |f| tell(&lock(&f.state))));
             }
-            "put" => Job::Put(member(&q["member"])?),
-            "remove" => Job::Remove(key(&q["key"])?),
+            "put" => Job::Put(row(&q["row"])?),
+            "remove" => Job::Remove(key(&q["id"])?, epoch(&q["key"])?),
+            "renew" => Job::Renew(epoch(&q["key"])?),
             "admins" => {
                 let keys = q["admins"].as_array().ok_or("no `admins`")?;
                 Job::Admins(keys.iter().map(key).collect::<Result<_, _>>()?)
@@ -159,12 +163,14 @@ fn send(f: &Followed, job: Job) -> Result<(), String> {
 
 fn tell(s: &State) -> Json {
     let view = s.view.as_ref().map(|v| {
-        let members = v.members.iter().map(|m| {
-            json!({ "key": hex(&m.key), "chain": hex(&m.chain), "name": m.name, "admin": v.admins.contains(&m.chain) })
-        });
+        let rows = v.members.iter().map(|m| json!({ "id": hex(&m.id), "epoch": m.epoch, "sealed": hex(&m.sealed) }));
+        let keys = v.keys.iter().map(|k| json!({ "epoch": k.epoch, "hash": hex(&k.hash), "before": hex(&k.before) }));
         json!({
-            "admins": v.admins.iter().map(hex).collect::<Vec<_>>(),
-            "members": members.collect::<Vec<_>>(),
+            "admins": v.admins.iter().map(|a| hex(a)).collect::<Vec<_>>(),
+            "of": hex(&v.space),
+            "rows": rows.collect::<Vec<_>>(),
+            "keys": keys.collect::<Vec<_>>(),
+            "owed": v.owed,
             "settled": v.settled,
         })
     });
@@ -187,7 +193,7 @@ async fn run(config: Config, channel: Key, state: Arc<Mutex<State>>, mut todo: U
             job = todo.try_recv().ok();
         }
         let done = async {
-            if let Some(Job::Claim(first)) = &job {
+            if let Some(Job::Claim(of, first, row)) = &job {
                 // Cut short before, it may be ours already.
                 let me = chain_key(&config.seed);
                 match config.admins(channel).await? {
@@ -196,7 +202,7 @@ async fn run(config: Config, channel: Key, state: Arc<Mutex<State>>, mut todo: U
                     Some(_) => return Err(Error::Taken),
                 }
                 let s = open(&config, channel).await?;
-                s.put(first).await?;
+                s.found(of, first, row).await?;
                 space = Some(s);
                 return Ok(());
             }
@@ -208,9 +214,10 @@ async fn run(config: Config, channel: Key, state: Arc<Mutex<State>>, mut todo: U
             };
             match &job {
                 Some(Job::Put(m)) => s.put(m).await,
-                Some(Job::Remove(k)) => s.remove(k).await,
+                Some(Job::Remove(id, key)) => s.remove(id, key).await,
+                Some(Job::Renew(key)) => s.renew(key).await,
                 Some(Job::Admins(keys)) => s.set_admins(keys).await,
-                Some(Job::Claim(_)) | None => Ok(()),
+                Some(Job::Claim(..)) | None => Ok(()),
             }
         };
         let mut done: Result<(), Error> = done.await;
@@ -255,34 +262,31 @@ async fn open(config: &Config, channel: Key) -> Result<Space, Error> {
         .unwrap_or(Err(Error::Slow))
 }
 
-fn hex(k: &Key) -> String {
-    k.iter().map(|b| format!("{b:02x}")).collect()
+fn hex(b: &[u8]) -> String {
+    b.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn bytes(v: &Json) -> Result<Vec<u8>, String> {
+    let s = v.as_str().filter(|s| s.is_ascii() && s.len().is_multiple_of(2) && s.len() <= 1024).ok_or("not bytes")?;
+    (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).map_err(|_| "not bytes".into())).collect()
 }
 
 fn key(v: &Json) -> Result<Key, String> {
-    let s = v
-        .as_str()
-        .filter(|s| s.len() == 64 && s.is_ascii())
-        .ok_or("not a key")?;
-    let mut k = [0; 32];
-    for (i, b) in k.iter_mut().enumerate() {
-        *b = u8::from_str_radix(&s[2 * i..2 * i + 2], 16).map_err(|_| "not a key")?;
-    }
-    Ok(k)
+    bytes(v).ok().and_then(|b| b.try_into().ok()).ok_or_else(|| "not a key".into())
 }
 
 pub(crate) fn key_of(hex: &str) -> Option<Key> {
     key(&hex.into()).ok()
 }
 
-fn member(v: &Json) -> Result<Member, String> {
-    let name = v["name"]
-        .as_str()
-        .filter(|n| n.len() <= 64)
-        .ok_or("no name, or one too long")?;
-    Ok(Member {
-        key: key(&v["key"])?,
-        chain: key(&v["chain"])?,
-        name: name.into(),
-    })
+fn number(v: &Json) -> Result<u32, String> {
+    v.as_u64().and_then(|n| n.try_into().ok()).ok_or_else(|| "no epoch".into())
+}
+
+fn row(v: &Json) -> Result<Row, String> {
+    Ok(Row { id: key(&v["id"])?, epoch: number(&v["epoch"])?, sealed: bytes(&v["sealed"])? })
+}
+
+fn epoch(v: &Json) -> Result<Epoch, String> {
+    Ok(Epoch { epoch: number(&v["epoch"])?, hash: key(&v["hash"])?, before: bytes(&v["before"])? })
 }

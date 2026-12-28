@@ -1010,6 +1010,9 @@ pub(crate) struct Source {
     pub limit: u32,
 }
 
+/// The seconds a block has to run, unless it says another number.
+pub(crate) const LIMIT: u32 = 3;
+
 /// The blocks of a page, in order.
 pub(crate) fn source(web: &HashWeb, page: &Id) -> Vec<Source> {
     let shown = body_origin_of(web, page).map(|body| layout(web, &body)).unwrap_or_default();
@@ -1017,7 +1020,7 @@ pub(crate) fn source(web: &HashWeb, page: &Id) -> Vec<Source> {
     let source = |c: &Shown| {
         let obj = object_id(KIND_SEQ, &c.origin);
         let limit = kv.and_then(|kv| own_kind(web, kv, &c.origin)?.strip_prefix("typst:")?.parse().ok());
-        Source { obj, text: text_of(web, &obj), limit: limit.unwrap_or(3).clamp(1, 60) }
+        Source { obj, text: text_of(web, &obj), limit: limit.unwrap_or(LIMIT).clamp(1, 60) }
     };
     leaves_of(&shown).into_iter().map(source).collect()
 }
@@ -1174,6 +1177,24 @@ fn outline_leaf(web: &HashWeb, kv: &HashKv, origin: &Id) -> Vec<t::KbOutlineLine
         }));
     }
     out
+}
+
+/// The heading that a block of Typst is, and its level.
+pub(crate) fn heading_of(text: &str) -> Option<(usize, String)> {
+    if !text.lines().any(|l| l.trim_start().starts_with('=')) {
+        return None; // most are none, and to parse them all takes a while
+    }
+    nool_typeset::says(text).into_iter().find_map(|s| if let Says::Heading(level, s) = s { Some((level, s)) } else { None })
+}
+
+/// The headings of every Typst document of the space, but for its formatting.
+pub(crate) fn headings(web: &HashWeb) -> Vec<t::KbHeading> {
+    let of = |page: Id| {
+        source(web, &page).into_iter().filter_map(move |b| {
+            Some(t::KbHeading { page: wire_id(&page), block: wire_id(&b.obj), text: heading_of(&b.text)?.1 })
+        })
+    };
+    tree_walk(web).iter().map(|n| n.obj).filter(|p| page_kind(web, p).as_deref() == Some(TYPST)).flat_map(of).collect()
 }
 
 fn outline_typst(kv: &HashKv, text: &str) -> Vec<t::KbOutlineLine> {

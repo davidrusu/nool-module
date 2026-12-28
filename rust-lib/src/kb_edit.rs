@@ -849,36 +849,41 @@ pub(crate) fn make_region(sp: &mut SpaceState, page: &Id, block: &Id, kind: &str
 /// Stores `image` (a Bytes value the caller sized against the frame cap) and embeds it as its
 /// own block. A Typst document takes any file that is text too, as something to compute with.
 pub(crate) fn insert_image(sp: &mut SpaceState, page: &Id, block: &Id, image: &Value, name: &str) -> HubResult<Id> {
-    insert_file(sp, page, block, image, name).map(|(artifact, _)| artifact)
-}
-
-/// As `insert_image`: the artifact, and the block that has it.
-pub(crate) fn insert_file(sp: &mut SpaceState, page: &Id, block: &Id, image: &Value, name: &str) -> HubResult<(Id, Id)> {
-    let Value::Bytes(bytes) = image else {
-        return Err(HubError::invalid("an image is bytes"));
-    };
     let typst = kb::page_kind(&sp.web, page).is_some_and(|k| k == kb::TYPST || k == kb::FORMATTING);
-    let kind = match kb::sniff_image(bytes) {
-        Some(kind) => kind.trim_start_matches("image/").to_string(),
-        None if typst && std::str::from_utf8(bytes).is_ok() => kind_of(name),
-        None => return Err(HubError::invalid("not a PNG, JPEG, GIF or WebP image")),
-    };
+    if !typst && !matches!(image, Value::Bytes(b) if kb::sniff_image(b).is_some()) {
+        return Err(HubError::invalid("not a PNG, JPEG, GIF or WebP image"));
+    }
     let v = view(sp, page)?;
     let cur = v.leaves[v.leaf_index(block)?].clone();
+    let usual = if typst { Some(keep_file(sp, page, image, name)?.1) } else { None };
     let artifact = sp.provide_value(image);
     let target = if len(sp, block)? == 0 {
         *block
     } else {
         insert_leaf_after(sp, &cur.parent_obj, Some(cur.atom), random_origin()?)?
     };
-    if typst {
-        let file = file_name(name, &kind, &artifact);
-        put_ref(sp, page, &format!("{}{file}", kb::FILE), artifact)?;
-        insert_text(sp, &target, 0, &use_of(&file, &kind))?;
-    } else {
-        insert_ref(sp, &target, 0, artifact)?;
+    match usual {
+        Some(text) => insert_text(sp, &target, 0, &text)?,
+        None => { insert_ref(sp, &target, 0, artifact)?; }
     }
-    Ok((artifact, target))
+    Ok(artifact)
+}
+
+/// Keeps a file for a Typst page: the name it has there, and how a document uses it.
+pub(crate) fn keep_file(sp: &mut SpaceState, page: &Id, file: &Value, name: &str) -> HubResult<(String, String)> {
+    let Value::Bytes(bytes) = file else {
+        return Err(HubError::invalid("a file is bytes"));
+    };
+    let kind = match kb::sniff_image(bytes) {
+        Some(kind) => kind.trim_start_matches("image/").to_string(),
+        None if std::str::from_utf8(bytes).is_ok() => kind_of(name),
+        None => return Err(HubError::invalid("neither text nor a PNG, JPEG, GIF or WebP picture")),
+    };
+    let artifact = sp.provide_value(file);
+    let file = file_name(name, &kind, &artifact);
+    put_ref(sp, page, &format!("{}{file}", kb::FILE), artifact)?;
+    let usual = use_of(&file, &kind);
+    Ok((file, usual))
 }
 
 /// What a file is by its name.

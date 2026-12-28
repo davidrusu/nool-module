@@ -1,14 +1,20 @@
-//! Asking to edit a space one may only read.
+//! Asking for what one lacks in a space with an editor list: its key, or to be let in or to edit.
 //!
-//! A request is a sealed frame (access.rs) of someone not on the list: `0xC6 ‖ asked ms:8 ‖
-//! chain key:32 ‖ name`. The seal shows that the key is the asker's; the name is only what they
-//! call themselves. Admins alone take note of one, and an answer holds until the same key asks
-//! anew: the same request, come again, is known by when it was made.
+//! A request is a sealed frame (access.rs): `0xC6 ‖ asked ms:8 ‖ what:1 ‖ chain key:32 ‖ card ‖
+//! name`. The seal shows that the key is the asker's; the name is only what they call themselves.
+//! It goes to the space's door (cipher.rs), which one reaches with no more than the invite.
 //!
-//! No admin need be there: delivery keeps messages, and gives an admin's node those it missed on
-//! the topics it had. That leaves out an admin who had left the space (a topic taken anew gets no
-//! history), one away for longer than the network keeps things, and a send that failed. So it is
-//! said again when Nool starts and when someone arrives, until its sender may edit.
+//! Someone on the list who lacks the key is given it by whoever hears them first, encrypted for
+//! their card (handover.rs): `0xC8 ‖ epoch:4 ‖ whose:32 ‖ parcel`. It is not sealed: the hash of
+//! the key is on the chain. When a key is new, the hub that made it hands it to all whose card it
+//! has heard. Someone who is not on the list is kept for an admin's answer, which holds until the
+//! same key asks anew: the same request, come again, is known by when it was made.
+//!
+//! No one need be there: delivery keeps messages, and gives a node those it missed on the topics it
+//! had. That leaves out who had left the space (a topic taken anew gets no history), or was away for
+//! longer than the network keeps things, and a send that failed. So a request to edit is said again
+//! when Nool starts and when someone arrives. One for the key, without which nobody is seen to
+//! arrive, is said again after a while, and that doubles.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -17,24 +23,38 @@ use std::time::{Duration, Instant};
 use serde_json::{Value as Json, json};
 
 use crate::access::{Access, Key, Role, SEAL, SEALED_TAG, write_whole};
+use crate::cipher::Secret;
+use crate::exchange::jitter;
+use crate::handover::{CARD, PARCEL};
 
 const REQUEST_TAG: u8 = 0xC6;
-const HEAD: usize = 1 + 8 + 32;
+const PARCEL_TAG: u8 = 0xC8;
+const HEAD: usize = 1 + 8 + 1 + 32 + CARD;
 pub(crate) const NAME_MAX: usize = 64;
 
 /// How soon at the earliest one is said again.
 const GAP: Duration = Duration::from_secs(120);
+/// For the key: at first, and at most.
+const KEY_GAP: Duration = Duration::from_secs(20);
+const KEY_GAP_MAX: Duration = Duration::from_secs(1800);
+/// Those who have the key wait up to this long, so that one of them answers and not all.
+const ANSWER: Duration = Duration::from_secs(3);
 /// One nobody has answered by then is said no more, nor heard.
 const FOR_MS: u64 = 30 * 24 * 3600 * 1000;
 /// Keys are free: past these, new requests are dropped, and old answers forgotten.
 const MAX_HELD: usize = 100;
 const MAX_ANSWERED: usize = 1000;
+/// Keys that came before the chain told of them.
+const MAX_EARLY: usize = 4;
 
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Request {
     pub name: String,
     pub chain: Key,
     pub asked_ms: u64,
+    /// Whether it is for the key: the asker reads nothing yet.
+    pub key: bool,
+    pub card: Vec<u8>,
 }
 
 /// This hub's own.
@@ -43,6 +63,13 @@ struct Mine {
     sent: Option<Instant>,
     /// Someone came who may be an admin.
     again: bool,
+    gap: Duration,
+}
+
+impl Mine {
+    fn new(request: Request) -> Self {
+        Mine { request, sent: None, again: false, gap: KEY_GAP }
+    }
 }
 
 #[derive(Default)]
@@ -52,6 +79,12 @@ pub(crate) struct Requests {
     held: BTreeMap<Key, Request>,
     /// When the last request answered here was made, by key.
     answered: BTreeMap<Key, u64>,
+    /// Of those on the list, as heard.
+    cards: BTreeMap<Key, Vec<u8>>,
+    /// Who is to be given the key, and when.
+    wanted: BTreeMap<Key, Instant>,
+    /// Keys given to this hub that are not yet known to be right.
+    early: Vec<(u32, Secret)>,
 }
 
 /// Whether a frame off the network may be one, before its seal is looked at.
@@ -64,7 +97,9 @@ fn encode(r: &Request) -> Vec<u8> {
     let mut f = Vec::with_capacity(HEAD + r.name.len());
     f.push(REQUEST_TAG);
     f.extend(r.asked_ms.to_le_bytes());
+    f.push(u8::from(r.key));
     f.extend(r.chain);
+    f.extend(&r.card);
     f.extend(r.name.as_bytes());
     f
 }
@@ -78,7 +113,25 @@ fn decode(frame: &[u8], now_ms: u64) -> Option<Request> {
         return None;
     }
     let name = std::str::from_utf8(&frame[HEAD..]).ok()?;
-    Some(Request { name: tidy(name), chain: frame[9..HEAD].try_into().ok()?, asked_ms })
+    let (chain, card) = (frame[10..42].try_into().ok()?, frame[42..HEAD].to_vec());
+    Some(Request { name: tidy(name), chain, asked_ms, key: frame[9] == 1, card })
+}
+
+/// What a parcel says beside the key.
+pub(crate) fn purpose(space: &str, epoch: u32) -> Vec<u8> {
+    [&epoch.to_le_bytes()[..], space.as_bytes()].concat()
+}
+
+pub(crate) fn parcel_frame(epoch: u32, to: &Key, parcel: &[u8]) -> Vec<u8> {
+    [&[PARCEL_TAG][..], &epoch.to_le_bytes(), to, parcel].concat()
+}
+
+/// The epoch, whose it is, and the parcel.
+pub(crate) fn parcel_in(frame: &[u8]) -> Option<(u32, Key, &[u8])> {
+    if frame.len() != 1 + 4 + 32 + PARCEL || frame[0] != PARCEL_TAG {
+        return None;
+    }
+    Some((u32::from_le_bytes(frame[1..5].try_into().ok()?), frame[5..37].try_into().ok()?, &frame[37..]))
 }
 
 /// A name fit for a list: one line.
@@ -88,9 +141,8 @@ fn tidy(name: &str) -> String {
 
 impl Requests {
     /// Asks, or asks anew. The caller has seen that there is something to ask for.
-    pub(crate) fn ask(&mut self, name: &str, chain: Key, now_ms: u64) {
-        let request = Request { name: tidy(name), chain, asked_ms: now_ms };
-        self.mine = Some(Mine { request, sent: None, again: false });
+    pub(crate) fn ask(&mut self, request: Request) {
+        self.mine = Some(Mine::new(Request { name: tidy(&request.name), ..request }));
     }
 
     /// When this hub's user asked.
@@ -110,17 +162,31 @@ impl Requests {
         if now_ms.saturating_sub(m.request.asked_ms) > FOR_MS {
             return None;
         }
-        if m.sent.is_some_and(|t| !m.again || now < t + GAP) {
+        let wait = |t: Instant| if m.request.key { now < t + m.gap } else { !m.again || now < t + GAP };
+        if m.sent.is_some_and(wait) {
             return None;
+        }
+        if m.sent.is_some() {
+            m.gap = (m.gap * 2).min(KEY_GAP_MAX);
         }
         (m.sent, m.again) = (Some(now), false);
         Some(encode(&m.request))
     }
 
-    /// Takes note of what `from` asks in `frame`. False: nothing new.
-    pub(crate) fn hear(&mut self, access: &Access, me: &Key, from: Key, frame: &[u8], now_ms: u64) -> bool {
-        let Some(r) = decode(frame, now_ms) else { return false };
-        if access.role(me) != Some(Role::Admin) || access.role(&from).is_some() {
+    /// Takes note of what `from` asks in `frame`. False: nothing new to keep.
+    pub(crate) fn hear(&mut self, access: &Access, me: &Key, from: Key, frame: &[u8], now: Instant, now_ms: u64) -> bool {
+        let Some(r) = decode(frame, now_ms).filter(|_| from != *me) else { return false };
+        let role = access.role(&from);
+        if role.is_some() {
+            if r.key {
+                self.wanted.entry(from).or_insert(now + jitter(ANSWER));
+            }
+            if self.cards.insert(from, r.card.clone()).as_ref() != Some(&r.card) && r.key {
+                return true;
+            }
+        }
+        let answered = role.is_some_and(|role| r.key || role.edits());
+        if access.role(me) != Some(Role::Admin) || answered {
             return false;
         }
         if self.answered.get(&from).is_some_and(|t| r.asked_ms <= *t) {
@@ -133,6 +199,39 @@ impl Requests {
         }
         self.held.insert(from, r);
         true
+    }
+
+    /// Somebody was given the key of the epoch in force.
+    pub(crate) fn given(&mut self, to: &Key) {
+        self.wanted.remove(to);
+    }
+
+    /// Everybody on the list is to be given a key that was made here.
+    pub(crate) fn hand_out(&mut self, now: Instant) {
+        self.wanted.extend(self.cards.keys().map(|k| (*k, now)));
+    }
+
+    /// Whom to give the key by `now`, and their cards.
+    pub(crate) fn parcels(&mut self, access: &Access, now: Instant) -> Vec<(Key, Vec<u8>)> {
+        let due: Vec<Key> = self.wanted.iter().filter(|(_, t)| **t <= now).map(|(k, _)| *k).collect();
+        due.into_iter()
+            .filter_map(|k| {
+                self.wanted.remove(&k);
+                access.role(&k)?;
+                Some((k, self.cards.get(&k)?.clone()))
+            })
+            .collect()
+    }
+
+    pub(crate) fn keep_early(&mut self, epoch: u32, secret: Secret) {
+        self.early.push((epoch, secret));
+        if self.early.len() > MAX_EARLY {
+            self.early.remove(0);
+        }
+    }
+
+    pub(crate) fn early(&self) -> &[(u32, Secret)] {
+        &self.early
     }
 
     /// Those waiting, first come first.
@@ -158,23 +257,40 @@ impl Requests {
     }
 
     /// The list is `access` now: what that answers. Whether anything changed.
-    pub(crate) fn settle(&mut self, access: &Access, me: &Key) -> bool {
-        let mut changed = access.may_edit() && self.mine.take().is_some();
+    pub(crate) fn settle(&mut self, access: &Access, me: &Key, now: Instant) -> bool {
+        if access.locked() {
+            return false; // it cannot be read
+        }
+        let has = |r: &Request| access.may_edit() || r.key && access.role(me).is_some();
+        let mut changed = self.mine.take_if(|m| has(&m.request)).is_some();
+        self.early.clear();
+        if access.guarded() {
+            let cards = self.cards.len();
+            self.cards.retain(|k, _| access.role(k).is_some());
+            changed |= self.cards.len() != cards;
+        }
         // Only an admin has anything to answer.
         if access.role(me) != Some(Role::Admin) {
             changed |= !self.held.is_empty();
             self.held.clear();
             return changed;
         }
-        let listed: Vec<Key> = self.held.keys().filter(|k| access.role(k).is_some()).copied().collect();
+        let listed: Vec<Key> =
+            self.held.iter().filter(|(k, r)| access.role(k).is_some_and(|role| r.key || role.edits())).map(|(k, _)| *k).collect();
         for k in listed {
+            if let Some(r) = self.held.get(&k) {
+                self.cards.insert(k, r.card.clone());
+                if r.key {
+                    self.wanted.insert(k, now);
+                }
+            }
             changed |= self.dismiss(&k);
         }
         changed
     }
 
     /// From the space's file. Nothing here is worth failing a join over: one that does not read
-    /// is no requests, and who still wants to edit says so again.
+    /// is no requests, and who still wants something says so again.
     pub(crate) fn load(dir: &Path, space: &str) -> Self {
         let read = || {
             let file: Json = serde_json::from_slice(&std::fs::read(path(dir, space)).ok()?).ok()?;
@@ -183,24 +299,31 @@ impl Requests {
                 hex::decode_to_slice(v.as_str()?, &mut k).ok()?;
                 Some(k)
             };
+            let card = |v: &Json| hex::decode(v["card"].as_str()?).ok().filter(|c| c.len() == CARD);
             let request = |v: &Json| {
                 Some(Request {
                     name: v["name"].as_str()?.into(),
                     chain: key(&v["chain"])?,
                     asked_ms: v["asked"].as_u64()?,
+                    key: v["wants_key"] == true,
+                    card: card(v)?,
                 })
             };
             Some(Requests {
-                mine: request(&file["mine"]).map(|request| Mine { request, sent: None, again: false }),
+                mine: request(&file["mine"]).map(Mine::new),
                 held: file["held"].as_array()?.iter().map(|v| Some((key(&v["key"])?, request(v)?))).collect::<Option<_>>()?,
                 answered: file["answered"].as_array()?.iter().map(|v| Some((key(&v["key"])?, v["asked"].as_u64()?))).collect::<Option<_>>()?,
+                cards: file["cards"].as_array()?.iter().map(|v| Some((key(&v["key"])?, card(v)?))).collect::<Option<_>>()?,
+                ..Requests::default()
             })
         };
         read().unwrap_or_default()
     }
 
     pub(crate) fn save(&self, dir: &Path, space: &str) -> std::io::Result<()> {
-        let request = |r: &Request| json!({ "name": r.name, "chain": hex::encode(r.chain), "asked": r.asked_ms });
+        let request = |r: &Request| {
+            json!({ "name": r.name, "chain": hex::encode(r.chain), "asked": r.asked_ms, "wants_key": r.key, "card": hex::encode(&r.card) })
+        };
         let file = json!({
             "mine": self.mine.as_ref().map(|m| request(&m.request)),
             "held": self.held.iter().map(|(k, r)| {
@@ -209,6 +332,7 @@ impl Requests {
                 v
             }).collect::<Vec<_>>(),
             "answered": self.answered.iter().map(|(k, t)| json!({ "key": hex::encode(k), "asked": t })).collect::<Vec<_>>(),
+            "cards": self.cards.iter().map(|(k, c)| json!({ "key": hex::encode(k), "card": hex::encode(c) })).collect::<Vec<_>>(),
         });
         write_whole(&path(dir, space), file.to_string().as_bytes(), false)
     }

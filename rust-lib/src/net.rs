@@ -114,8 +114,10 @@ pub(crate) enum NetCmd {
     Flush(String),
     /// Subscribe a space's topics and say hello (when frames flow).
     Join(String),
-    /// Send a space's last presence packets and unsubscribe its topics.
-    Leave(String, Option<Arc<Cipher>>, Vec<Vec<u8>>),
+    /// Put a frame on the topic where a space's key is asked for.
+    Door { space: String, frame: Vec<u8> },
+    /// Send a space's last presence packets and unsubscribe these topics.
+    Leave { space: String, topics: Vec<String>, byes: Option<(Arc<Cipher>, Vec<Vec<u8>>)> },
     /// Subscribe every joined space and say hello in each: the node came up, or unmuted.
     Resync,
     /// The route to delivery with this generation ended.
@@ -255,10 +257,16 @@ impl Worker {
                     self.shared.arrived(&space);
                 }
             }
-            NetCmd::Leave(space, cipher, byes) => {
-                let Some(cipher) = cipher else { return };
-                byes.into_iter().for_each(|p| self.send(&space, &cipher, Stream::Presence, &p));
-                self.unsubscribe(&cipher);
+            NetCmd::Door { space, frame } => {
+                if let Some(door) = self.shared.door(&space) {
+                    self.send(&space, &door, Stream::Frames, &frame);
+                }
+            }
+            NetCmd::Leave { space, topics, byes } => {
+                if let Some((cipher, byes)) = byes {
+                    byes.into_iter().for_each(|p| self.send(&space, &cipher, Stream::Presence, &p));
+                }
+                self.unsubscribe(&topics);
             }
             NetCmd::Resync => {
                 if self.shared.net_active() {
@@ -411,9 +419,9 @@ impl Worker {
     }
 
     fn subscribe(&self, space: &str) {
-        let (Some(link), Some(cipher)) = (&self.link, self.shared.cipher(space)) else { return };
-        for topic in [Stream::Frames, Stream::Presence].map(|s| cipher.topic(s)) {
-            let Some(content_topic) = content_topic(topic) else { continue };
+        let Some(link) = &self.link else { return };
+        for topic in self.shared.topics(space) {
+            let Some(content_topic) = content_topic(&topic) else { continue };
             match link.client.subscribe(&dt::SubscribeRequest { content_topic }) {
                 Ok(dt::SubscribeResponse::Map(_)) => {}
                 Ok(dt::SubscribeResponse::MapFailure(f)) => {
@@ -424,9 +432,9 @@ impl Worker {
         }
     }
 
-    fn unsubscribe(&self, cipher: &Cipher) {
+    fn unsubscribe(&self, topics: &[String]) {
         let Some(link) = &self.link else { return };
-        for topic in [Stream::Frames, Stream::Presence].map(|s| cipher.topic(s)) {
+        for topic in topics {
             let Some(content_topic) = content_topic(topic) else { continue };
             match link.client.unsubscribe(&dt::UnsubscribeRequest { content_topic }) {
                 Ok(dt::UnsubscribeResponse::Map(_)) => {}

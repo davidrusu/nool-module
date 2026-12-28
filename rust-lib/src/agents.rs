@@ -21,8 +21,8 @@ use std::fmt::Write as _;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{Ipv4Addr, TcpListener, TcpStream};
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, mpsc};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -43,19 +43,24 @@ use crate::seen::{self, Version};
 use crate::space::SpaceState;
 use crate::undo::{self, Kind, Scope};
 
+mod boards;
+mod edit;
+mod links;
 mod more;
 use more::{by, difference};
 
 /// What one call may say.
 const MAX_CALL: u64 = 8 << 20;
 /// So many calls at once.
-const MAX_CALLS: usize = 32;
+const MAX_CALLS: usize = 64;
 /// How long an agent is seen where it last was.
 const STAYS: Duration = Duration::from_secs(60);
 /// How long the process that sets its pages is kept for the next.
 const IDLE: Duration = Duration::from_secs(120);
 /// How long a page may take to be set.
 const SET: Duration = Duration::from_secs(40);
+/// How long a picture may take to be stored.
+const STORED: Duration = Duration::from_secs(300);
 /// Others are done when nothing has changed for so long.
 const DONE: Duration = Duration::from_millis(2000);
 /// The longest it waits for something new, in seconds.
@@ -67,12 +72,14 @@ const FOUND: usize = 40;
 const SHORT: usize = 8;
 
 /// Cursors kept in a space: so many, with so many bytes of text.
-const CURSORS: usize = 256;
+const CURSORS: usize = 1000;
 const CURSORS_TEXT: usize = 16 << 20;
 /// Checkpoints kept in a space: of so many objects in all.
 const POINTS: usize = 500_000;
 /// How much of a block is told when it is new.
 const GIST: usize = 200;
+/// As many blocks of a new page are told of among what is new.
+const BEGINS: usize = 4;
 
 /// The width of the text, in points: what it is in Nool.
 const WIDTH: f64 = 540.0;
@@ -80,6 +87,9 @@ const WIDTH: f64 = 540.0;
 const SCALE: f32 = 1.6;
 const HIGH: u32 = 1200;
 const SHEETS: usize = 4;
+
+/// A picture as it goes on a page, or why there is none.
+type Made = Result<Vec<u8>, String>;
 
 /// What agents may do in a space; each has what is before it too.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
@@ -111,6 +121,9 @@ pub(crate) struct Agents {
     open: Mutex<Option<Door>>,
     known: Mutex<HashMap<String, Agent>>,
     calls: AtomicUsize,
+    /// Pictures that are being made ready, by the number of each, and who waits for it.
+    pictures: Mutex<HashMap<u64, mpsc::Sender<Made>>>,
+    asked: AtomicU64,
     /// The page set last, by a process of its own: the one the user looks at is left alone.
     set: Mutex<Option<(Id, Page, Instant)>>,
 }
@@ -144,6 +157,8 @@ struct Seen {
     title: String,
     kind: Option<String>,
     blocks: Vec<(Id, String)>,
+    /// How many seconds a block has to run, of those for which it was said.
+    limits: Vec<(Id, u32)>,
     threads: Vec<Thread>,
 }
 
@@ -268,6 +283,28 @@ impl Agents {
         Ok(())
     }
 
+    /// The picture at `path` as it goes on a page: without what a camera wrote into it, and a large
+    /// one as a small one that says where the large one is stored. The view does that (`t::AgentsPictureEvent`).
+    fn picture(&self, shared: &Shared, path: &str) -> HubResult<Vec<u8>> {
+        let (tell, told) = mpsc::channel();
+        let id = self.asked.fetch_add(1, Ordering::Relaxed);
+        lock(&self.pictures).insert(id, tell);
+        shared.want_picture(id, path);
+        let made = told.recv_timeout(STORED);
+        lock(&self.pictures).remove(&id);
+        match made {
+            Ok(Ok(bytes)) => Ok(bytes),
+            Ok(Err(why)) => Err(HubError::failed(format!("the picture is not on the page: {why}. One of up to 120 KB needs no storage"))),
+            Err(_) => Err(HubError::failed("the picture is not on the page: Nool did not get it ready in time")),
+        }
+    }
+
+    pub(crate) fn picture_made(&self, id: u64, made: Made) {
+        if let Some(waits) = lock(&self.pictures).remove(&id) {
+            waits.send(made).ok();
+        }
+    }
+
     pub(crate) fn shut_out(&self) -> std::io::Result<()> {
         self.close();
         std::fs::remove_file(self.file("door")?)
@@ -305,11 +342,15 @@ impl Agents {
 }
 
 impl Agent {
+    fn sid(&self) -> String {
+        format!("agent-{:x}", self.n)
+    }
+
     /// Where it is, as a UI says it.
     fn state(&self) -> Option<(String, String)> {
         let Place { space, page, at } = self.place.as_ref()?;
         let (block, caret) = at.as_ref().map_or_else(Default::default, |(b, c)| (hex::encode(b.0), c.as_str()));
-        let state = json!({ "sid": format!("agent-{:x}", self.n), "name": self.name, "color": "#d8a03d", "page": hex::encode(page.0), "block": block, "caret": caret });
+        let state = json!({ "sid": self.sid(), "name": self.name, "color": "#d8a03d", "page": hex::encode(page.0), "block": block, "caret": caret });
         Some((space.clone(), state.to_string()))
     }
 }
@@ -349,6 +390,9 @@ fn answer(shared: &Shared, stream: &TcpStream, key: &str) -> std::io::Result<()>
     if blake3::hash(call["key"].as_str().unwrap_or_default().as_bytes()) != blake3::hash(key.as_bytes()) {
         return Ok(());
     }
+    if call["tool"] == "stay" {
+        return stay(shared, stream, &call["agent"]["id"]);
+    }
     let done = Call::new(shared, &call).and_then(|c| c.run(call["tool"].as_str().unwrap_or_default()));
     let out = match done {
         Ok(content) => json!({ "content": content }),
@@ -358,12 +402,30 @@ fn answer(shared: &Shared, stream: &TcpStream, key: &str) -> std::io::Result<()>
     stream.write_all(out.to_string().as_bytes())
 }
 
+/// An agent's program holds this open as long as it runs: when it ends, the agent is gone too.
+fn stay(shared: &Shared, mut stream: &TcpStream, agent: &Json) -> std::io::Result<()> {
+    stream.set_read_timeout(Some(Duration::from_millis(250)))?;
+    while shared.agents.let_in() {
+        match stream.read(&mut [0; 16]) {
+            Ok(0) => break,
+            Err(e) if !matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => break,
+            _ => {}
+        }
+    }
+    let gone = agent.as_str().and_then(|id| lock(&shared.agents.known).get_mut(id).and_then(|a| Some((a.place.take()?.space, a.sid()))));
+    if let Some((space, sid)) = gone {
+        shared.lock().presence.entry(space).or_default().gone(&sid);
+    }
+    Ok(())
+}
+
 // --- the tools -----------------------------------------------------------------------------------
 
 /// The tools, what each did, as the user is told it, and what an agent must be let do for it.
-const TOOLS: [(&str, &str, May); 25] = [
+const TOOLS: [(&str, &str, May); 26] = [
     ("list_spaces", "looked at the spaces", May::Nothing),
     ("list_pages", "looked at the pages", May::Read),
+    ("read_board", "looked at", May::Read),
     ("search", "searched", May::Read),
     ("read_page", "read", May::Read),
     ("view_page", "looked at", May::Read),
@@ -377,16 +439,16 @@ const TOOLS: [(&str, &str, May); 25] = [
     ("comment", "commented on", May::Comment),
     ("reply", "replied on", May::Comment),
     ("create_page", "made", May::Edit),
-    ("add_blocks", "wrote on", May::Edit),
+    ("edit", "wrote on", May::Edit),
     ("add_file", "put a file on", May::Edit),
-    ("edit_block", "wrote on", May::Edit),
-    ("move_blocks", "moved blocks of", May::Edit),
-    ("delete_blocks", "deleted from", May::Edit),
     ("rename_page", "renamed", May::Edit),
     ("move_page", "moved", May::Edit),
+    ("arrange_board", "arranged", May::Edit),
     ("delete_page", "put in the trash", May::Edit),
     ("restore_page", "put back", May::Edit),
     ("undo", "undid something on", May::Edit),
+    ("redo", "did something again on", May::Edit),
+    ("mark_ready", "marked ready", May::Edit),
 ];
 /// Those that are at no page.
 const ANYWHERE: [&str; 6] = ["list_spaces", "list_pages", "search", "list_comments", "list_trash", "whats_new"];
@@ -442,8 +504,10 @@ fn read(sp: &SpaceState, page: &Id) -> HubResult<Seen> {
     let web = &sp.web;
     let kv = web.kv(page).ok_or_else(|| HubError::not_found("no such page"))?;
     let title = kb::strings_of(web, kv, "title").into_iter().next().unwrap_or_default();
-    let blocks = kb::source(web, page).into_iter().map(|b| (b.obj, b.text)).collect();
-    Ok(Seen { title, kind: kb::page_kind(web, page), threads: threads_of(sp, page)?, blocks })
+    let source = kb::source(web, page);
+    let limits = source.iter().filter(|b| b.limit != kb::LIMIT).map(|b| (b.obj, b.limit)).collect();
+    let blocks = source.into_iter().map(|b| (b.obj, b.text)).collect();
+    Ok(Seen { title, kind: kb::page_kind(web, page), threads: threads_of(sp, page)?, limits, blocks })
 }
 
 fn threads_of(sp: &SpaceState, page: &Id) -> HubResult<Vec<Thread>> {
@@ -502,18 +566,34 @@ fn tell_block(out: &mut String, id: &Id, text: &str) {
     writeln!(out, "── block {} ──\n{text}", short(id)).ok();
 }
 
-fn tell_mistakes(out: &mut String, blocks: &[(Id, String)], drawn: &[Drawn], only: Option<&[Id]>) {
-    let mut told = false;
+/// Answers whether there is anything to tell.
+fn tell_mistakes(out: &mut String, blocks: &[(Id, String)], drawn: &[Drawn], only: Option<&[Id]>) -> bool {
+    let (mut told, mut wrong) = (false, false);
     for ((id, text), d) in blocks.iter().zip(drawn).filter(|(b, _)| only.is_none_or(|o| o.contains(&b.0))) {
         if d.waits {
             writeln!(out, "block {} is still running after {} s", short(id), d.took.as_secs()).ok();
+            told = true;
         }
         for m in &d.mistakes {
-            if !std::mem::replace(&mut told, true) {
+            if !std::mem::replace(&mut wrong, true) {
                 out.push_str("\nTypst finds wrong:\n");
             }
             tell_mistake(out, &format!("block {}", short(id)), text, m);
         }
+    }
+    told || wrong
+}
+
+fn tell_dead(out: &mut String, dead: &[(Id, String, String)]) {
+    for (block, link, why) in dead {
+        writeln!(out, "In block {} the link {link} leads nowhere: {why}", short(block)).ok();
+    }
+}
+
+/// Blocks that were just written: the agent knows what they say.
+fn tell_new(out: &mut String, blocks: &[(Id, String)], made: &[Id]) {
+    for (id, text) in blocks.iter().filter(|b| made.contains(&b.0)) {
+        writeln!(out, "new block {}: {}", short(id), clipped(text.lines().next().unwrap_or_default(), 60)).ok();
     }
 }
 
@@ -560,12 +640,14 @@ impl<'a> Call<'a> {
             "read_page" => self.read_page(),
             "view_page" => self.view_page(),
             "create_page" => self.create_page(),
-            "add_blocks" => self.add_blocks(),
-            "edit_block" => self.edit_block(),
-            "delete_blocks" => self.delete_blocks(),
+            "read_board" => self.read_board(),
+            "arrange_board" => self.arrange_board(),
+            "edit" => self.edit(),
             "rename_page" => self.rename_page(),
             "delete_page" => self.delete_page(),
-            "undo" => self.undo(),
+            "undo" => self.undo(false),
+            "redo" => self.undo(true),
+            "mark_ready" => self.mark_ready(),
             "comment" => self.comment(),
             "reply" => self.reply(),
             "read_file" => self.read_file(),
@@ -575,7 +657,6 @@ impl<'a> Call<'a> {
             "list_trash" => self.list_trash(),
             "restore_page" => self.restore_page(),
             "add_file" => self.add_file(),
-            "move_blocks" => self.move_blocks(),
             "move_page" => self.move_page(),
             "whats_new" => self.whats_new(),
             "wait_for_changes" => self.wait_for_changes(),
@@ -600,7 +681,9 @@ impl<'a> Call<'a> {
         let may = self.shared.agents.may(space);
         // One it is kept out of it is not told of either.
         if may == May::Nothing || !self.shared.lock().spaces.contains_key(space) {
-            return Err(HubError::not_found(format!("no space {space:?} is open to you in Nool; list_spaces tells which are")));
+            let named: Vec<String> = self.shared.lock().spaces.keys().filter(|s| s.split('~').next() == Some(space) && self.shared.agents.may(s) != May::Nothing).cloned().collect();
+            let hint = if let [one] = &named[..] { format!("; {one:?} is") } else { "; list_spaces tells which are".into() };
+            return Err(HubError::not_found(format!("no space {space:?} is open to you in Nool{hint}")));
         }
         if may < self.needs {
             let only = if may == May::Read { "read" } else { "read and comment" };
@@ -668,12 +751,32 @@ impl<'a> Call<'a> {
     /// All an agent does goes this way: it is no news to it.
     fn author<R>(&self, f: impl FnOnce(&mut SpaceState) -> HubResult<R>) -> HubResult<R> {
         self.shared.author_as(self.space()?, Some(&self.name), |sp| {
-            sp.index.note_authored(&mut sp.web);
+            sp.step_done();
+            let group = sp.undo.swap_group(Some(false));
             let done = f(sp);
-            let changed = sp.index.note_authored(&mut sp.web);
-            sp.reads.own(self.n, &changed, sp.index.known());
+            self.step_done(sp);
+            sp.undo.swap_group(group);
             done
         })
+    }
+
+    /// What was written since the last is a step to undo, and no news to this agent.
+    fn step_done(&self, sp: &mut SpaceState) {
+        let changed = sp.step_done();
+        sp.reads.own(self.n, &changed, sp.index.known());
+    }
+
+    /// Undoes what it did last at `on`, all that was one change.
+    fn go_back(&self, sp: &mut SpaceState, on: Id, redo: bool) -> HubResult<bool> {
+        let mut went = false;
+        while let Some((_, more)) = undo::undo(sp, Scope::Agent(self.n, on), redo, went)? {
+            self.step_done(sp);
+            went = true;
+            if !more {
+                break;
+            }
+        }
+        Ok(went)
     }
 
     /// Changes a page as it is at the cursor, as one step to undo. Answers with the next cursor,
@@ -693,12 +796,14 @@ impl<'a> Call<'a> {
                 return Err(HubError::not_found("this page has been deleted since you read it"));
             }
             let before = read(sp, &known.page)?;
+            // The next cursor has the blocks as they are in order, so it is told of that here.
+            let moved = moved(&known.seen.blocks, &before.blocks);
             let done = f(sp, &mut known)?;
             let now = read(sp, &known.page)?;
             known.seen.mine(&before, &now);
             let mut news = String::new();
             known.seen.tell_news(&now, &mut news);
-            Ok((done, Next { cursor: sp.reads.keep(&sp.web, known, &now)?, news: !news.is_empty() }))
+            Ok((done, Next { cursor: sp.reads.keep(&sp.web, known, &now)?, news: !news.is_empty(), moved }))
         })
     }
 
@@ -723,8 +828,7 @@ impl<'a> Call<'a> {
                 May::Comment => "read it and comment, and not change it",
                 _ => "only read it",
             };
-            let whose = if crate::cipher::is_private(&name) { "private" } else { "public" };
-            writeln!(out, "{name}: {whose}, you may {may}").ok();
+            writeln!(out, "{name}: you may {may}").ok();
             let length = out.len();
             self.tell_people(&name, None, here.get(&name).map_or(&[], Vec::as_slice), &mut out)?;
             if out.len() == length {
@@ -812,6 +916,14 @@ impl<'a> Call<'a> {
             self.is_at(page, None)?;
             return self.read_version(&page, version);
         }
+        if self.web(|web| Ok(kb::is_board(web, &kb::with_children(&kb::tree_walk(web)), &page)))? {
+            self.is_at(page, None)?;
+            return self.tell_board(&page).map(say);
+        }
+        if self.args["outline"] == true {
+            self.is_at(page, None)?;
+            return self.tell_outline(&page).map(say);
+        }
         // At a cursor it goes on in the page as it was, so that the parts are of one.
         let (cursor, now) = match self.args["cursor"].as_str() {
             Some(c) => (c.to_string(), self.shared.with_space(self.space()?, |sp| Ok(sp.reads.get(c)?.seen.clone()))?),
@@ -820,15 +932,38 @@ impl<'a> Call<'a> {
         let from = self.args["from"].as_str().map(|b| meant(now.blocks.iter().map(|b| b.0), b, "block on this page")).transpose()?;
         self.is_at(page, from.map(|b| (b, 0)))?;
         let first = from.and_then(|b| now.blocks.iter().position(|x| x.0 == b)).unwrap_or(0);
-        let mut out = format!("“{}”, a {} page of {} blocks\ncursor {cursor}\n", now.title, kind_of(now.kind.as_deref()), now.blocks.len());
-        let mut told = Vec::new();
-        for (id, text) in &now.blocks[first..] {
-            if !told.is_empty() && out.len() + text.len() > PART {
-                writeln!(out, "── it goes on: read_page at cursor {cursor} from {} ──", short(id)).ok();
+        let (mut length, mut end) = (0, first);
+        for (_, text) in &now.blocks[first..] {
+            length += text.len() + 30;
+            if end > first && length > PART {
                 break;
             }
-            tell_block(&mut out, id, text);
-            told.push(*id);
+            end += 1;
+        }
+        let (part, next) = (&now.blocks[first..end], now.blocks.get(end));
+        if self.args["json"] == true {
+            return Ok(say(json!({
+                "cursor": cursor,
+                "page": hex::encode(page.0),
+                "title": now.title,
+                "kind": kind_of(now.kind.as_deref()),
+                "blocks": part.iter().map(|(b, text)| json!({ "id": hex::encode(b.0), "text": text })).collect::<Vec<_>>(),
+                "next": next.map(|b| hex::encode(b.0.0)),
+            }).to_string()));
+        }
+        let review = self.web(|web| Ok(version::review_of(web, &page)))?;
+        let mut out = format!("“{}”, a {} page of {} blocks\ncursor {cursor}\n", now.title, kind_of(now.kind.as_deref()), now.blocks.len());
+        if let Some(r) = review.ready {
+            let note = if r.note.is_empty() { String::new() } else { format!(": {}", clipped(&r.note, GIST)) };
+            writeln!(out, "marked ready {} by {}{note}", more::ago(r.at_ms), name_of(&r.author, false)).ok();
+        }
+        part.iter().for_each(|(b, text)| tell_block(&mut out, b, text));
+        if let Some((next, _)) = next {
+            writeln!(out, "── it goes on: read_page at cursor {cursor} from {} ──", short(next)).ok();
+        }
+        let told: Vec<Id> = part.iter().map(|b| b.0).collect();
+        for (b, seconds) in now.limits.iter().filter(|l| told.contains(&l.0)) {
+            writeln!(out, "block {} may run for {seconds} s, not {}", short(b), kb::LIMIT).ok();
         }
         if is_typst(now.kind.as_deref()) {
             let (blocks, drawn, wrong) = self.set(&page)?;
@@ -837,6 +972,9 @@ impl<'a> Call<'a> {
                 writeln!(out, "The space's formatting has a mistake: {}", m.what).ok();
             }
         }
+        let mut dead = self.web(|web| Ok(links::dead(web, &page)))?;
+        dead.retain(|d| told.contains(&d.0));
+        tell_dead(&mut out, &dead);
         if first == 0 {
             self.tell_files(&page, &mut out)?;
         }
@@ -858,15 +996,25 @@ impl<'a> Call<'a> {
         Ok(self.shared.lock().presence.get(space).map(|r| r.here().cloned().collect()).unwrap_or_default())
     }
 
-    /// The page as Typst sets it, once all of it has run, and the blocks it was set from.
+    /// The page as Typst sets it, once all of it has run, and the blocks it was set from: with what
+    /// it was asked to `try` in them, which nobody else sees.
     #[allow(clippy::type_complexity)]
     fn set(&self, page: &Id) -> HubResult<(Vec<(Id, String)>, Vec<Drawn>, Vec<Mistake>)> {
-        let (formatting, sources, files) = self.web(|web| {
+        let (formatting, mut sources, files) = self.web(|web| {
             let its_own = kb::page_kind(web, page).as_deref() == Some(kb::FORMATTING);
             let sources = kb::source(web, page);
             let files: Vec<_> = kb::files(web, page, &sources).into_iter().collect();
             Ok((if its_own { String::new() } else { kb::formatting(web) }, sources, files))
         })?;
+        for t in self.args["try"].as_array().into_iter().flatten() {
+            let word = |key: &str| t[key].as_str().ok_or_else(|| HubError::invalid(format!("`{key}` is missing in `try`")));
+            let block = meant(sources.iter().map(|b| b.obj), word("block")?, "block on this page")?;
+            let text = &mut sources.iter_mut().find(|b| b.obj == block).expect("it is one of them").text;
+            if word("old")?.is_empty() || text.matches(word("old")?).count() != 1 {
+                return Err(HubError::invalid(format!("`old` is not once in block {}, which says:\n{text}", short(&block))));
+            }
+            *text = text.replace(word("old")?, word("new")?);
+        }
         let mut files_read = Vec::new();
         for (name, id) in files {
             let bytes = self.web(|web| Ok(web.resolve(&id)))?;
@@ -891,6 +1039,18 @@ impl<'a> Call<'a> {
         Ok((sources.into_iter().map(|b| (b.obj, b.text)).collect(), drawn, wrong))
     }
 
+    /// A page's headings. No cursor comes with them: it would stand for text that was not shown.
+    fn tell_outline(&self, page: &Id) -> HubResult<String> {
+        let (title, blocks) = self.shared.with_space(self.space()?, |sp| read(sp, page).map(|s| (s.title, s.blocks)))?;
+        let mut out = format!("“{title}”, {} blocks\n", blocks.len());
+        for (i, (b, text)) in blocks.iter().enumerate() {
+            if let Some((level, said)) = kb::heading_of(text) {
+                writeln!(out, "{}{said}  [block {}, {} of {}]", "  ".repeat(level.saturating_sub(1)), short(b), i + 1, blocks.len()).ok();
+            }
+        }
+        Ok(out)
+    }
+
     fn view_page(&self) -> HubResult<Content> {
         let page = self.page()?;
         let from = self.args["from"].as_str().map(|b| self.block(&page, b)).transpose()?;
@@ -898,15 +1058,18 @@ impl<'a> Call<'a> {
         if !is_typst(self.web(|web| Ok(kb::page_kind(web, &page)))?.as_deref()) {
             return Err(HubError::invalid("only Typst pages can be seen; read_page tells what this one says"));
         }
+        let to = self.args["to"].as_str().map(|b| self.block(&page, b)).transpose()?;
         let (blocks, drawn, _) = self.set(&page)?;
-        let first = from.and_then(|b| blocks.iter().position(|x| x.0 == b)).unwrap_or(0);
-        let sheets = nool_typeset::sheets(&drawn[first..], WIDTH, SCALE, HIGH);
+        let at = |b: Option<Id>| b.and_then(|b| blocks.iter().position(|x| x.0 == b));
+        let (first, end) = (at(from).unwrap_or(0), at(to).map_or(drawn.len(), |i| i + 1));
+        let part = drawn.get(first..end).ok_or_else(|| HubError::invalid("`to` comes before `from` on this page"))?;
+        let sheets = nool_typeset::sheets(part, WIDTH, SCALE, HIGH);
         let mut text = if sheets.is_empty() { "There is nothing to see.\n".to_string() } else { String::new() };
-        if sheets.len() > SHEETS {
-            writeln!(text, "The first {SHEETS} of {} sheets; for the others give a block to begin `from`.", sheets.len()).ok();
+        if let Some((next, _)) = sheets.get(SHEETS) {
+            writeln!(text, "The first {SHEETS} of {} sheets; the next begins `from` block {}.", sheets.len(), short(&blocks[first + next].0)).ok();
         }
         tell_mistakes(&mut text, &blocks, &drawn, None);
-        let mut out: Content = sheets.iter().take(SHEETS).map(|png| json!({ "type": "image", "data": base64(png), "mimeType": "image/png" })).collect();
+        let mut out: Content = sheets.iter().take(SHEETS).map(|(_, png)| json!({ "type": "image", "data": base64(png), "mimeType": "image/png" })).collect();
         if !text.is_empty() {
             out.extend(say(text));
         }
@@ -923,114 +1086,119 @@ impl<'a> Call<'a> {
             return Err(HubError::invalid("a board has pages on it, and no blocks"));
         }
         let on = self.args["on"].as_str();
-        let page = self.author(|sp| {
+        let (page, made) = self.author(|sp| {
             let tree = kb::tree_walk(&sp.web);
             let on = on.map(|on| meant(tree.iter().map(|n| n.obj), on, "board")).transpose()?;
             let page = if board { kb_edit::create_board(sp, on, None, &self.actor())? } else { kb_edit::create_typst(sp, on, None, &self.actor())? };
             kb_edit::set_title(sp, &page, &title, None)?;
-            write_after(sp, &page, None, &blocks)?;
-            Ok(page)
+            let blocks: Vec<String> = blocks.iter().map(|b| links::whole(&sp.web, b)).collect();
+            let made = write_after(sp, &page, None, &blocks)?;
+            Ok((page, made))
         })?;
         self.is_at(page, None)?;
         let mut out = format!("{} {} “{title}”\n", if board { "board" } else { "page" }, short(&page));
         if !board {
-            writeln!(out, "cursor {}", self.look(page)?.0).ok();
-            self.tell_written(&page, None, &mut out)?;
+            let (cursor, now) = self.look(page)?;
+            writeln!(out, "cursor {cursor}").ok();
+            tell_new(&mut out, &now.blocks, &made);
+            if !made.is_empty() {
+                self.tell_wrong(&page, &made, &mut out)?;
+            }
         }
         Ok(say(out))
     }
 
-    /// The blocks that were written, and what is wrong with the page since.
-    fn tell_written(&self, page: &Id, only: Option<&[Id]>, out: &mut String) -> HubResult<()> {
-        let kind = self.web(|web| Ok(kb::page_kind(web, page)))?;
-        if !is_typst(kind.as_deref()) {
-            only.into_iter().flatten().for_each(|b| { writeln!(out, "block {}", short(b)).ok(); });
-            return Ok(());
+    /// What is wrong with a page, and with the links in these blocks of it.
+    fn tell_wrong(&self, page: &Id, written: &[Id], out: &mut String) -> HubResult<()> {
+        let (typst, mut dead) = self.web(|web| Ok((is_typst(kb::page_kind(web, page).as_deref()), links::dead(web, page))))?;
+        if typst {
+            // One block's change can break what comes after it.
+            let (blocks, drawn, _) = self.set(page)?;
+            if !tell_mistakes(out, &blocks, &drawn, None) {
+                out.push_str("Typst finds nothing wrong.\n");
+            }
         }
-        let (blocks, drawn, _) = self.set(page)?;
-        for (id, text) in blocks.iter().filter(|b| only.is_none_or(|o| o.contains(&b.0))) {
-            writeln!(out, "block {}: {}", short(id), clipped(text.lines().next().unwrap_or_default(), 60)).ok();
-        }
-        // One block's change can break what comes after it.
-        tell_mistakes(out, &blocks, &drawn, None);
+        dead.retain(|d| written.contains(&d.0));
+        tell_dead(out, &dead);
         Ok(())
-    }
-
-    fn add_blocks(&self) -> HubResult<Content> {
-        let blocks = self.texts("blocks")?;
-        let ((page, made), next) = self.change(|sp, known| {
-            let here: Vec<Id> = kb::source(&sp.web, &known.page).iter().map(|b| b.obj).collect();
-            let after = match self.args["after"].as_str() {
-                Some("start") => None,
-                Some(b) => known.after(b, &here)?,
-                None => here.last().copied(),
-            };
-            Ok((known.page, write_after(sp, &known.page, after, &blocks)?))
-        })?;
-        self.is_at(page, made.last().map(|b| (*b, units(blocks.last().map_or("", |t| t)))))?;
-        let mut out = next.tell();
-        self.tell_written(&page, Some(&made), &mut out)?;
-        Ok(say(out))
-    }
-
-    fn edit_block(&self) -> HubResult<Content> {
-        let (old, new) = (self.text("old")?.replace("\r\n", "\n"), clean(self.text("new")?));
-        let ((page, block, caret, merged), next) = self.change(|sp, known| {
-            let (block, caret, merged) = known.edit(sp, self.text("block")?, &old, &new)?;
-            Ok((known.page, block, caret, merged))
-        })?;
-        self.is_at(page, Some((block, caret)))?;
-        let mut out = format!("written\n{}", next.tell());
-        if let Some(text) = merged {
-            out.push_str("Others have changed this block since your cursor too. Nothing is lost; with both it says:\n");
-            tell_block(&mut out, &block, &text);
-        }
-        self.tell_written(&page, Some(&[]), &mut out)?;
-        Ok(say(out))
-    }
-
-    fn delete_blocks(&self) -> HubResult<Content> {
-        let said = self.texts("blocks")?;
-        let (page, next) = self.change(|sp, known| known.delete(sp, &said).map(|()| known.page))?;
-        self.is_at(page, None)?;
-        let mut out = format!("deleted\n{}", next.tell());
-        self.tell_written(&page, Some(&[]), &mut out)?;
-        Ok(say(out))
     }
 
     fn rename_page(&self) -> HubResult<Content> {
         let page = self.page()?;
         let title = clean(self.text("title")?).replace('\n', " ");
-        self.author(|sp| {
+        let rename = |sp: &mut SpaceState| {
             sp.undo.begin(Scope::Agent(self.n, page), Kind::Other);
             kb_edit::set_title(sp, &page, &title, Some(&self.actor()))
-        })?;
+        };
+        // At a cursor its own title is no news there.
+        let next = if self.args["cursor"].is_null() {
+            self.author(rename)?;
+            String::new()
+        } else {
+            self.at_cursor(|sp, _| rename(sp))?.1.tell()
+        };
         self.is_at(page, None)?;
-        Ok(say("renamed"))
+        Ok(say(format!("renamed\n{next}")))
     }
 
     fn delete_page(&self) -> HubResult<Content> {
         let page = self.page()?;
         self.is_at(page, None)?;
-        self.author(|sp| kb_edit::delete_page(sp, &page, &self.actor()))?;
-        Ok(say("It is in the trash. People can put it back from there."))
+        let on_it = self.author(|sp| {
+            let on_it = kb::tree_walk(&sp.web).iter().filter(|n| n.parent == Some(page)).count();
+            kb_edit::delete_page(sp, &page, &self.actor()).map(|()| on_it)
+        })?;
+        let left = if on_it > 0 { format!(" The {on_it} that were on it are at the top level of the space now.") } else { String::new() };
+        Ok(say(format!("It is in the trash. People can put it back from there.{left}")))
     }
 
-    fn undo(&self) -> HubResult<Content> {
-        let ((page, told), next) = self.at_cursor(|sp, known| {
+    /// Takes back what it did last on a page or board, or with `redo` does what it took back again.
+    fn undo(&self, redo: bool) -> HubResult<Content> {
+        let nothing = if redo { "There is nothing you have undone here, or you have changed something since.\n" } else { "There is nothing of yours to undo here.\n" };
+        // Where a card is, or what a page is called, needs no cursor.
+        if self.args["cursor"].is_null() {
+            let on = if self.args["page"] == "top" { kb::ws_obj() } else { self.page()? };
+            let went = self.author(|sp| self.go_back(sp, on, redo))?;
+            let board = self.web(|web| Ok(on == kb::ws_obj() || kb::is_board(web, &kb::with_children(&kb::tree_walk(web)), &on)))?;
+            return Ok(say(match (went, board) {
+                (false, _) => nothing.into(),
+                (true, true) => format!("done\n{}", self.tell_board(&on)?),
+                (true, false) => "done; read_page tells what the page says now\n".into(),
+            }));
+        }
+        let ((page, told, other), next) = self.at_cursor(|sp, known| {
             let before = read(sp, &known.page)?;
-            let went = undo::undo(sp, Scope::Agent(self.n, known.page), false, false)?.is_some();
+            let went = self.go_back(sp, known.page, redo)?;
             let now = read(sp, &known.page)?;
-            let mut told = if went { "undone\n" } else { "There is nothing of yours to undo on this page.\n" }.to_string();
+            let mut told = String::new();
             before.tell_news(&now, &mut told);
             // What it is told of now it knows.
-            for (b, text) in now.blocks.iter().filter(|b| !before.blocks.contains(b)) {
+            let other: Vec<_> = now.blocks.iter().filter(|b| !before.blocks.contains(b)).collect();
+            for (b, text) in &other {
                 known.seen.says(b, text);
             }
-            Ok((known.page, told))
+            let other = other.iter().map(|b| b.0).collect::<Vec<_>>();
+            Ok((known.page, if went { format!("{}\n{told}", if redo { "done again" } else { "undone" }) } else { nothing.into() }, other))
+        })?;
+        self.is_at(page, other.first().map(|b| (*b, 0)))?;
+        Ok(say(told + &next.tell()))
+    }
+
+    fn mark_ready(&self) -> HubResult<Content> {
+        let withdraw = self.args["withdraw"] == true;
+        let note = clean(self.args["note"].as_str().unwrap_or_default()).replace('\n', " ");
+        let max = self.shared.max_frame();
+        let (page, next) = self.at_cursor(|sp, known| {
+            if withdraw {
+                version::withdraw(sp, &known.page, &self.actor())?;
+            } else {
+                version::mark_ready(sp, &known.page, max, &self.actor(), &note)?;
+            }
+            Ok(known.page)
         })?;
         self.is_at(page, None)?;
-        Ok(say(told + &next.tell()))
+        let what = if withdraw { "It is a draft like any other again." } else { "It is marked ready, as it is now, for people to look at and commit. That is up to them." };
+        Ok(say(format!("{what}\n{}", next.tell())))
     }
 
     // -- talking --
@@ -1166,8 +1334,12 @@ fn page_news(sp: &SpaceState, page: &TreeNode, changed: &HashSet<Id>, was: &Hash
     let now = read(sp, &page.obj).ok()?;
     let mut out = String::new();
     let new = |obj: &Id| was.obj(obj).is_none();
-    let mut blocks = 0;
+    let (mut blocks, mut more) = (0, 0);
     for (id, text) in now.blocks.iter().filter(|b| changed.contains(&b.0) && !(b.1.is_empty() && new(&b.0))) {
+        if new(&page.obj) && blocks == BEGINS {
+            more += 1; // enough to tell what the page is
+            continue;
+        }
         let had = was.obj(id).and_then(|tips| version::text_at(&sp.web, id, tips));
         if had.as_ref() == Some(text) {
             // A comment on it is told below.
@@ -1179,6 +1351,9 @@ fn page_news(sp: &SpaceState, page: &TreeNode, changed: &HashSet<Id>, was: &Hash
         let told = had.map_or_else(|| clipped(&text.replace('\n', " ⏎ "), GIST), |had| clipped(&difference(&had, text), 4 * GIST));
         writeln!(out, "  {} block {}{}: {told}", if new(id) { "new" } else { "changed" }, short(id), by(id)).ok();
         blocks += usize::from(new(id));
+    }
+    if more > 0 {
+        writeln!(out, "  and {more} more blocks").ok();
     }
     // A block that is deleted is still in the list, and says itself that it is.
     let list = object_id(KIND_SEQ, &kb::body_origin_of(&sp.web, &page.obj).unwrap_or(page.obj));
@@ -1212,12 +1387,15 @@ struct Next {
     cursor: String,
     /// There is more on the page than it was told of.
     news: bool,
+    /// Blocks others have moved since the last cursor.
+    moved: Vec<Id>,
 }
 
 impl Next {
     fn tell(&self) -> String {
-        let news = if self.news { " (your change is made; others have changed more of the page than you were told: wait_for_changes at this cursor tells what, if it matters to you)" } else { "" };
-        format!("cursor {}{news}\n", self.cursor)
+        let news = if self.news { " (your change is made; since the cursor you gave more of the page has changed, by others or by calls of your own at another cursor: wait_for_changes at this one tells what, if it matters to you)" } else { "" };
+        let moved: String = self.moved.iter().map(|b| format!("Somebody has moved block {} since your cursor.\n", short(b))).collect();
+        format!("cursor {}{news}\n{moved}", self.cursor)
     }
 }
 
@@ -1277,7 +1455,10 @@ impl Reads {
         self.pages.push_back((cursor.clone(), Arc::new(known)));
         let mut text: usize = self.pages.iter().map(|(_, r)| r.size()).sum();
         while self.pages.len() > 1 && (self.pages.len() > CURSORS || text > CURSORS_TEXT) {
-            text -= self.pages.pop_front().map_or(0, |(_, r)| r.size());
+            // One that a later one on its page has taken the place of, before the last of any page.
+            let page = |i: usize| self.pages[i].1.page;
+            let over = (0..self.pages.len()).find(|&i| (i + 1..self.pages.len()).any(|j| page(j) == page(i)));
+            text -= self.pages.remove(over.unwrap_or(0)).map_or(0, |(_, r)| r.size());
         }
         Ok(cursor)
     }
@@ -1302,55 +1483,12 @@ impl Reading {
         Ok((id, text, self.versions.get(&id).map(|v| sp.seen.hold(id, v))))
     }
 
-    /// Puts `new` for `old`, which was in the block once when it was read. The block, where the
-    /// caret is after it, and what the block says if others have changed it too.
-    fn edit(&mut self, sp: &mut SpaceState, said: &str, old: &str, new: &str) -> HubResult<(Id, usize, Option<String>)> {
-        let (block, text, base) = self.still(sp, said)?;
-        let at = match (text.is_empty() && old.is_empty(), text.matches(old).count()) {
-            (true, _) => 0,
-            (_, 1) if !old.is_empty() => text.find(old).expect("it is there once"),
-            (_, 0) => return Err(HubError::invalid(format!("`old` is not in the block, which said at this cursor:\n{text}"))),
-            _ => return Err(HubError::invalid("`old` is in the block more than once, or empty: give more of what is around it")),
-        };
-        let meant = [&text[..at], new, &text[at + old.len()..]].concat();
-        let (from, removed, put) = differs(old, new);
-        let pos = units(&text[..at + from]);
-        // What takes the place of something is put in after its first letter, and then what is
-        // around it goes: what others write right before it or after it stays on its side.
-        let gone = &old[from..from + removed];
-        let first = gone.chars().next().map_or(0, char::len_utf16);
-        let mut rev = kb_edit::edit_seen(sp, &block, base, pos + first, 0, put)?;
-        rev = kb_edit::edit_seen(sp, &block, Some(rev), pos + first + units(put), units(gone) - first, "")?;
-        rev = kb_edit::edit_seen(sp, &block, Some(rev), pos, first, "")?;
-        let caret = kb_edit::now(sp, &block, Some(rev), pos + units(put))?;
-        let now = kb::text_of(&sp.web, &block);
-        // It is told what the block says now, whoever wrote it.
-        self.seen.says(&block, &now);
-        Ok((block, caret, (now != meant).then_some(now)))
-    }
-
-    /// Deletes blocks, unless one says something it had not read.
-    fn delete(&self, sp: &mut SpaceState, said: &[String]) -> HubResult<()> {
-        let mut blocks = Vec::new();
-        for said in said {
-            let (id, text) = self.block(said)?;
-            let Some(now) = kb::source(&sp.web, &self.page).into_iter().find(|b| b.obj == id) else { continue };
-            if now.text != text {
-                let id = short(&id);
-                return Err(HubError::invalid(format!("nothing is deleted: block {id} has been changed since you read it, and says:\n{}\nTake a cursor from wait_for_changes if it is still to go", now.text)));
-            }
-            blocks.push(id);
-        }
-        for b in &blocks {
-            if kb::source(&sp.web, &self.page).len() > 1 {
-                kb_edit::delete_block(sp, &self.page, b)?;
-            } else {
-                // A page keeps its last block.
-                let all = units(&kb::text_of(&sp.web, b));
-                kb_edit::edit_seen(sp, b, None, 0, all, "")?;
-            }
-        }
-        Ok(())
+    /// The block of `here` to write after, to be after the one named: that, or if it is gone the
+    /// nearest above it that is not.
+    fn after(&self, said: &str, here: &[Id]) -> HubResult<Option<Id>> {
+        let id = self.block(said)?.0;
+        let above = self.seen.blocks.iter().rev().skip_while(|b| b.0 != id);
+        Ok(above.map(|b| b.0).find(|b| here.contains(b)))
     }
 
     /// Where the first `quote` of a block is now, in UTF-16 units.
@@ -1363,14 +1501,6 @@ impl Reading {
             return Err(HubError::invalid(format!("those words are gone since you read them. The block says:\n{}", kb::text_of(&sp.web, &block))));
         }
         Ok((block, start, end))
-    }
-
-    /// The block of `here` to write after, to be after the one named: that, or if it is gone the
-    /// nearest above it that is not.
-    fn after(&self, said: &str, here: &[Id]) -> HubResult<Option<Id>> {
-        let id = self.block(said)?.0;
-        let above = self.seen.blocks.iter().rev().skip_while(|b| b.0 != id);
-        Ok(above.map(|b| b.0).find(|b| here.contains(b)))
     }
 }
 
@@ -1410,6 +1540,9 @@ impl Seen {
                 _ => {}
             }
         }
+        if self.limits == before.limits {
+            self.limits.clone_from(&after.limits);
+        }
         self.threads.retain(|t| after.threads.iter().any(|a| a.tag == t.tag) || !before.threads.iter().any(|b| b.tag == t.tag));
         self.threads.sort_by_key(|t| t.tag);
     }
@@ -1435,6 +1568,15 @@ impl Seen {
             }
             before = Some(*id);
         }
+        for id in moved(&self.blocks, &now.blocks) {
+            let i = now.blocks.iter().position(|b| b.0 == id).expect("it is there");
+            let to = i.checked_sub(1).map_or("first on the page".into(), |i| format!("after {}", short(&now.blocks[i].0)));
+            writeln!(out, "moved: block {}, now {to}", short(&id)).ok();
+        }
+        let limit = |of: &Seen, id: &Id| of.limits.iter().find(|l| l.0 == *id).map_or(kb::LIMIT, |l| l.1);
+        for (id, _) in now.blocks.iter().filter(|b| was.contains_key(&b.0) && limit(self, &b.0) != limit(now, &b.0)) {
+            writeln!(out, "block {} may run for {} s now", short(id), limit(now, id)).ok();
+        }
         for (id, _) in self.blocks.iter().filter(|b| !now.blocks.iter().any(|n| n.0 == b.0)) {
             writeln!(out, "deleted: block {}", short(id)).ok();
         }
@@ -1451,6 +1593,22 @@ impl Seen {
             writeln!(out, "resolved: thread {}", short(&t.tag)).ok();
         }
     }
+}
+
+/// The blocks that are elsewhere among the others: as few as it takes to have the one order from
+/// the other.
+fn moved(was: &[(Id, String)], now: &[(Id, String)]) -> Vec<Id> {
+    let place: HashMap<_, _> = was.iter().enumerate().map(|(i, b)| (b.0, i)).collect();
+    let kept: Vec<(Id, usize)> = now.iter().filter_map(|b| Some((b.0, *place.get(&b.0)?))).collect();
+    // The longest run that is still in order stays: the last of each length, and what each is after.
+    let (mut ends, mut after): (Vec<usize>, Vec<Option<usize>>) = (Vec::new(), Vec::new());
+    for (i, (_, at)) in kept.iter().enumerate() {
+        let n = ends.partition_point(|e| kept[*e].1 < *at);
+        after.push(n.checked_sub(1).map(|n| ends[n]));
+        if n == ends.len() { ends.push(i) } else { ends[n] = i }
+    }
+    let stay: HashSet<usize> = std::iter::successors(ends.last().copied(), |i| after[*i]).collect();
+    kept.iter().enumerate().filter(|(i, _)| !stay.contains(i)).map(|(_, b)| b.0).collect()
 }
 
 /// Writes blocks after one of a page's (first, without one). One that is empty and all there is
