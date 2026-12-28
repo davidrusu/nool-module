@@ -16,9 +16,9 @@ impl Asked {
     /// What comes of it in the end.
     fn set(&mut self, texts: &[&str], limit: Duration) -> Vec<Drawn> {
         let screen = Screen { width: 480.0, ink: "#222222".into(), scale: 2.0 };
-        let blocks: Vec<Block> = texts.iter().map(|text| Block { text, limit, written: None }).collect();
+        let blocks: Vec<Block> = texts.iter().map(|text| Block { text, limit, written: None, width: None }).collect();
         for _ in 0..200 {
-            let (drawn, wrong, _) = self.0.set(&screen, "", &blocks, &HashMap::new(), Duration::from_millis(300));
+            let (drawn, wrong, ..) = self.0.set(&screen, "", &blocks, &HashMap::new(), Duration::from_millis(300));
             assert!(wrong.is_empty(), "{wrong:?}");
             if !drawn.iter().any(|d| d.waits) {
                 return drawn;
@@ -79,7 +79,7 @@ fn one_that_was_killed_is_followed_by_another() {
     assert!(page.0.id() != Some(first) && a[1].picture.as_ref().unwrap().name == b[1].picture.as_ref().unwrap().name);
     let mut none = Page::new("/nowhere/nool-typeset".into());
     let screen = Screen { width: 480.0, ink: "#222222".into(), scale: 2.0 };
-    let (_, wrong, _) = none.set(&screen, "", &[Block { text: "a", limit: LONG, written: None }], &HashMap::new(), LONG);
+    let (_, wrong, ..) = none.set(&screen, "", &[Block { text: "a", limit: LONG, written: None, width: None }], &HashMap::new(), LONG);
     assert!(wrong[0].what.starts_with("Typst cannot be run"));
 }
 

@@ -1027,10 +1027,10 @@ impl<'a> Call<'a> {
         };
         it.files = files_read.into_iter().collect();
         let screen = Screen { width: WIDTH, ink: "#1f1b16".into(), scale: SCALE };
-        let blocks: Vec<_> = sources.iter().map(|b| Block { text: &b.text, limit: Duration::from_secs(b.limit.into()), written: None }).collect();
+        let blocks: Vec<_> = sources.iter().map(|b| Block { text: &b.text, limit: Duration::from_secs(b.limit.into()), written: None, width: None }).collect();
         let start = Instant::now();
         let (drawn, wrong) = loop {
-            let (drawn, wrong, laying) = it.set(&screen, &formatting, &blocks, &HashMap::new(), Duration::from_millis(500));
+            let (drawn, wrong, laying, _) = it.set(&screen, &formatting, &blocks, &HashMap::new(), Duration::from_millis(500));
             if start.elapsed() > SET || (laying.is_none() && !drawn.iter().any(|d| d.waits)) {
                 break (drawn, wrong);
             }

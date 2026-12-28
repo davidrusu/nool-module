@@ -1008,6 +1008,8 @@ pub(crate) struct Source {
     pub text: String,
     /// How many seconds it may run: its kind is `typst:<seconds>` when they are not the usual.
     pub limit: u32,
+    /// Its part of the page's width, less so many points, as it may be beside others.
+    pub share: (f64, f64),
 }
 
 /// The seconds a block has to run, unless it says another number.
@@ -1020,9 +1022,29 @@ pub(crate) fn source(web: &HashWeb, page: &Id) -> Vec<Source> {
     let source = |c: &Shown| {
         let obj = object_id(KIND_SEQ, &c.origin);
         let limit = kv.and_then(|kv| own_kind(web, kv, &c.origin)?.strip_prefix("typst:")?.parse().ok());
-        Source { obj, text: text_of(web, &obj), limit: limit.unwrap_or(LIMIT).clamp(1, 60) }
+        Source { obj, text: text_of(web, &obj), limit: limit.unwrap_or(LIMIT).clamp(1, 60), share: (1.0, 0.0) }
     };
-    leaves_of(&shown).into_iter().map(source).collect()
+    let mut shares = Vec::new();
+    share(&shown, (1.0, 0.0), &mut shares);
+    leaves_of(&shown).into_iter().zip(shares).map(|(c, share)| Source { share, ..source(c) }).collect()
+}
+
+/// What the view has between two blocks side by side (Side.qml, `columnSpacing`), in points.
+const BETWEEN: f64 = 24.0;
+
+/// The share of each block, in order, where all of `tree` has `of`: containers are rows and
+/// columns by turns, and all in a row are as wide.
+fn share(tree: &[Shown], of: (f64, f64), out: &mut Vec<(f64, f64)>) {
+    for n in tree {
+        match &n.children {
+            Some(all) if n.depth % 2 == 1 && !all.is_empty() => {
+                let count = all.len() as f64;
+                share(all, (of.0 / count, (of.1 + BETWEEN * (count - 1.0)) / count), out);
+            }
+            Some(all) => share(all, of, out),
+            None => out.push(of),
+        }
+    }
 }
 
 /// A file of a page is kept on it under its name after this.
@@ -1064,13 +1086,23 @@ pub(crate) fn formatting(web: &HashWeb) -> String {
     pages.flat_map(|n| source(web, &n.obj)).map(|b| b.text).collect::<Vec<_>>().join("\n\n")
 }
 
+/// A name for it, "" for none.
+pub(crate) fn formatting_name(web: &HashWeb) -> String {
+    let text = formatting(web);
+    if text.is_empty() { text } else { named(&text) }
+}
+
+fn named(what: &impl std::hash::Hash) -> String {
+    use std::hash::Hasher;
+    let mut h = std::hash::DefaultHasher::new();
+    what.hash(&mut h);
+    format!("{:016x}", h.finish())
+}
+
 /// A name for what a Typst document is set from. A file's name says what is in it.
 fn set_name(web: &HashWeb, page: &Id, formatting: &str) -> String {
-    use std::hash::{Hash, Hasher};
-    let mut h = std::hash::DefaultHasher::new();
-    formatting.hash(&mut h);
-    source(web, page).iter().for_each(|b| (&b.text, b.limit).hash(&mut h));
-    format!("{:016x}", h.finish())
+    let blocks: Vec<_> = source(web, page).into_iter().map(|b| (b.text, b.limit)).collect();
+    named(&(formatting, blocks))
 }
 
 /// Whether `obj` is a board: the root, a page marked one, or a page with subpages.

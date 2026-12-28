@@ -41,7 +41,7 @@ pub use typst::foundations::Bytes;
 pub use files::{Files, Key};
 pub use look::{About, Call, Look, Looker, Offer, What};
 pub use says::{Says, says};
-pub use writing::{Formula, Written, formula};
+pub use writing::{Formula, Written, formula, prose};
 pub use map::{Line, Link, Map, Thing};
 use bench::{Bench, Wait, Work};
 use files::Here;
@@ -65,6 +65,8 @@ pub struct Block<'a> {
     pub limit: Duration,
     /// Set instead of `text`: it defines the same, so what comes after stays as it is.
     pub written: Option<&'a str>,
+    /// How wide it is, in points, if not as wide as the page: it is beside another.
+    pub width: Option<f64>,
 }
 
 /// What came of one block.
@@ -85,9 +87,9 @@ pub struct Drawn {
     pub doing: Option<String>,
 }
 
-/// What comes of a page's blocks, what is wrong with the formatting, and how long it is being laid
-/// out, if that is all there is to wait for.
-pub type Set = (Vec<Drawn>, Vec<Mistake>, Option<Duration>);
+/// What comes of a page's blocks, what is wrong with the formatting, how long it is being laid out,
+/// if that is all there is to wait for, and the font its text begins in, once that is known.
+pub type Set = (Vec<Drawn>, Vec<Mistake>, Option<Duration>, String);
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Picture {
@@ -159,11 +161,11 @@ impl Default for Setter {
     }
 }
 
-/// What a page was laid out of.
-type Of = (Screen, Vec<Arc<Ran>>, Arc<Files>);
+/// What a page was laid out of, with how wide each block is that is not as wide as the page.
+type Of = (Screen, Vec<Arc<Ran>>, Arc<Files>, Vec<Option<f64>>);
 
 fn same(a: &Of, b: &Of) -> bool {
-    a.0 == b.0 && Arc::ptr_eq(&a.2, &b.2) && a.1.len() == b.1.len() && a.1.iter().zip(&b.1).all(|(a, b)| Arc::ptr_eq(a, b))
+    a.0 == b.0 && a.3 == b.3 && Arc::ptr_eq(&a.2, &b.2) && a.1.len() == b.1.len() && a.1.iter().zip(&b.1).all(|(a, b)| Arc::ptr_eq(a, b))
 }
 
 /// A page laid out and drawn: its blocks, with what is only wrong when they are shown, by part.
@@ -203,7 +205,8 @@ impl Setter {
             "#set page(width: {width}pt, height: auto, margin: 0pt, columns: 1, fill: none, numbering: none, header: none, \
              footer: none, background: none, foreground: none)"
         );
-        let own = [&*ink, formatting, &*paper].map(|text| Block { text, limit: LIMIT, written: None });
+        let formatting = if formatting.trim().is_empty() { "//" } else { formatting };
+        let own = [&*ink, formatting, &*paper].map(|text| Block { text, limit: LIMIT, written: None, width: None });
         let texts: Vec<Block> = own.into_iter().chain(blocks.iter().copied()).collect();
         self.run(&texts, asked + soon);
         let all = self.parts.len() == texts.len();
@@ -211,7 +214,7 @@ impl Setter {
         let mut wrong = vec![Vec::new(); BLOCKS];
         // The blocks that have run are shown while the next one does, if that takes its time.
         let slow = self.running.as_ref().is_some_and(|r| r.2.took() >= SLOW);
-        if self.parts.len() >= BLOCKS && (all || slow) && let Some(laid) = self.lay(screen, (asked + soon).max(Instant::now() + soon / 2)) {
+        if self.parts.len() >= BLOCKS && (all || slow) && let Some(laid) = self.lay(screen, blocks[..self.parts.len() - BLOCKS].iter().map(|b| b.width).collect(), (asked + soon).max(Instant::now() + soon / 2)) {
             for (i, block) in laid.blocks.iter().enumerate() {
                 let mistakes = &laid.wrong[BLOCKS + i];
                 // It may be of a block that is not there yet.
@@ -242,7 +245,8 @@ impl Setter {
             next.doing = Some(self.doing.lock().unwrap_or_else(|p| p.into_inner()).clone());
         }
         let laying = self.laying.as_ref().filter(|_| all).map(|l| l.1.took());
-        (drawn, wrong.concat(), laying)
+        let font = if self.parts.len() >= BLOCKS { run::font(&self.parts) } else { String::new() };
+        (drawn, wrong.concat(), laying, font)
     }
 
     /// Runs what has not run, until it is time. What has is used wherever it is now, as long as what
@@ -256,7 +260,7 @@ impl Setter {
         let mut taken: HashSet<usize> = had.values().flatten().map(|part| part.slot).chain(self.running.as_ref().map(|r| r.1)).collect();
         let mut slots = 0..;
         let mut before = run::Before::default();
-        for &Block { text, limit, written } in texts {
+        for &Block { text, limit, written, .. } in texts {
             let text = written.unwrap_or(text);
             let key = hash128(&(before.1, text));
             let same = had.get_mut(&key).and_then(|had| Some(had.remove(had.iter().rposition(|part| part.is(limit, &self.files))?)));
@@ -312,8 +316,8 @@ impl Setter {
     }
 
     /// The parts there are, laid out, if they are in time.
-    fn lay(&mut self, screen: &Screen, until: Instant) -> Option<&Laid> {
-        let of = (screen.clone(), self.parts.clone(), self.files.clone());
+    fn lay(&mut self, screen: &Screen, widths: Vec<Option<f64>>, until: Instant) -> Option<&Laid> {
+        let of = (screen.clone(), self.parts.clone(), self.files.clone(), widths);
         while self.laid.as_ref().is_none_or(|(l, _)| !same(l, &of)) {
             let (was, work) = match self.laying.take() {
                 Some(laying) => laying,
@@ -324,8 +328,8 @@ impl Setter {
                         break;
                     }
                     (self.at)(tried);
-                    let ((screen, parts, files), (pictures, was)) = (of.clone(), self.laid.as_ref().map(|l| (l.1.pictures.clone(), l.1.document.clone())).unwrap_or_default());
-                    (of.clone(), self.lay_bench.start(move || Laid::new(&screen, &parts, &files, pictures, was)))
+                    let ((screen, parts, files, widths), (pictures, was)) = (of.clone(), self.laid.as_ref().map(|l| (l.1.pictures.clone(), l.1.document.clone())).unwrap_or_default());
+                    (of.clone(), self.lay_bench.start(move || Laid::new(&screen, &parts, &widths, &files, pictures, was)))
                 }
             };
             let what = match work.wait(until.min(work.since + LIMIT)) {
@@ -348,30 +352,31 @@ impl Setter {
 }
 
 /// Names the laying out of a page in `failed`.
-fn tried((screen, parts, _): &Of) -> u128 {
-    hash128(&(screen.width.to_bits(), &screen.ink, screen.scale.to_bits(), parts.iter().map(|p| (p.key, p.mistakes.is_empty())).collect::<Vec<_>>()))
+fn tried((screen, parts, _, widths): &Of) -> u128 {
+    let widths: Vec<_> = widths.iter().map(|w| w.map(f64::to_bits)).collect();
+    hash128(&(widths, screen.width.to_bits(), &screen.ink, screen.scale.to_bits(), parts.iter().map(|p| (p.key, p.mistakes.is_empty())).collect::<Vec<_>>()))
 }
 
 impl Laid {
-    fn failed((_, parts, _): &Of, what: &str) -> Self {
+    fn failed((_, parts, ..): &Of, what: &str) -> Self {
         let mut wrong = vec![Vec::new(); parts.len()];
         wrong[0].push(Mistake { at: 0..0, what: what.into(), hints: Vec::new(), mended: false });
         Laid { blocks: vec![Drawn::default(); parts.len() - BLOCKS], wrong, pictures: HashMap::new(), document: None }
     }
 
-    fn new(screen: &Screen, parts: &[Arc<Ran>], files: &Arc<Files>, pictures: Pictures, was: Option<Arc<PagedDocument>>) -> Self {
+    fn new(screen: &Screen, parts: &[Arc<Ran>], widths: &[Option<f64>], files: &Arc<Files>, pictures: Pictures, was: Option<Arc<PagedDocument>>) -> Self {
         let n = parts.len() - BLOCKS;
         let mut parts = parts.to_vec();
-        let (page, wrong) = run::lay(&mut parts, BLOCKS, &Here::new(files), was.as_deref());
+        let (page, wrong) = run::lay(&mut parts, widths, &Here::new(files), was.as_deref());
         let mut laid = Laid { blocks: vec![Drawn::default(); n], wrong, pictures, document: page.map(Arc::new) };
         if let Some(page) = laid.document.clone() {
-            laid.draw(&page, &parts, screen);
+            laid.draw(&page, &parts, widths, screen);
         }
         typst::comemo::evict(20);
         laid
     }
 
-    fn draw(&mut self, page: &PagedDocument, parts: &[Arc<Ran>], screen: &Screen) {
+    fn draw(&mut self, page: &PagedDocument, parts: &[Arc<Ran>], widths: &[Option<f64>], screen: &Screen) {
         let n = self.blocks.len();
         let slots = parts[BLOCKS..].iter().enumerate().map(|(i, part)| (part.slot as i64, i)).collect();
         let mut cut = Cut { slots, parts: vec![Vec::new(); n], ends: vec![(None, Abs::zero()); n], at: None };
@@ -400,7 +405,7 @@ impl Laid {
                 continue;
             }
             let room = Abs::pt(ROOM);
-            let mut frame = Frame::hard(Size::new(Abs::pt(screen.width), even((bottom - top).max(Abs::zero()))) + Size::splat(room * 2.0));
+            let mut frame = Frame::hard(Size::new(Abs::pt(widths[i].unwrap_or(screen.width)), even((bottom - top).max(Abs::zero()))) + Size::splat(room * 2.0));
             for (at, item) in cut.parts[i].drain(..) {
                 frame.push(Point::new(at.x, even(at.y - top)) + Point::splat(room), item);
             }

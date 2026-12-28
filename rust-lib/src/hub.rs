@@ -36,6 +36,7 @@ use crate::net::{self, NetCmd, NetView};
 use crate::presence::{self, Room};
 use crate::requests::{self, Request, Requests};
 use crate::space::{self, Heard, Merged, SpaceState};
+use crate::spelling::Spelling;
 use crate::sync;
 use crate::typesetter::hundredths;
 use crate::undo::{self, Kind, Scope, Went};
@@ -86,6 +87,7 @@ pub(crate) struct Shared {
     /// Held while state files are encoded and written (`space::write_state`); before `state`.
     writer: Mutex<()>,
     pub(crate) agents: Agents,
+    spelling: Spelling,
 }
 
 impl Shared {
@@ -909,6 +911,7 @@ impl Provider for Hub {
         let set = Arc::new(RouteSet::new(services.clone())?);
         let (net_tx, net_rx) = channel();
         let agents = Agents::new(state_dir.as_ref().map(|d| d.join("agents")));
+        let spelling = Spelling::new(state_dir.as_ref().map(|d| d.join("words")));
         let chain_dir = state_dir.map(|d| d.join("chain"));
         let (chain_tx, chain_rx) = chain::queue();
         let shared = Arc::new(Shared {
@@ -928,6 +931,7 @@ impl Provider for Hub {
             chain_dir,
             writer: Mutex::new(()),
             agents,
+            spelling,
         });
         let chain = match chain::spawn(Arc::clone(&shared), chain_rx) {
             Ok(c) => c,
@@ -1676,8 +1680,9 @@ impl Provider for Hub {
     fn kb_page_tree(&self, request: t::KbPageTreeRequest) -> Result<t::KbPageTreeResponse, Failure> {
         answer(self.with_space(&request.space, |sp| {
             let committed = committed(sp, request.committed);
-            Ok(t::KbPageTreeResponse::MapPages(t::KbPageTreeResponse_MapPages {
+            Ok(t::KbPageTreeResponse::MapFormattingPages(t::KbPageTreeResponse_MapFormattingPages {
                 pages: kb::page_tree_as_of(&sp.web, &committed),
+                formatting: kb::formatting_name(&sp.web),
             }))
         }))
     }
@@ -1719,6 +1724,7 @@ impl Provider for Hub {
                 let files = kb::files(web, &page, &blocks);
                 Ok((if its_own { String::new() } else { kb::formatting(web) }, blocks, files))
             })?;
+            let side = usize::from(r.side.is_some_and(|s| s > 0));
             let ink = r.ink.as_str();
             if !ink.starts_with('#') || u32::from_str_radix(&ink[1..], 16).is_err() {
                 return Err(HubError::invalid("ink is #rrggbb"));
@@ -1735,13 +1741,15 @@ impl Provider for Hub {
                 }
             }
             // Off the space's lock: this can take a moment.
-            let programs: Vec<_> = blocks.iter().map(|b| nool_typeset::Block { text: &b.text, limit: Duration::from_secs(b.limit.into()), written: None }).collect();
-            let set = |programs: &[nool_typeset::Block]| self.typesetter.set(page, r.card == Some(true), &screen, &formatting, programs, &open, files.clone(), |file| {
+            // On a card they are all one under the other.
+            let width = |(part, less): (f64, f64)| (part < 1.0 && r.face.is_none()).then(|| (screen.width * part - less).max(20.0));
+            let programs: Vec<_> = blocks.iter().map(|b| nool_typeset::Block { text: &b.text, limit: Duration::from_secs(b.limit.into()), written: None, width: width(b.share) }).collect();
+            let set = |programs: &[nool_typeset::Block]| self.typesetter.set(page, side, r.card == Some(true), &screen, &formatting, programs, &open, files.clone(), |file| {
                 let bytes = self.read(&r.space, |web| Ok(web.resolve(file)));
                 if let Ok(Some(Value::Bytes(b))) = bytes { Some(b) } else { None }
             });
             let writing = r.writing.and_then(|w| Some((blocks.iter().position(|b| b.obj == core_id(&w.block))?, w.at)));
-            let ((mut drawn, wrong, laying), written) = match writing {
+            let ((mut drawn, wrong, laying, font), written) = match writing {
                 Some((i, at)) => self.typesetter.write(page, i, crate::typesetter::byte(&blocks[i].text, at), &programs, set),
                 None => (set(&programs), None),
             };
@@ -1751,7 +1759,7 @@ impl Provider for Hub {
                 drawn.iter_mut().take(1).for_each(|d| d.picture.clone_from(&face));
             }
             let source = |i: usize| crate::typesetter::source(&blocks[i].text, written.as_ref().filter(|_| writing.is_some_and(|w| w.0 == i)));
-            let mut said = self.typesetter.said();
+            let mut said = self.typesetter.said(side);
             let was = if r.since == Some(said.n) { std::mem::take(&mut said.blocks) } else { HashMap::new() };
             let pictures: HashSet<&str> = was.values().filter_map(|b| Some(b.picture.as_ref()?.name.as_str())).collect();
             let (mut now, mut new) = (HashMap::new(), Vec::new());
@@ -1797,12 +1805,13 @@ impl Provider for Hub {
                 now.insert(b.obj, block);
             }
             let gone = was.keys().filter(|b| !now.contains_key(b)).map(wire_id).collect();
-            Ok(t::KbTypesetResponse::MapBlocksFormattingGoneSaid(t::KbTypesetResponse_MapBlocksFormattingGoneSaid {
+            Ok(t::KbTypesetResponse::MapBlocksFontFormattingGoneSaid(t::KbTypesetResponse_MapBlocksFontFormattingGoneSaid {
                 said: said.say(now, r.card == Some(true)),
                 blocks: new,
                 gone,
                 formatting: crate::typesetter::mistakes((&formatting, &[]), wrong),
                 laying: laying.map(|l| l.as_millis() as u32),
+                font,
             }))
         })())
     }
@@ -2211,6 +2220,21 @@ impl Provider for Hub {
     fn kb_as_typst(&self, r: t::KbAsTypstRequest) -> Result<t::KbAsTypstResponse, Failure> {
         let blocks = if r.formula { Ok(foreign::formula(&r.text).into_iter().collect()) } else { foreign::as_typst(&r.text) };
         answer(blocks.map(|blocks| t::KbAsTypstResponse::MapBlocks(t::KbAsTypstResponse_MapBlocks { blocks })))
+    }
+
+    fn kb_misspelt(&self, r: t::KbMisspeltRequest) -> Result<t::KbMisspeltResponse, Failure> {
+        let wrong = |text: &BoundedText<0, 1048576>| self.shared.spelling.wrong(text.as_str(), r.typst).into_iter().map(|w| t::KbMisspeltResponse_MapWords_Words_Item_Item { start: wire_idx(w.start), end: wire_idx(w.end) }).collect();
+        answer(Ok(t::KbMisspeltResponse::MapWords(t::KbMisspeltResponse_MapWords { words: r.texts.iter().map(wrong).collect() })))
+    }
+
+    fn kb_spelling(&self, r: t::KbSpellingRequest) -> Result<t::KbSpellingResponse, Failure> {
+        let (spelling, word) = (&self.shared.spelling, r.word.as_str().replace('\u{2019}', "'"));
+        let kept = r.own.map_or(Ok(()), |own| spelling.keep(&word, own));
+        answer(kept.map_err(|e| HubError::failed(format!("keep a word: {e}"))).map(|()| {
+            let known = spelling.knows(&word);
+            let offers = if known { Vec::new() } else { spelling.offers(&word) };
+            t::KbSpellingResponse::MapKnownOffersOwn(t::KbSpellingResponse_MapKnownOffersOwn { known, own: spelling.is_own(&word), offers })
+        }))
     }
 
     fn kb_add_comment(&self, r: t::KbAddCommentRequest) -> Result<t::KbAddCommentResponse, Failure> {

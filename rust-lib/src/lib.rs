@@ -67,6 +67,7 @@ mod index;
 mod junk;
 mod seen;
 mod space;
+mod spelling;
 mod sync;
 mod tex;
 mod to_typst;

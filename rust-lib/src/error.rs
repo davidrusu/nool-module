@@ -172,6 +172,8 @@ failure_arms! {
     KbPageTreeResponse => KbPageTreeResponse_MapFailure,
     KbPasteMarkdownResponse => KbPasteMarkdownResponse_MapFailure,
     KbAsTypstResponse => KbAsTypstResponse_MapFailure,
+    KbMisspeltResponse => KbMisspeltResponse_MapFailure,
+    KbSpellingResponse => KbSpellingResponse_MapFailure,
     KbLookResponse => KbLookResponse_MapFailure,
     KbRemoveRefResponse => KbRemoveRefResponse_MapFailure,
     KbTidyResponse => KbTidyResponse_MapFailure,

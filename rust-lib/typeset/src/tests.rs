@@ -7,7 +7,7 @@ fn screen() -> Screen {
 const LONG: Duration = Duration::from_secs(20);
 
 fn whole<'a>(texts: &[&'a str]) -> Vec<Block<'a>> {
-    texts.iter().map(|text| Block { text, limit: LONG, written: None }).collect()
+    texts.iter().map(|text| Block { text, limit: LONG, written: None, width: None }).collect()
 }
 
 fn set(formatting: &str, blocks: &[&str]) -> Set {
@@ -24,7 +24,7 @@ fn same(a: &Drawn, b: &Drawn) -> bool {
 
 #[test]
 fn what_a_block_defines_sets_and_counts_is_there_after_it() {
-    let (d, f, _) = set("#let k = 3\n#set heading(numbering: \"1.\")", &[
+    let (d, f, ..) = set("#let k = 3\n#set heading(numbering: \"1.\")", &[
         "#let xs = range(4).map(i => i * k)", "= One", "#xs.sum()", "18", "= Two", "= Two #counter(heading).update(1)", "#set text(red)", "18",
     ]);
     assert!(f.is_empty() && d.iter().all(|d| d.mistakes.is_empty()), "{d:?}");
@@ -42,7 +42,7 @@ fn a_mistake_is_its_blocks_own() {
     assert_eq!(d[1].mistakes[0].what, "unknown variable: nothing");
     assert_eq!(d[1].mistakes[0].at, 1..8);
     assert!(d[0].picture.is_some() && d[8].picture.is_some() && same(&d[6], &d[7]));
-    let (d, f, _) = set("#set nothing()", &["a"]);
+    let (d, f, ..) = set("#set nothing()", &["a"]);
     assert!(!f.is_empty() && d[0].picture.is_some());
 }
 
@@ -109,7 +109,7 @@ fn a_whole_page() {
     let screen = Screen { width: 520.0, ink: "#2b2622".into(), scale: 2.0 };
     let formatting = "#set text(font: \"Libertinus Serif\", size: 11pt)\n#set par(justify: true)\n#set heading(numbering: \"1.1\")\n#set math.equation(numbering: \"(1)\")";
     let started = std::time::Instant::now();
-    let (drawn, wrong, _) = Setter::default().set(&screen, formatting, &whole(&blocks), &HashMap::new(), LONG);
+    let (drawn, wrong, ..) = Setter::default().set(&screen, formatting, &whole(&blocks), &HashMap::new(), LONG);
     println!("{:?}", started.elapsed());
     assert!(wrong.is_empty(), "{wrong:?}");
     for (i, d) in drawn.iter().enumerate() {
@@ -196,7 +196,7 @@ const ENDLESS: &str = "#for i in range(4000) { for j in range(4000) { for k in r
 #[test]
 fn what_runs_is_named() {
     let at = |text: &str| {
-        let block = [Block { text, limit: LONG, written: None }];
+        let block = [Block { text, limit: LONG, written: None, width: None }];
         let mut s = Setter::default();
         (0..50).find_map(|_| s.set(&screen(), "", &block, &HashMap::new(), Duration::from_millis(20)).0[0].doing.clone().filter(|w| !w.is_empty()))
     };
@@ -211,7 +211,7 @@ fn each_block_has_its_time() {
     let ms = Duration::from_millis;
     let blocks = |limit: Duration, last: &'static str| {
         ["#let k = 1\nabove", "#for i in range(100000) { let x = i }", "#let slow = { let n = 0; for i in range(3000) { for j in range(3000) { n += 1 } }; n }", last]
-            .map(|text| Block { text, limit, written: None })
+            .map(|text| Block { text, limit, written: None, width: None })
     };
     let mut ask = |blocks: &[Block], soon| s.set(&screen(), "", blocks, &HashMap::new(), soon).0;
     let waits = |d: &[Drawn]| d.iter().map(|d| d.waits).collect::<Vec<_>>();
@@ -230,7 +230,7 @@ fn each_block_has_its_time() {
     assert!(turns > 0 && d.iter().all(|d| d.mistakes.is_empty()) && d[3].picture.is_some());
     assert!(d[2].took > ms(150), "{:?}", d[2].took);
     // One that never ends is given up on; what does not need it goes on.
-    let end = [Block { text: "#let k = 1\nabove", limit: LONG, written: None }, Block { text: ENDLESS, limit: ms(400), written: None }, Block { text: "#k below", limit: LONG, written: None }];
+    let end = [Block { text: "#let k = 1\nabove", limit: LONG, written: None, width: None }, Block { text: ENDLESS, limit: ms(400), written: None, width: None }, Block { text: "#k below", limit: LONG, written: None, width: None }];
     let t = Instant::now();
     let d = ask(&end, LONG);
     assert!(t.elapsed() < ms(5000) && d[1].mistakes[0].what.starts_with("takes longer than") && d[2].picture.is_some(), "{d:?}");
@@ -363,7 +363,7 @@ fn a_formula_that_is_written_is_text() {
 #[test]
 fn what_comes_after_a_formula_is_not_run_again() {
     let (screen, open) = (Screen { width: 400.0, ink: "#000000".into(), scale: 1.0 }, HashMap::new());
-    let block = |text, written| Block { text, limit: LONG, written };
+    let block = |text, written| Block { text, limit: LONG, written, width: None };
     let mut setter = Setter::default();
     setter.set(&screen, "", &[block("a $x$", None), block("#let k = 1", None)], &open, LONG);
     let was = setter.parts.clone();
@@ -423,7 +423,7 @@ fn what_is_wrong_does_not_take_the_rest_along() {
 #[test]
 fn a_function_used_wrongly_is_not_to_blame() {
     let help = "#set heading(numbering: \"1.\")\n#let half(x) = layout(size => size.width / x)";
-    let (d, wrong, _) = set(help, &["= One <one>", "At @one, #half[a] and #half(2pt).", "@one"]);
+    let (d, wrong, ..) = set(help, &["= One <one>", "At @one, #half[a] and #half(2pt).", "@one"]);
     assert!(wrong.is_empty(), "{wrong:?}");
     assert!(d.iter().all(|d| d.picture.is_some()));
     assert_eq!(d.iter().map(|d| d.mistakes.len()).collect::<Vec<_>>(), [0, 1, 0], "{d:?}");
@@ -647,4 +647,73 @@ fn a_very_long_block_is_shown_too() {
     let (w, h) = sides(&p.png);
     assert!(p.height > 5000.0 && w <= 4096 && h <= 4096 && h > 4000, "{w} {h}");
     assert!(sheets(&d, 480.0, 2.0, 1000).iter().all(|(_, s)| sides(s).0 == 480 * 2 + (4.0 * ROOM) as u32));
+}
+
+#[test]
+fn a_mark_is_text_until_the_space_after_it() {
+    let marks = |text: &str| mend::begun(text).text;
+    for (text, begun) in [("=", "\\="), ("==", "\\=="), ("a\n=\nb", "a\n\\=\nb"), ("-", "\\-"), ("+", "\\+"), ("1.", "1\\."), ("- a\n-", "- a\n\\-")] {
+        assert_eq!(marks(text), begun);
+    }
+    for text in ["= ", "= Some", "=Some", "- \n- b", "$a =$", "```\n=\n```", "#let a = {\n1\n}", "a = b"] {
+        assert_eq!(marks(text), text);
+    }
+    // As `=S` is, which it may become, and with the caret on either side of it.
+    let one = |text: &str| set("#set heading(numbering: \"1.\")", &[text]).0.remove(0);
+    let (mark, text) = (one("="), one("=S"));
+    assert_eq!((mark.height, mark.mistakes.len()), (text.height, 0));
+    assert!(one("= S").height > mark.height);
+    let stops: Vec<usize> = mark.picture.unwrap().map.lines[0].stops.iter().map(|s| s.1).collect();
+    assert_eq!(stops, [0, 1]);
+    // What is open is closed as well.
+    assert_eq!(one("*a\n=").mistakes.len(), 1);
+}
+
+#[test]
+fn the_font_a_page_begins_in() {
+    let font = |formatting: &str, blocks: &[&str]| set(formatting, blocks).3;
+    assert_eq!(font("", &["a"]), "Libertinus Serif");
+    assert_eq!(font("#set text(font: \"New Computer Modern\")\n\n#set heading(numbering: \"1.\")", &["a"]), "New Computer Modern");
+    assert_eq!(font("#show: set text(font: (\"Not Here\", \"DejaVu Sans Mono\"))", &["a"]), "DejaVu Sans Mono");
+    assert_eq!(font("#set text(font: \"New Computer Modern\")", &["#set text(font: \"DejaVu Sans Mono\")", "a"]), "DejaVu Sans Mono");
+    // What is defined shows nothing.
+    assert_eq!(font("#let a = 1\n#let f(x) = x", &["#let b = 2\n#set text(font: \"New Computer Modern\")\na"]), "New Computer Modern");
+    assert_eq!(font("", &["a", "#set text(font: \"DejaVu Sans Mono\")"]), "Libertinus Serif");
+}
+
+#[test]
+fn an_empty_block_is_where_its_first_letter_will_be() {
+    let page = |text: &str| set("#set heading(numbering: \"1.\")", &["= Here", text, "after"]).0;
+    let line = |d: &Drawn| { let m = &d.picture.as_ref().unwrap().map.lines[0]; (m.top, m.height, m.stops[0]) };
+    for blank in ["", " ", "\n"] {
+        let (empty, one) = (page(blank), page("A"));
+        assert_eq!(line(&empty[1]), line(&one[1]));
+        assert_eq!(empty.iter().map(|d| d.height).collect::<Vec<_>>(), one.iter().map(|d| d.height).collect::<Vec<_>>());
+        assert!(empty[1].picture.as_ref().unwrap().map.lines[0].stops.iter().all(|s| s.1 == 0));
+    }
+    // No formatting is no line.
+    assert_eq!(set("", &["a"]).0[0].height, set("#let a = 1", &["a"]).0[0].height);
+    eprintln!("{:?} of {}", line(&page("")[1]), page("")[1].height);
+}
+
+#[test]
+fn beside_another_a_block_has_its_own_width() {
+    let long = "word ".repeat(60);
+    let texts = ["= Before", "#set text(size: 14pt)\n#rect(width: 100%)", &long, "#nothing", "after"];
+    let mut blocks = whole(&texts);
+    let (all, ..) = Setter::default().set(&screen(), "", &blocks, &HashMap::new(), LONG);
+    blocks[1..4].iter_mut().for_each(|b| b.width = Some(228.0));
+    let mut setter = Setter::default();
+    let (d, ..) = setter.set(&screen(), "", &blocks, &HashMap::new(), LONG);
+    let wide = |d: &Drawn| d.picture.as_ref().unwrap().width - 2.0 * ROOM;
+    assert_eq!(d.iter().map(wide).collect::<Vec<_>>(), [480.0, 228.0, 228.0, 228.0, 480.0]);
+    let lines = |d: &Drawn| d.picture.as_ref().unwrap().map.lines.len();
+    assert!(lines(&d[2]) >= 2 * lines(&all[2]) - 1, "{} {}", lines(&d[2]), lines(&all[2]));
+    assert!(d[2].picture.as_ref().unwrap().map.lines.iter().all(|l| l.stops.iter().all(|s| s.0 < 229.0)), "all in it");
+    // It says what is wrong as it does elsewhere, and sets for what comes after.
+    assert_eq!(d[3].mistakes, all[3].mistakes);
+    assert!(same(&d[0], &all[0]) && same(&d[4], &all[4]), "the others are as they were");
+    // Moved back it is as wide again.
+    let (back, ..) = setter.set(&screen(), "", &whole(&texts), &HashMap::new(), LONG);
+    assert!((0..5).all(|i| same(&back[i], &all[i])));
 }

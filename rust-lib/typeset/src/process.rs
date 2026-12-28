@@ -41,7 +41,7 @@ enum Ask {
 struct Whole {
     screen: Screen,
     formatting: String,
-    blocks: Vec<(String, Duration, Option<String>)>,
+    blocks: Vec<(String, Duration, Option<String>, Option<f64>)>,
     open: HashMap<usize, HashSet<String>>,
     soon: Duration,
     failed: Failed,
@@ -98,7 +98,7 @@ pub fn serve() -> ! {
         if !setter.files.iter().map(name).eq(files.iter().map(name)) {
             setter.files = Arc::new(files);
         }
-        let blocks: Vec<Block> = it.blocks.iter().map(|(text, limit, written)| Block { text, limit: *limit, written: written.as_deref() }).collect();
+        let blocks: Vec<Block> = it.blocks.iter().map(|(text, limit, written, width)| Block { text, limit: *limit, written: written.as_deref(), width: *width }).collect();
         let mut set = setter.set(&it.screen, &it.formatting, &blocks, &it.open, it.soon);
         let mut now = HashSet::new();
         for p in set.0.iter_mut().filter_map(|d| d.picture.as_mut()) {
@@ -187,14 +187,14 @@ impl Page {
         let mut ask = Whole {
             screen: screen.clone(),
             formatting: formatting.into(),
-            blocks: blocks.iter().map(|b| (b.text.into(), b.limit, b.written.map(Into::into))).collect(),
+            blocks: blocks.iter().map(|b| (b.text.into(), b.limit, b.written.map(Into::into), b.width)).collect(),
             open: open.clone(),
             soon,
             failed: Failed::new(),
             files: self.files.iter().map(|f| (f.0.clone(), name(f).1)).collect(),
             new: Vec::new(),
         };
-        let cannot = |why: String| (vec![Drawn::default(); blocks.len()], vec![Mistake { at: 0..0, what: format!("Typst cannot be run: {why}"), hints: Vec::new(), mended: false }], None);
+        let cannot = |why: String| (vec![Drawn::default(); blocks.len()], vec![Mistake { at: 0..0, what: format!("Typst cannot be run: {why}"), hints: Vec::new(), mended: false }], None, String::new());
         // Twice for one to blame, and once after a process that had ended.
         for _ in 0..3 {
             let mut process = match self.process.take().map_or_else(|| Process::start(&self.program, &self.line), Ok) {
@@ -224,7 +224,7 @@ impl Page {
                 self.failed.insert(at, (what.into(), Duration::ZERO));
             }
         }
-        (vec![Drawn { waits: true, ..Drawn::default() }; blocks.len()], Vec::new(), None)
+        (vec![Drawn { waits: true, ..Drawn::default() }; blocks.len()], Vec::new(), None, String::new())
     }
 
     /// To look things up on it, also while it is set.

@@ -702,11 +702,12 @@ nool.kb_page = {
   kind: tstr,
 }
 
-; With `committed`, titles as in `kb_canvas_request`.
+; With `committed`, titles as in `kb_canvas_request`. `formatting`: a name for what every Typst
+; document starts with, another one when that changes; "" where there is none.
 nool.kb_page_tree_request = { space: nool.space, ? committed: bool }
 
 nool.kb_page_tree_response =
-  { pages: [* nool.kb_page] } /
+  { pages: [* nool.kb_page], formatting: tstr } /
   { failure: nool.failure }
 
 ; The op DAG behind one page, for a visualizer: every applied node of every object the page
@@ -930,7 +931,8 @@ nool.kb_set_block = {
 ; milliseconds. `card`: only to be looked at, so the pages that are written in stay at hand. `face`:
 ; the page's top is one picture, the first block's, so many hundredths of a point high. With
 ; `since`, what an answer `said`, only the blocks that are not as they were in it, and those `gone`;
-; without, or if there was another answer after that, all of them.
+; without, or if there was another answer after that, all of them. `font`: the family its text begins in,
+; "" while that is not known.
 nool.kb_open = { block: nool.id, path: tstr }
 ; The caret is in the formula that begins at `at`: its source is shown, and can be written in.
 nool.kb_writing = { block: nool.id, at: uint32 }
@@ -945,9 +947,10 @@ nool.kb_typeset_request = {
   ? writing: nool.kb_writing,
   ? card: bool,
   ? face: int32,
+  ? side: uint32,
 }
 nool.kb_typeset_response =
-  { said: uint32, blocks: [* nool.kb_set_block], gone: [* nool.id], formatting: [* nool.kb_mistake], ? laying: uint32 } /
+  { said: uint32, blocks: [* nool.kb_set_block], gone: [* nool.id], formatting: [* nool.kb_mistake], ? laying: uint32, font: tstr } /
   { failure: nool.failure }
 
 nool.kb_comments_request = {
@@ -1604,6 +1607,21 @@ nool.kb_paste_markdown_response =
 nool.kb_as_typst_request = { text: tstr .size (1..1048576), formula: bool }
 nool.kb_as_typst_response =
   { blocks: [* tstr] } /
+  { failure: nool.failure }
+
+; The words in each of `texts`, by where they start and end, that are in no dictionary: the English one that
+; comes with the hub, and the user's own. In `typst` only what is prose is looked at. What is no plain word is
+; left out: names with digits or capitals in them, and other alphabets.
+nool.kb_misspelt_request = { texts: [* tstr .size (0..1048576)], typst: bool }
+nool.kb_misspelt_response =
+  { words: [* [* { start: uint32, end: uint32 }]] } /
+  { failure: nool.failure }
+
+; What `word` may have been meant to be, the likeliest first, and none if it is `known`. With `own` it is put
+; in the user's own dictionary, or taken out of it. The answer's `own`: whether it is there.
+nool.kb_spelling_request = { word: tstr .size (1..100), ? own: bool }
+nool.kb_spelling_response =
+  { known: bool, own: bool, offers: [* tstr] } /
   { failure: nool.failure }
 
 ; What can be written at `at` in a block of a Typst document, whose text is `text` now: `offers`, the

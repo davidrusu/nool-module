@@ -45,6 +45,7 @@
           ./rust-lib/Cargo.toml
           ./rust-lib/Cargo.lock
           ./rust-lib/src
+          ./rust-lib/dictionaries
           ./rust-lib/chain
           ./rust-lib/typeset
           ./rust-lib/mcp

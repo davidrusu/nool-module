@@ -895,7 +895,7 @@ fn kind_of(name: &str) -> String {
 /// How a document uses its file: a picture is shown, data gets a name.
 fn use_of(file: &str, kind: &str) -> String {
     let read = match kind {
-        "png" | "jpeg" | "gif" | "webp" | "svg" => return format!("#image(\"{file}\")"),
+        "png" | "jpeg" | "gif" | "webp" | "svg" => return format!("#align(center, image(\"{file}\"))"),
         "typ" => return format!("#import \"{file}\": *"),
         "bib" => return format!("#bibliography(\"{file}\")"),
         "csv" | "json" | "toml" | "yaml" | "xml" => kind,
@@ -1963,12 +1963,12 @@ mod tests {
         let artifact = insert_image(&mut sp, &page, &block, &png, "My boat (1).PNG").unwrap();
         let name = format!("My-boat-1-{}.png", hex::encode(&artifact.0[..4]));
         let blocks = kb::source(&sp.web, &page);
-        assert_eq!(blocks[0].text, format!("#image(\"{name}\")"));
+        assert_eq!(blocks[0].text, format!("#align(center, image(\"{name}\"))"));
         assert_eq!(kb::files(&sp.web, &page, &blocks), [(name.clone(), artifact)].into());
         let card = kb::card(&sp.web, &page);
         assert_eq!(card.outline[0].artifact, Some(crate::error::wire_id(&artifact)));
         // Data is read, under its name.
-        for (name, use_) in [("boats 2.csv", "#let boats-2 = csv("), ("3.txt", "#let data-3 = read("), ("notes", "#let notes = read("), ("a.typ", "#import "), ("map.svg", "#image(")] {
+        for (name, use_) in [("boats 2.csv", "#let boats-2 = csv("), ("3.txt", "#let data-3 = read("), ("notes", "#let notes = read("), ("a.typ", "#import "), ("map.svg", "#align(center, image(")] {
             let csv = insert_image(&mut sp, &page, &block, &Value::Bytes(format!("a,{name}").into_bytes()), name).unwrap();
             let blocks = kb::source(&sp.web, &page);
             assert!(blocks[1].text.starts_with(use_), "{}", blocks[1].text);

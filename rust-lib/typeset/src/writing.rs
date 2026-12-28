@@ -37,6 +37,25 @@ impl Written {
     }
 }
 
+/// Where in `text` there is prose, and no code, formula, link or label.
+pub fn prose(text: &str) -> Vec<Range<usize>> {
+    fn walk(node: &LinkedNode, out: &mut Vec<Range<usize>>) {
+        use SyntaxKind::*;
+        match node.kind() {
+            // An apostrophe is within a word.
+            Text | SmartQuote => match out.last_mut() {
+                Some(last) if last.end == node.offset() => last.end = node.range().end,
+                _ => out.push(node.range()),
+            },
+            Raw | Equation => {}
+            _ => node.children().for_each(|n| walk(&n, out)),
+        }
+    }
+    let mut out = Vec::new();
+    walk(&LinkedNode::new(&parse(text)), &mut out);
+    out
+}
+
 /// The formula that begins at `at`, if it can be shown as raw text.
 pub fn formula(text: &str, at: usize) -> Option<Formula> {
     fn find(node: &LinkedNode, at: usize) -> Option<Formula> {

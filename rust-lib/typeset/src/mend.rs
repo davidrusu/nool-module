@@ -37,9 +37,32 @@ pub(crate) fn holds(kind: SyntaxKind) -> bool {
     matches!(kind, Markup | Strong | Emph | Heading | ListItem | EnumItem | TermItem)
 }
 
-/// `text` with what is open in it closed, as far as it helps.
-pub(crate) fn closed(text: &str) -> Written {
+/// `text` as it is, but for marks with nothing after them, not even a space: they are not a heading
+/// or an item yet, as the letter that comes next would make text of them. Without any text there is
+/// a line all the same, with nothing on it, where that letter will be.
+pub(crate) fn begun(text: &str) -> Written {
+    fn walk(node: &LinkedNode, text: &str, out: &mut Vec<usize>) {
+        use SyntaxKind::*;
+        let at = node.range();
+        match node.kind() {
+            HeadingMarker | ListMarker if text[at.end..].chars().next().is_none_or(|c| c == '\n') => out.push(at.start),
+            EnumMarker if text[at.end..].chars().next().is_none_or(|c| c == '\n') => out.push(at.end - 1),
+            _ => node.children().for_each(|n| walk(&n, text, out)),
+        }
+    }
+    let mut marks = Vec::new();
+    walk(&LinkedNode::new(&parse(text)), text, &mut marks);
     let mut out = Written { text: text.into(), added: Vec::new() };
+    marks.into_iter().rev().for_each(|at| out.insert(at, "\\"));
+    if text.trim().is_empty() {
+        out.insert(0, "~");
+    }
+    out
+}
+
+/// As `begun`, with what is open in it closed, as far as it helps.
+pub(crate) fn closed(text: &str) -> Written {
+    let mut out = begun(text);
     let (mut many, mut wrong) = errors(&out.text);
     while many > 0 {
         // What is opened last is closed first.

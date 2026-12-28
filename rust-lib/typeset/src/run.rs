@@ -11,18 +11,29 @@ use typst::comemo::{Constraint, Track, Tracked};
 use typst::diag::{SourceDiagnostic, SourceResult};
 use typst::ecow::EcoVec;
 use typst::engine::{Engine, Route, Sink, Traced};
-use typst::foundations::{Binding, Content, Context, Label, Output, Recipe, Scope, Scopes, StyleChain, Styles, Target, TargetElem, Unlabellable, Value};
+use typst::foundations::{Binding, Content, Context, Label, NativeElement, Output, Recipe, Scope, Scopes, Smart, StyleChain, Styles, Target, TargetElem, Transformation, Unlabellable, Value};
+use typst::layout::{Abs, BlockBody, BlockElem};
 use typst::introspection::{EmptyIntrospector, Introspector, MAX_ITERS, MetadataElem};
 use typst::model::ParbreakElem;
 use typst::syntax::{DiagSpan, DiagSpanKind, LinkedNode, RootedPath, Side, Source, SyntaxKind, SyntaxNode, VirtualPath, VirtualRoot, ast};
-use typst::text::TextElem;
+use typst::text::{SpaceElem, TextElem, families};
 use typst::utils::{Protected, hash128};
 use typst_eval::{Eval, Vm};
 use typst_layout::PagedDocument;
 
 use crate::files::{Files, Here, Read, key};
 use crate::map::Map;
-use crate::{LIBRARY, Mistake, Written, defs, mark, mend};
+use crate::{FONTS, LIBRARY, Mistake, Written, defs, mark, mend};
+
+/// The font the text of these parts begins in, of those there are.
+pub(crate) fn font(parts: &[Arc<Ran>]) -> String {
+    let mut styles = Styles::new();
+    let _ = parts.iter().all(|part| part.sets(&mut styles));
+    let base = StyleChain::new(&LIBRARY.styles);
+    let chain = base.chain(&styles);
+    let index = families(chain).find_map(|f| FONTS.0.select_family(f.as_str()).next());
+    index.and_then(|i| FONTS.0.info(i)).map(|f| f.family.clone()).unwrap_or_default()
+}
 
 /// A part's content, in order. A rule holds for all that comes after it, in later parts too.
 #[derive(Clone)]
@@ -30,6 +41,8 @@ enum Piece {
     Content(Content),
     Set(Styles),
     Show(Recipe),
+    /// What is beside something else, so wide.
+    Narrow(f64, Vec<Piece>),
 }
 
 /// What is defined before a part, and its name.
@@ -66,6 +79,10 @@ impl Ran {
     pub fn new(slot: usize, text: &str, key: u128, before: &Before, doing: &Mutex<String>, here: &Here) -> Self {
         let since = Instant::now();
         let mut ran = Self::not(slot, text, key, before);
+        let begun = mend::begun(text);
+        if !begun.added.is_empty() {
+            ran.write(begun);
+        }
         let (errors, _) = ran.source.root().errors_and_warnings();
         let unread = !errors.is_empty();
         let errors: Vec<_> = errors.into_iter().map(SourceDiagnostic::from).map(|d| ran.mistake(&d, false)).collect();
@@ -169,6 +186,24 @@ impl Ran {
     /// Whether that is what it comes to with so long to do it and these files.
     pub fn is(&self, limit: Duration, files: &Files) -> bool {
         self.gave_up.is_none_or(|l| l == limit) && self.read.iter().all(|(n, k)| key(files, n) == *k)
+    }
+
+    /// The styles it sets for what comes after, up to its first content; whether there is none.
+    fn sets(&self, styles: &mut Styles) -> bool {
+        for (_, piece) in &self.pieces {
+            let set = match piece {
+                Piece::Set(set) => set,
+                Piece::Show(show) => match (show.selector(), show.transform()) {
+                    (None, Transformation::Style(set)) => set,
+                    _ => continue,
+                },
+                Piece::Content(c) if c.is_empty() || c.is::<ParbreakElem>() || c.is::<SpaceElem>() => continue,
+                Piece::Content(_) | Piece::Narrow(..) => return false,
+            };
+            let outer = std::mem::replace(styles, set.clone());
+            styles.apply(outer);
+        }
+        true
     }
 
     /// What its piece `n` is.
@@ -356,7 +391,9 @@ fn label_last(pieces: &mut [(Option<Range<usize>>, Piece)], label: Label) {
 /// only shows to be wrong when they are: that is as it is written then, or all of the part is left
 /// out. It defines what it does. The parts are as they are shown then. What counts and refers starts from
 /// what it was in `was`, the document of before, which is mostly right already.
-pub(crate) fn lay(parts: &mut [Arc<Ran>], first: usize, here: &Here, was: Option<&PagedDocument>) -> (Option<PagedDocument>, Vec<Vec<Mistake>>) {
+/// `widths`: of the last parts, the blocks, those that are not as wide as the page.
+pub(crate) fn lay(parts: &mut [Arc<Ran>], widths: &[Option<f64>], here: &Here, was: Option<&PagedDocument>) -> (Option<PagedDocument>, Vec<Vec<Mistake>>) {
+    let first = parts.len() - widths.len();
     let mut out = vec![Vec::new(); parts.len()];
     // The pieces that are wrong, by part; nothing for a part that is left out.
     let mut bad = vec![Some(HashSet::new()); parts.len()];
@@ -364,17 +401,26 @@ pub(crate) fn lay(parts: &mut [Arc<Ran>], first: usize, here: &Here, was: Option
     let set = |parts: &[Arc<Ran>], (last, end): (usize, usize), bad: &[Option<HashSet<usize>>]| {
         let mut pieces = Vec::new();
         for (i, part) in parts[..=last].iter().enumerate() {
+            let mut own = Vec::new();
             if i >= first {
                 let mark = Content::new(MetadataElem::new(Value::Int(part.slot as i64))).labelled(mark());
-                pieces.extend([ParbreakElem::shared().clone(), mark, ParbreakElem::shared().clone()].map(Piece::Content));
+                own.extend([ParbreakElem::shared().clone(), mark, ParbreakElem::shared().clone()].map(Piece::Content));
             }
-            let Some(bad) = &bad[i] else { continue };
-            for (n, (at, piece)) in part.pieces.iter().enumerate().take(if i == last { end } else { usize::MAX }) {
-                if !bad.contains(&n) {
-                    pieces.push(piece.clone());
+            for (n, (at, piece)) in part.pieces.iter().enumerate().take_while(|_| bad[i].is_some()).take(if i == last { end } else { usize::MAX }) {
+                if bad[i].as_ref().is_some_and(|bad| !bad.contains(&n)) {
+                    own.push(piece.clone());
                 } else if let Some((at, node)) = at.clone().and_then(|at| Some((at.clone(), part.top(&at)?))) {
-                    pieces.extend(as_written(&part.source, node, at).map(|p| p.1));
+                    own.extend(as_written(&part.source, node, at).map(|p| p.1));
                 }
+            }
+            match i.checked_sub(first).and_then(|b| widths[b]) {
+                Some(width) => {
+                    // What it sets holds for what comes after it as well.
+                    let rules: Vec<_> = own.iter().filter(|p| !matches!(p, Piece::Content(_))).cloned().collect();
+                    pieces.push(Piece::Narrow(width, own));
+                    pieces.extend(rules);
+                }
+                None => pieces.append(&mut own),
             }
         }
         document(pieces, here, was)
@@ -482,6 +528,10 @@ fn join(engine: &mut Engine, context: Tracked<Context>, pieces: Vec<Piece>) -> S
             Piece::Content(c) => c,
             Piece::Set(styles) => rest().styled_with_map(styles),
             Piece::Show(recipe) => rest().styled_with_recipe(engine, context, recipe)?,
+            Piece::Narrow(width, pieces) => {
+                let body = join(engine, context, pieces)?;
+                BlockElem::new().with_width(Smart::Custom(Abs::pt(width).into())).with_body(Some(BlockBody::Content(body))).pack()
+            }
         };
         after.push(content);
     }

@@ -215,7 +215,7 @@ pub(crate) mod tests {
     pub(crate) fn wrong(blocks: &[String]) -> Vec<String> {
         let screen = Screen { width: 400.0, ink: "#000000".into(), scale: 1.0 };
         let limit = Duration::from_secs(20);
-        let all: Vec<_> = blocks.iter().map(|b| Block { text: b, limit, written: None }).collect();
+        let all: Vec<_> = blocks.iter().map(|b| Block { text: b, limit, written: None, width: None }).collect();
         let (drawn, ..) = Setter::default().set(&screen, "", &all, &HashMap::new(), limit);
         let told = |(b, d): (&String, &Drawn)| d.mistakes.iter().map(|m| format!("{b}: {}", m.what)).collect::<Vec<_>>();
         blocks.iter().zip(&drawn).flat_map(told).collect()

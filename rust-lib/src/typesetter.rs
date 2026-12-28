@@ -28,6 +28,8 @@ type Place = (Id, usize, usize);
 
 struct AtHand {
     page: Id,
+    /// The side of the window it is on: a page on both can have two widths.
+    side: usize,
     /// Only looked at so far.
     card: bool,
     set: Arc<Mutex<Page>>,
@@ -40,7 +42,8 @@ pub(crate) struct Typesetter {
     pages: Mutex<Vec<AtHand>>,
     /// The formula that is written, as it last came to something.
     good: Mutex<Option<(Place, String)>>,
-    said: Mutex<Said>,
+    /// By side.
+    said: [Mutex<Said>; 2],
 }
 
 /// The last answer about a page that is written in: the next tells only what is not as it was in it.
@@ -62,14 +65,14 @@ impl Said {
 }
 
 impl Typesetter {
-    pub(crate) fn said(&self) -> MutexGuard<'_, Said> {
-        self.said.lock().unwrap_or_else(|p| p.into_inner())
+    pub(crate) fn said(&self, side: usize) -> MutexGuard<'_, Said> {
+        self.said[side].lock().unwrap_or_else(|p| p.into_inner())
     }
 
     /// `card`: not to be written in now. `files`: what the page can read, by name; `read` answers what is in one, if it is here.
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn set(&self, page: Id, card: bool, screen: &Screen, formatting: &str, blocks: &[Block], open: &HashMap<usize, HashSet<String>>, files: BTreeMap<String, Id>, read: impl Fn(&Id) -> Option<Vec<u8>>) -> Set {
-        let page = self.page(page, card);
+    pub(crate) fn set(&self, page: Id, side: usize, card: bool, screen: &Screen, formatting: &str, blocks: &[Block], open: &HashMap<usize, HashSet<String>>, files: BTreeMap<String, Id>, read: impl Fn(&Id) -> Option<Vec<u8>>) -> Set {
+        let page = self.page(page, side, card);
         let mut page = page.lock().unwrap_or_else(|p| p.into_inner());
         let held: HashMap<_, _> = std::mem::take(&mut page.files).into_values().flatten().collect();
         let file = |id: Id| Some((id.0, held.get(&id.0).cloned().or_else(|| read(&id).map(Bytes::new))?));
@@ -84,16 +87,19 @@ impl Typesetter {
     }
 
     /// One that was a card is opened with all that was worked out for it.
-    fn page(&self, page: Id, card: bool) -> Arc<Mutex<Page>> {
+    fn page(&self, page: Id, side: usize, card: bool) -> Arc<Mutex<Page>> {
         let mut pages = self.pages.lock().unwrap_or_else(|p| p.into_inner());
-        let mut it = match pages.iter().position(|p| p.page == page) {
+        let here = |p: &AtHand| p.page == page && p.side == side;
+        let mut it = match pages.iter().position(here).or_else(|| pages.iter().position(|p| p.page == page && (card || p.card))) {
             Some(i) => pages.remove(i),
             None => {
                 let set = Page::new(program("nool-typeset"));
-                AtHand { page, card, line: set.line(), set: Arc::new(Mutex::new(set)) }
+                AtHand { page, side, card, line: set.line(), set: Arc::new(Mutex::new(set)) }
             }
         };
-        it.card &= card;
+        if it.card && !card {
+            (it.card, it.side) = (false, side);
+        }
         let set = it.set.clone();
         pages.insert(0, it);
         let mut left = [OPEN, CARDS];
@@ -227,7 +233,7 @@ mod tests {
         let (screen, long) = (Screen { width: 400.0, ink: "#000000".into(), scale: 1.0 }, Duration::from_secs(20));
         let (all, setter) = (Typesetter::default(), Mutex::new(nool_typeset::Setter::default()));
         let write = |text: &str, at: usize| {
-            let blocks = [Block { text, limit: long, written: None }];
+            let blocks = [Block { text, limit: long, written: None, width: None }];
             let ((drawn, ..), written) = all.write(Id([0; 32]), 0, at, &blocks, |b| setter.lock().unwrap().set(&screen, "", b, &HashMap::new(), long));
             let has = map(source(text, written.as_ref()), &drawn[0].picture.as_ref().unwrap().map, &BTreeMap::new());
             (written.map(|w| w.text), mistakes(source(text, None), drawn[0].mistakes.clone()).len(), has)

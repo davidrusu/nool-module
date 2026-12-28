@@ -40,8 +40,8 @@ fn main() {
         let mut set = |texts: &[String]| {
             let t = Instant::now();
             loop {
-                let b: Vec<Block> = texts.iter().map(|text| Block { text, limit: Duration::from_secs(10), written: None }).collect();
-                let (drawn, wrong, _) = page.set(&screen, &formatting, &b, &HashMap::new(), Duration::from_millis(300));
+                let b: Vec<Block> = texts.iter().map(|text| Block { text, limit: Duration::from_secs(10), written: None, width: None }).collect();
+                let (drawn, wrong, ..) = page.set(&screen, &formatting, &b, &HashMap::new(), Duration::from_millis(300));
                 assert!(wrong.is_empty(), "{wrong:?}");
                 if !drawn.iter().any(|d| d.waits) { return t.elapsed().as_secs_f64() * 1e3 }
             }
