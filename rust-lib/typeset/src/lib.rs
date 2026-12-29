@@ -201,7 +201,11 @@ impl Setter {
         let asked = Instant::now();
         let Screen { width, ink, .. } = screen;
         let ink = format!("#set text(fill: rgb(\"{ink}\"))\n#set line(stroke: rgb(\"{ink}\"))\n#set table(stroke: 0.5pt + rgb(\"{ink}\"))\n#show link: it => if type(it.dest) in (str, label) {{ underline(it) }} else {{ it }}\n\
-             #show outline.entry: it => link(it.element.location(), it.indented(it.prefix(), it.body()))");
+             #show outline.entry: it => link(it.element.location(), it.indented(it.prefix(), it.body()))\n\
+             #show list: it => {{\n\
+               let boxed(c) = if c.has(\"text\") {{ c.text.starts-with(regex(\"[☐☑]\")) }} else if c.has(\"children\") {{ c.children.len() > 0 and boxed(c.children.first()) }} else {{ c.has(\"child\") and boxed(c.child) }}\n\
+               if it.body-indent == 0pt or not it.children.all(c => boxed(c.body)) {{ it }} else {{ list(marker: [], body-indent: 0pt, tight: it.tight, ..it.children) }}\n\
+             }}");
         // One long page as wide as the screen has room for, whatever paper it is for.
         let paper = format!(
             "#set page(width: {width}pt, height: auto, margin: 0pt, columns: 1, fill: none, numbering: none, header: none, \

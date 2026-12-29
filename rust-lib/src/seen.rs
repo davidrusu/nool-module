@@ -21,6 +21,7 @@ use std::sync::Arc;
 use hashseq::hash_node::{Anchor, Payload};
 use hashseq::hashseq::Loc;
 use hashseq::hashseq::ATOM_CHAR;
+use hashseq::value::TOMBSTONE;
 use hashseq::{Cursor, EncodableOp, HashNode, HashSeq, Id, InternedId, Op};
 
 /// Versions kept of one block: a view that shows an older one is that many foreign edits behind.
@@ -72,6 +73,8 @@ pub(crate) struct Seen {
     pub gone: Vec<Gone>,
     /// What it carries from one text to another: each element's id there and here.
     pub carried: Vec<(Id, Id)>,
+    /// What was written here last in each block; the block itself, when it was made here.
+    ours: HashMap<Id, Id>,
 }
 
 /// A stretch removed, as it read, between what stood next to it.
@@ -109,7 +112,7 @@ impl Seen {
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_millis() as u64);
-        Seen { blocks: HashMap::new(), last: (now & ((1 << 43) - 1)) << 10, clock: 0, kept: 0, gone: Vec::new(), carried: Vec::new() }
+        Seen { blocks: HashMap::new(), last: (now & ((1 << 43) - 1)) << 10, clock: 0, kept: 0, gone: Vec::new(), carried: Vec::new(), ours: HashMap::new() }
     }
 
     fn get(&mut self, obj: &Id, number: u64) -> Option<Arc<Version>> {
@@ -163,6 +166,12 @@ impl Seen {
         self.get(obj, base?).filter(|v| v.tips != seq.tips())
     }
 
+    /// The elements of version `base`, and how many of them are before UTF-16 position `pos`.
+    pub(crate) fn elements(&mut self, obj: &Id, seq: &HashSeq, base: u64, pos: usize) -> Option<(Vec<Id>, usize)> {
+        let v = self.get(obj, base)?;
+        Some((v.elems.iter().map(|e| *seq.interns.id(*e)).collect(), v.index(pos)))
+    }
+
     /// Where UTF-16 position `pos` of version `base` is in the current text (UTF-16 too): after
     /// the nearest element to its left that is still there.
     pub(crate) fn place(&mut self, obj: &Id, seq: &HashSeq, base: Option<u64>, pos: usize) -> usize {
@@ -202,6 +211,40 @@ impl Seen {
         }
     }
 
+    /// The elements next to UTF-16 [pos, pos+removed) of version `base`.
+    pub(crate) fn between(&mut self, obj: &Id, seq: &HashSeq, base: Option<u64>, pos: usize, removed: usize) -> (Option<Id>, Option<Id>) {
+        let v = self.shown(obj, seq, base);
+        let id = |i: usize| v.elems.get(i).map(|e| *seq.interns.id(*e));
+        (v.index(pos).checked_sub(1).and_then(id), id(v.index(pos.saturating_add(removed))))
+    }
+
+    /// A block made here: nobody else can have written the same in it.
+    pub(crate) fn made(&mut self, obj: Id) {
+        self.ours.insert(obj, obj);
+    }
+
+    /// Whether nothing in version `base` says that who writes on from it is here: a peer may be
+    /// writing the same.
+    pub(crate) fn takes_turn(&mut self, obj: &Id, seq: &HashSeq, base: Option<u64>) -> bool {
+        let v = self.shown(obj, seq, base);
+        !self.ours.get(obj).is_some_and(|id| v.tips.contains(id) || (id == obj && v.elems.is_empty()))
+    }
+
+    /// Says so, by a mark on nothing of the kind `turn`, which is like no other: the version
+    /// with it.
+    pub(crate) fn turn(&mut self, obj: Id, seq: &mut HashSeq, base: Option<u64>, turn: Id) -> u64 {
+        let v = self.shown(&obj, seq, base);
+        let nowhere = Anchor::After(seq.origin());
+        let pins = v.tips.iter().filter(|t| **t != seq.origin()).copied().collect();
+        let node = HashNode { pins, op: Op::Mark { start: nowhere, end: nowhere, kind_v: turn, value: *TOMBSTONE, overwrites: BTreeSet::new() } };
+        let id = node.id();
+        if seq.apply(node).is_err() {
+            return self.keep(obj, v);
+        }
+        self.ours.insert(obj, id);
+        self.keep(obj, Arc::new(Version { elems: v.elems.clone(), chars: v.chars.clone(), tips: BTreeSet::from([id]) }))
+    }
+
     /// Replaces `removed` UTF-16 units at `pos` of version `base` by `inserted`: exactly the
     /// characters the author saw go, and the text goes between the ones they saw it between.
     /// The number of `base` with the edit made.
@@ -209,7 +252,11 @@ impl Seen {
         let v = self.shown(&obj, seq, base);
         let (at, end) = (v.index(pos), v.index(pos.saturating_add(removed)));
         let items: Vec<Payload> = inserted.chars().map(Payload::Char).collect();
-        self.splice(obj, seq, &v, at, end, &items).0
+        let (rev, new) = self.splice(obj, seq, &v, at, end, &items);
+        if let Some(last) = new.last() {
+            self.ours.insert(obj, *last);
+        }
+        rev
     }
 
     /// The version `base` names, or the current one.

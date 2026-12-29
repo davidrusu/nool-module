@@ -1,0 +1,439 @@
+use super::*;
+use crate::error::core_id;
+use crate::kb_edit::*;
+use crate::space;
+use crate::undo::{Kind, Scope, undo};
+
+const MAX: usize = 150_000;
+
+fn step<R>(sp: &mut SpaceState, page: &Id, f: impl FnOnce(&mut SpaceState) -> HubResult<R>) -> HubResult<R> {
+    sp.undo.begin(Scope::Page(*page), Kind::Other);
+    let r = f(sp);
+    sp.drain_deltas(MAX);
+    r
+}
+
+fn back(sp: &mut SpaceState, page: &Id, redo: bool) {
+    let mut more = true;
+    let mut again = false;
+    while more {
+        more = undo(sp, Scope::Page(*page), redo, again).unwrap().is_some_and(|(_, more)| more);
+        again = true;
+        sp.drain_deltas(MAX);
+    }
+}
+
+fn leaves(sp: &SpaceState, page: &Id) -> Vec<(Id, String)> {
+    kb::page_blocks(&sp.web, page).unwrap().leaves.iter().map(|l| (core_id(&l.block.obj), l.text.to_string())).collect()
+}
+
+fn hear(a: &mut SpaceState, b: &SpaceState) {
+    a.web.merge(b.web.clone());
+    a.index.note_heard(&mut a.web);
+}
+
+/// The version of a block a view has on screen.
+fn shows(sp: &mut SpaceState, block: &Id) -> u64 {
+    sp.seen.current(*block, sp.web.seq(block).unwrap())
+}
+
+fn new_page(sp: &mut SpaceState, text: &str) -> (Id, Id) {
+    let page = create_page(sp, None).unwrap();
+    let block = leaves(sp, &page)[0].0;
+    edit(sp, &block, 0, 0, text).unwrap();
+    sp.drain_deltas(MAX);
+    (page, block)
+}
+
+/// A page Ann writes on and Bob looks at.
+fn two(text: &str) -> (SpaceState, SpaceState, Id, Id) {
+    let (mut ann, mut bob) = (space::in_memory(), space::in_memory());
+    let (page, block) = new_page(&mut ann, text);
+    hear(&mut bob, &ann);
+    (ann, bob, page, block)
+}
+
+/// `follow`, as (block, caret).
+fn at(sp: &mut SpaceState, page: &Id, block: &Id, base: u64, caret: usize) -> Option<(Id, usize)> {
+    follow(sp, page, block, base, caret).unwrap().map(|f| (f.block, f.caret))
+}
+
+#[test]
+fn a_caret_goes_with_a_split_a_join_and_the_undo_of_either() {
+    let (mut ann, mut bob, page, a) = two("h😀ad tail");
+    let before = shows(&mut bob, &a);
+    let b = step(&mut ann, &page, |sp| enter(sp, &page, &a, 6)).unwrap().block;
+    hear(&mut bob, &ann);
+    assert_eq!(at(&mut bob, &page, &a, before, 8), Some((b, 2)));
+    assert_eq!(at(&mut bob, &page, &a, before, 10), Some((b, 4)));
+    assert_eq!(at(&mut bob, &page, &a, before, 6), None, "at the cut: it stays with what it stood after");
+    assert_eq!(at(&mut bob, &page, &a, before, 3), None);
+    assert_eq!(at(&mut bob, &page, &a, 9999, 8), None);
+
+    let split = (shows(&mut bob, &a), shows(&mut bob, &b));
+    back(&mut ann, &page, false);
+    hear(&mut bob, &ann);
+    assert_eq!(leaves(&bob, &page), [(a, "h😀ad tail".into())]);
+    assert_eq!(at(&mut bob, &page, &b, split.1, 2), Some((a, 8)));
+    assert_eq!(at(&mut bob, &page, &b, split.1, 0), Some((a, 6)), "the block is gone: with what came after");
+    assert_eq!(at(&mut bob, &page, &a, split.0, 6), None);
+    assert_eq!(at(&mut bob, &page, &a, before, 8), Some((a, 8)), "there and back");
+
+    back(&mut ann, &page, true);
+    hear(&mut bob, &ann);
+    let b = leaves(&bob, &page)[1].0;
+    let joined = shows(&mut bob, &b);
+    step(&mut ann, &page, |sp| backspace(sp, &page, &b)).unwrap();
+    hear(&mut bob, &ann);
+    assert_eq!(at(&mut bob, &page, &b, joined, 1), Some((a, 7)));
+    let whole = shows(&mut bob, &a);
+    back(&mut ann, &page, false);
+    hear(&mut bob, &ann);
+    let there = at(&mut bob, &page, &a, whole, 7).unwrap();
+    assert_eq!((leaves(&bob, &page)[1].0, 1), there);
+}
+
+#[test]
+fn a_caret_goes_with_text_that_is_carried_twice() {
+    let (mut ann, mut bob, page, a) = two("one two three");
+    let before = shows(&mut bob, &a);
+    let b = step(&mut ann, &page, |sp| enter(sp, &page, &a, 4)).unwrap().block;
+    let c = step(&mut ann, &page, |sp| enter(sp, &page, &b, 4)).unwrap().block;
+    hear(&mut bob, &ann);
+    assert_eq!(at(&mut bob, &page, &a, before, 10), Some((c, 2)));
+    assert_eq!(at(&mut bob, &page, &a, before, 6), Some((b, 2)));
+    // What it stood after is deleted: next to what is left of it.
+    step(&mut ann, &page, |sp| edit(sp, &c, 0, 2, "")).unwrap();
+    hear(&mut bob, &ann);
+    assert_eq!(at(&mut bob, &page, &a, before, 10), Some((b, 4)));
+    assert_eq!(at(&mut bob, &page, &a, before, 11), Some((c, 1)));
+}
+
+/// Deleted text that is written elsewhere too did not go there.
+#[test]
+fn a_deletion_is_not_followed() {
+    let (mut ann, mut bob, page, a) = two("same words");
+    let b = step(&mut ann, &page, |sp| insert_block(sp, &page, Some(a), "")).unwrap().block;
+    hear(&mut bob, &ann);
+    let before = shows(&mut bob, &a);
+    step(&mut ann, &page, |sp| edit(sp, &a, 4, 6, "")).unwrap();
+    step(&mut ann, &page, |sp| edit(sp, &b, 0, 0, " words")).unwrap();
+    hear(&mut bob, &ann);
+    assert_eq!(at(&mut bob, &page, &a, before, 8), None);
+}
+
+/// Writes down that a letter went, whatever the truth of it.
+fn claim(sp: &mut SpaceState, page: &Id, from: &Id, name: &str, value: Vec<u8>) {
+    let key = sp.provide_value(&Value::String(key(from) + name));
+    let value = sp.provide_value(&Value::Bytes(value));
+    sp.web.kv_mut(page).unwrap().put_ids(key, value);
+}
+
+fn says(to: &Id, stretches: &[(Id, u32)], old: u8) -> Vec<u8> {
+    let mut v = to.0.to_vec();
+    v.push(old);
+    stretches.iter().for_each(|(last, n)| {
+        v.extend(last.0);
+        v.extend(n.to_le_bytes());
+    });
+    v
+}
+
+#[test]
+fn a_false_claim_moves_nothing() {
+    let mut sp = space::in_memory();
+    let (page, a) = new_page(&mut sp, "xyz");
+    let b = insert_block(&mut sp, &page, Some(a), "").unwrap().block;
+    edit(&mut sp, &b, 0, 0, "xaz").unwrap();
+    let (_, far) = new_page(&mut sp, "xyz");
+    let id = |sp: &SpaceState, o: &Id, i| sp.web.seq(o).unwrap().id_at(i).unwrap();
+    let (y, z) = (id(&sp, &a, 1), id(&sp, &a, 2));
+    let (ba, bz, fy) = (id(&sp, &b, 1), id(&sp, &b, 2), id(&sp, &far, 1));
+    let before = shows(&mut sp, &a);
+    claim(&mut sp, &page, &a, "live", says(&b, &[(z, 1), (bz, 1)], 1));
+    assert_eq!(at(&mut sp, &page, &a, before, 3), None, "z is still there");
+
+    edit(&mut sp, &a, 1, 1, "").unwrap();
+    let nowhere = Id([9; 32]);
+    let false_ones = [
+        ("letter", says(&b, &[(y, 1), (ba, 1)], 1)),
+        ("page", says(&far, &[(y, 1), (fy, 1)], 1)),
+        ("block", says(&nowhere, &[(y, 1), (bz, 1)], 1)),
+        ("element", says(&b, &[(y, 1), (nowhere, 1)], 1)),
+        ("itself", says(&a, &[(y, 1), (y, 1)], 1)),
+        ("lengths", says(&b, &[(y, 1), (bz, 2)], 1)),
+        ("huge", says(&b, &[(y, u32::MAX), (bz, u32::MAX)], 1)),
+        ("sides", says(&b, &[(y, 1), (bz, 1)], 200)),
+        ("odd", says(&b, &[(y, 1), (bz, 1)], 1)[..60].to_vec()),
+        ("short", vec![1, 2, 3]),
+        ("nothing", vec![]),
+    ];
+    for (name, value) in false_ones {
+        claim(&mut sp, &page, &a, name, value);
+        assert_eq!(at(&mut sp, &page, &a, before, 2), None, "{name}");
+    }
+    // Round in a circle, over two blocks.
+    edit(&mut sp, &b, 1, 1, "y").unwrap();
+    let by = id(&sp, &b, 1);
+    edit(&mut sp, &b, 1, 1, "").unwrap();
+    claim(&mut sp, &page, &a, "there", says(&b, &[(y, 1), (by, 1)], 1));
+    claim(&mut sp, &page, &b, "back", says(&a, &[(by, 1), (y, 1)], 1));
+    assert_eq!(at(&mut sp, &page, &a, before, 2), None);
+    // And with all those about, a true one is found.
+    edit(&mut sp, &a, 2, 0, "w").unwrap();
+    let caret = shows(&mut sp, &a);
+    let new = enter(&mut sp, &page, &a, 2).unwrap().block;
+    assert_eq!(at(&mut sp, &page, &a, caret, 3), Some((new, 1)));
+}
+
+/// What a peer sent, in any order and in part: an answer is right or there is none.
+#[test]
+fn a_note_that_comes_early_or_twice_does_no_harm() {
+    let (mut ann, bob, page, a) = two("one two three");
+    let mut frames = Vec::new();
+    let b = enter(&mut ann, &page, &a, 4).unwrap().block;
+    frames.extend(ann.drain_deltas(MAX));
+    let c = enter(&mut ann, &page, &b, 4).unwrap().block;
+    frames.extend(ann.drain_deltas(MAX));
+    edit(&mut ann, &c, 0, 0, "x").unwrap();
+    frames.extend(ann.drain_deltas(MAX));
+    backspace(&mut ann, &page, &c).unwrap();
+    frames.extend(ann.drain_deltas(MAX));
+    assert!(frames.len() > 3);
+    for seed in 0..50 {
+        let mut rng = Rng(seed * 7919 + 3);
+        let mut peer = space::in_memory_with(bob.web.clone());
+        let before = shows(&mut peer, &a);
+        let mut left: Vec<&Vec<u8>> = frames.iter().chain(&frames).collect();
+        while !left.is_empty() {
+            let frame = left.swap_remove(rng.below(left.len()));
+            space::merge_frame(&mut peer, frame, MAX).unwrap();
+            // After the h of "three".
+            if let Some((block, caret)) = at(&mut peer, &page, &a, before, 10) {
+                let text = leaves(&peer, &page).into_iter().find(|l| l.0 == block).unwrap().1;
+                assert!(text[..caret].ends_with("th") || text[..caret].ends_with("two "), "{caret} of {text}");
+            }
+        }
+        assert_eq!(at(&mut peer, &page, &a, before, 10), Some((b, 7)));
+    }
+}
+
+struct Rng(u64);
+impl Rng {
+    fn below(&mut self, n: usize) -> usize {
+        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        ((self.0 >> 33) as usize) % n.max(1)
+    }
+}
+
+/// Three people split, join, write, delete and undo; a caret is after the letter it was after, as
+/// long as that is on the page, and else after the nearest before it. Letters are written once,
+/// so that what is on the page twice, or no more, is told apart.
+#[test]
+fn a_caret_stays_with_its_letter_whatever_three_do() {
+    let mut moved = 0;
+    for seed in 0..500u64 {
+        let mut rng = Rng(seed * 104_729 + 11);
+        let mut who = [space::in_memory(), space::in_memory(), space::in_memory()];
+        let mut letters = '\u{4e00}'..;
+        let start: String = letters.by_ref().take(12).collect();
+        let (page, _) = new_page(&mut who[0], &start);
+        for i in [1, 2] {
+            let [a, rest @ ..] = &mut who;
+            hear(&mut rest[i - 1], a);
+        }
+        let mut told = Vec::new();
+        for _ in 0..4 {
+            // Everyone has seen the same; what each shows now, letter by letter.
+            let shown: Vec<_> = leaves(&who[0], &page);
+            let bases: Vec<Vec<_>> = who.iter_mut().map(|sp| shown.iter().map(|(b, _)| shows(sp, b)).collect()).collect();
+            let mut deleted = Vec::new();
+            let mut written = Vec::new();
+            for _ in 0..1 + rng.below(5) {
+                let i = rng.below(3);
+                let sp = &mut who[i];
+                let all = leaves(sp, &page);
+                let (b, text) = all[rng.below(all.len())].clone();
+                let n = text.chars().count();
+                let at = rng.below(n + 1);
+                let what = rng.below(9);
+                told.push(format!("{i}: {what} in {text} at {at}"));
+                match what {
+                    0..=2 => drop(step(sp, &page, |sp| enter(sp, &page, &b, at))),
+                    3 | 4 => drop(step(sp, &page, |sp| backspace(sp, &page, &b))),
+                    // Undone, what was typed or deleted comes and goes as other letters: only 0 undoes.
+                    5 if i > 0 => {
+                        let c = letters.next().unwrap();
+                        written.push(c);
+                        step(sp, &page, |sp| edit(sp, &b, at, 0, &c.to_string())).unwrap();
+                    }
+                    6 if i > 0 && at < n => {
+                        deleted.extend(text.chars().nth(at));
+                        step(sp, &page, |sp| edit(sp, &b, at, 1, "")).unwrap();
+                    }
+                    7 | 8 if i == 0 => back(sp, &page, what == 8),
+                    _ => (),
+                }
+            }
+            for (i, j) in [(0, 1), (0, 2), (1, 0), (2, 0)] {
+                let from = space::in_memory_with(who[j].web.clone());
+                hear(&mut who[i], &from);
+            }
+            let now = leaves(&who[0], &page);
+            for sp in &who {
+                assert_eq!(leaves(sp, &page), now, "seed {seed}");
+            }
+            let on_page = |c: char| now.iter().any(|(_, t)| t.contains(c));
+            for c in shown.iter().flat_map(|(_, t)| t.chars()).chain(written).filter(|c| !deleted.contains(c)) {
+                assert!(on_page(c), "seed {seed}: {c} is lost\n{now:?}\n{told:#?}");
+            }
+            // Of the text of others: one's own goes along (the test below).
+            let undo = [0, 1, 2].map(|i| std::mem::take(&mut who[i].undo));
+            for (n, (block, text)) in shown.iter().enumerate() {
+                for caret in 0..=text.chars().count() {
+                    let went: Vec<_> = (0..3).map(|i| at(&mut who[i], &page, block, bases[i][n], caret)).collect();
+                    assert!(went[0] == went[1] && went[1] == went[2], "seed {seed}: {went:?}");
+                    let after = text.chars().take(caret).collect::<Vec<_>>().into_iter().rev().find(|c| on_page(*c));
+                    let stays = |c: char| now.iter().any(|(b, t)| b == block && t.contains(c));
+                    match (after, went[0]) {
+                        (Some(c), Some((b, i))) => {
+                            let t = &now.iter().find(|l| l.0 == b).unwrap().1;
+                            assert_eq!(t.chars().nth(i - 1), Some(c), "seed {seed}: {caret} of {text}\n{now:?}\n{told:#?}");
+                            moved += 1;
+                        }
+                        (Some(c), None) => assert!(stays(c), "seed {seed}: {caret} of {text}, {c} went\n{now:?}\n{told:#?}"),
+                        (None, None) => (),
+                        (None, Some((b, i))) => {
+                            assert!(!now.iter().any(|l| l.0 == *block), "seed {seed}");
+                            let t = &now.iter().find(|l| l.0 == b).unwrap().1;
+                            assert!(t.chars().nth(i).is_some_and(|c| text.contains(c)), "seed {seed}");
+                        }
+                    }
+                }
+            }
+            who.iter_mut().zip(undo).for_each(|(sp, u)| sp.undo = u);
+            assert_eq!(leaves(&who[0], &page), now, "asking changes nothing");
+            // Two carried the same text off: which of the two is meant can't be told from here on.
+            let mut all: Vec<char> = now.iter().flat_map(|(_, t)| t.chars()).collect();
+            all.sort_unstable();
+            if all.windows(2).any(|w| w[0] == w[1]) {
+                break;
+            }
+        }
+    }
+    assert!(moved > 1000, "{moved}");
+}
+
+fn typed(sp: &mut SpaceState, page: &Id, block: &Id, base: u64, pos: usize, text: &str) -> u64 {
+    sp.undo.begin(Scope::Page(*page), Kind::Type(*block));
+    let rev = edit_seen(sp, block, Some(base), pos, 0, text).unwrap();
+    sp.drain_deltas(MAX);
+    rev
+}
+
+/// Bob is in the middle of a word when Ann splits before it, or joins it to the text above.
+#[test]
+fn what_is_being_written_goes_along() {
+    let (mut ann, mut bob, page, a) = two("one two");
+    let shown = shows(&mut bob, &a);
+    let base = typed(&mut bob, &page, &a, shown, 7, " thr");
+    let b = step(&mut ann, &page, |sp| enter(sp, &page, &a, 4)).unwrap().block;
+    hear(&mut bob, &ann);
+    // And goes on before the view has asked.
+    let now = shows(&mut bob, &a);
+    let text = leaves(&bob, &page)[0].1.clone();
+    assert_eq!(text, "one  thr");
+    typed(&mut bob, &page, &a, now, 8, "ee");
+    assert_eq!(at(&mut bob, &page, &a, base, 11), Some((b, 9)));
+    bob.drain_deltas(MAX);
+    assert_eq!(leaves(&bob, &page), [(a, "one ".into()), (b, "two three".into())]);
+    // Asked again, for what came after.
+    let now = shows(&mut bob, &a);
+    typed(&mut bob, &page, &a, now, 4, "!");
+    assert_eq!(at(&mut bob, &page, &a, base, 11), Some((b, 10)));
+    bob.drain_deltas(MAX);
+    hear(&mut ann, &bob);
+    assert_eq!(leaves(&ann, &page), [(a, "one ".into()), (b, "two three!".into())]);
+    // And it is still Bob's to undo.
+    back(&mut bob, &page, false);
+    assert_eq!(leaves(&bob, &page), [(a, "one ".into()), (b, "two".into())]);
+    back(&mut bob, &page, true);
+    assert_eq!(leaves(&bob, &page), [(a, "one ".into()), (b, "two three!".into())]);
+
+    let shown = shows(&mut bob, &b);
+    hear(&mut ann, &bob);
+    let (base, start) = (typed(&mut bob, &page, &b, shown, 10, "X"), typed(&mut bob, &page, &b, shown, 0, "Y"));
+    step(&mut ann, &page, |sp| backspace(sp, &page, &b)).unwrap();
+    hear(&mut bob, &ann);
+    assert_eq!(at(&mut bob, &page, &b, base, 11), Some((a, 15)));
+    assert_eq!(at(&mut bob, &page, &b, start, 1), Some((a, 5)));
+    assert_eq!(leaves(&bob, &page), [(a, "one Ytwo three!X".into())]);
+    bob.drain_deltas(MAX);
+    hear(&mut ann, &bob);
+    assert_eq!(leaves(&ann, &page), leaves(&bob, &page));
+
+    // Written in after it was joined to the one above, it is back; and gone again with the words.
+    let c = step(&mut ann, &page, |sp| enter(sp, &page, &a, 4)).unwrap().block;
+    hear(&mut bob, &ann);
+    let shown = shows(&mut bob, &c);
+    step(&mut ann, &page, |sp| backspace(sp, &page, &c)).unwrap();
+    hear(&mut bob, &ann);
+    let base = typed(&mut bob, &page, &c, shown, 11, "Z");
+    assert_eq!(leaves(&bob, &page).len(), 2);
+    assert_eq!(at(&mut bob, &page, &c, base, 12), Some((a, 16)));
+    assert_eq!(leaves(&bob, &page), [(a, "one Ytwo three!ZX".into())]);
+}
+
+/// Bob writes on without a rest, whatever Ann does to the blocks: what he writes in one go stays in one
+/// piece, and no letter of anyone is lost or there twice.
+#[test]
+fn a_sentence_stays_whole_whatever_becomes_of_its_block() {
+    for seed in 0..400u64 {
+        let mut rng = Rng(seed * 7919 + 5);
+        let mut letters = '\u{4e00}'..;
+        let text: String = letters.by_ref().take(8).collect();
+        let (mut ann, mut bob, page, first) = two(&text);
+        let start = 1 + rng.below(8);
+        let (mut block, mut caret, mut said) = (first, start, String::new());
+        let before = text.chars().nth(start - 1).unwrap();
+        for round in 0..8 {
+            // Bob types, not having heard; Ann, who has all he sent so far, does what she does.
+            let mut base = shows(&mut bob, &block);
+            let from = said.len();
+            for _ in 0..rng.below(4) {
+                let c = letters.next().unwrap();
+                said.push(c);
+                base = typed(&mut bob, &page, &block, base, caret, &c.to_string());
+                caret += 1;
+            }
+            for _ in 0..rng.below(3) {
+                let all = leaves(&ann, &page);
+                let (b, text) = all[rng.below(all.len())].clone();
+                match rng.below(5) {
+                    0 | 1 => drop(step(&mut ann, &page, |sp| enter(sp, &page, &b, rng.below(text.chars().count() + 1)))),
+                    2 | 3 => drop(step(&mut ann, &page, |sp| backspace(sp, &page, &b))),
+                    _ => back(&mut ann, &page, rng.below(2) == 1),
+                }
+            }
+            hear(&mut bob, &ann);
+            // More before the view has asked: at the place the caret was left.
+            if let Some((b, at)) = at(&mut bob, &page, &block, base, caret) {
+                (block, caret) = (b, at);
+            } else {
+                caret = bob.seen.place(&block, bob.web.seq(&block).unwrap(), Some(base), caret);
+            }
+            bob.drain_deltas(MAX);
+            hear(&mut ann, &bob);
+            let now = leaves(&bob, &page);
+            assert_eq!(leaves(&ann, &page), now, "seed {seed}");
+            let all: String = now.iter().map(|l| l.1.as_str()).collect();
+            let mut sorted: Vec<char> = all.chars().collect();
+            sorted.sort_unstable();
+            let want: Vec<char> = ('\u{4e00}'..).take(8 + said.chars().count()).collect();
+            assert_eq!(sorted, want, "seed {seed} round {round}: {now:?}");
+            assert!(all.contains(&said[from..]), "seed {seed} round {round}: {} in {now:?}", &said[from..]);
+            let on: Vec<char> = now.iter().find(|l| l.0 == block).unwrap().1.chars().collect();
+            assert_eq!(on[caret - 1], said.chars().last().unwrap_or(before), "seed {seed} round {round}: {now:?}");
+        }
+    }
+}

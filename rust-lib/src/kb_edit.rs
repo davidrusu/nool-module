@@ -23,7 +23,7 @@ use hashseq::{HashSeq, Id};
 use crate::error::{HubError, HubResult, core_id};
 use crate::generated::nool_module_types::nool as t;
 use crate::space::SpaceState;
-use crate::{doc, kb, md, to_typst, version};
+use crate::{doc, kb, md, moved, to_typst, version};
 
 /// Where the caret goes after a gesture: a block's seq object and a UTF-16 offset.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -419,6 +419,7 @@ fn insert_leaf_after(sp: &mut SpaceState, parent_obj: &Id, after: Option<Id>, or
 /// `insert_leaf_after`, answering the claimed atom too.
 pub(crate) fn link_leaf_after(sp: &mut SpaceState, parent_obj: &Id, after: Option<Id>, origin: Id) -> HubResult<(Id, Id)> {
     let leaf = open_seq(sp, origin);
+    sp.seen.made(leaf);
     let raw = match after {
         Some(a) => position_of(sp, parent_obj, &a)?
             .ok_or_else(|| HubError::not_found("the block above is not in its parent"))?
@@ -476,7 +477,7 @@ fn below(sp: &mut SpaceState, v: &PageView, block: &Id) -> HubResult<(Id, Id)> {
 
 /// Deletes a block, its text with it: what someone writes there without having seen this is then
 /// all it holds, and brings it back (`kb::slots`). Its slot stays, for that.
-fn remove_block(sp: &mut SpaceState, obj: &Id) -> HubResult<()> {
+pub(crate) fn remove_block(sp: &mut SpaceState, obj: &Id) -> HubResult<()> {
     let n = len(sp, obj)?;
     remove(sp, obj, 0, n)?;
     place(sp, obj, *TOMBSTONE)
@@ -655,8 +656,27 @@ pub(crate) fn edit_seen(sp: &mut SpaceState, block: &Id, base: Option<u64>, pos1
     if !inserted.is_empty() {
         keep_block(sp, block)?;
     }
-    let seq = sp.web.seq_mut(block).ok_or_else(|| HubError::not_found("no such seq object"))?;
+    let seq = sp.web.seq(block).ok_or_else(|| HubError::not_found("no such seq object"))?;
+    // Two who write the same at the same place at once would write the very same elements, once for
+    // both (their ids are what they say), and one's undo would take the other's: so who takes the
+    // word says so first, by a mark that is on nothing and like no other.
+    let base = if !inserted.is_empty() && sp.seen.takes_turn(block, seq, base) {
+        let turn = sp.provide_value(&Value::String(format!("turn:{}", hex::encode(&random_origin()?.0[..8]))));
+        Some(sp.seen.turn(*block, sp.web.seq_mut(block).expect("read above"), base, turn))
+    } else {
+        base
+    };
+    let seq = sp.web.seq_mut(block).expect("read above");
     Ok(sp.seen.edit(*block, seq, base, pos16, removed16, inserted))
+}
+
+/// `edit_seen` of what somebody types: a run of it is one step to undo.
+pub(crate) fn type_seen(sp: &mut SpaceState, block: &Id, base: Option<u64>, pos16: usize, removed16: usize, inserted: &str) -> HubResult<u64> {
+    if let Some(seq) = sp.web.seq(block) {
+        let (left, right) = sp.seen.between(block, seq, base, pos16, removed16);
+        sp.undo.typing(left, right);
+    }
+    edit_seen(sp, block, base, pos16, removed16, inserted)
 }
 
 /// Where a position in version `base` of the block is now.
@@ -797,7 +817,10 @@ pub(crate) fn split_block(sp: &mut SpaceState, page: &Id, block: &Id, base: Opti
     let marks = live_marks(sp, block, at, n)?;
     let SpaceState { web, seen, .. } = sp;
     let (rev, tail) = seen.cut(*block, web.seq_mut(block).expect("read above"), base, caret16);
+    let carried = seen.carried.len();
     let (new_rev, _) = seen.put(new, web.seq_mut(&new).expect("opened above"), None, &tail);
+    let pairs = seen.carried[carried..].to_vec();
+    moved::note(sp, page, block, &new, &pairs);
     apply_marks(sp, &new, 0, &marks)?;
     if is_list(&cur.kind) {
         // At its level; an explicit first number was that item's own.
@@ -810,7 +833,7 @@ pub(crate) fn split_block(sp: &mut SpaceState, page: &Id, block: &Id, base: Opti
 /// All of a block's text goes to the end of `into`, with its formatting and comments, and the
 /// block is deleted. `base` and `into_base` are the versions the view showed; answers the
 /// version of `into` it shows now.
-pub(crate) fn join_block(sp: &mut SpaceState, block: &Id, base: Option<u64>, into: &Id, into_base: Option<u64>) -> HubResult<u64> {
+pub(crate) fn join_block(sp: &mut SpaceState, page: &Id, block: &Id, base: Option<u64>, into: &Id, into_base: Option<u64>) -> HubResult<u64> {
     if block == into {
         return Err(HubError::invalid("a block does not go into itself"));
     }
@@ -819,7 +842,10 @@ pub(crate) fn join_block(sp: &mut SpaceState, block: &Id, base: Option<u64>, int
     keep_block(sp, into)?;
     let SpaceState { web, seen, .. } = sp;
     let (_, all) = seen.cut(*block, web.seq_mut(block).ok_or_else(|| HubError::not_found("no such block"))?, base, 0);
+    let carried = seen.carried.len();
     let (rev, at) = seen.put(*into, web.seq_mut(into).expect("read above"), into_base, &all);
+    let pairs = seen.carried[carried..].to_vec();
+    moved::note(sp, page, block, into, &pairs);
     apply_marks(sp, into, at, &marks)?;
     remove_block(sp, block)?;
     Ok(rev)
@@ -1641,7 +1667,7 @@ pub(crate) fn backspace(sp: &mut SpaceState, page: &Id, block: &Id) -> HubResult
     let v = view(sp, page)?;
     let Some(above) = v.leaf_index(block)?.checked_sub(1).map(|i| v.leaves[i].obj) else { return Ok(None) };
     let caret = u16_len(&text(sp, &above)?);
-    join_block(sp, block, None, &above, None)?;
+    join_block(sp, page, block, None, &above, None)?;
     Ok(Some(Focus { block: above, caret }))
 }
 
@@ -1894,7 +1920,7 @@ mod tests {
         assert_eq!(texts(&sp, &page), vec!["PEER head x", "taPEER ily\u{FFFC}"]);
 
         // Backspace at the start of the second, and more typing where they met.
-        let rev = join_block(&mut sp, &s.new, Some(new_rev), &a, Some(rev)).unwrap();
+        let rev = join_block(&mut sp, &page, &s.new, Some(new_rev), &a, Some(rev)).unwrap();
         edit_seen(&mut sp, &a, Some(rev), 6, 0, "z").unwrap();
         assert_eq!(texts(&sp, &page), vec!["PEER head xztaPEER ily\u{FFFC}"]);
         assert!(split_block(&mut sp, &page, &a, None, 0, Id([7; 32])).is_err(), "the name is taken");
@@ -1930,8 +1956,8 @@ mod tests {
                 "split" | "split deleted page" => split_block(&mut sp, &page, &b, rb, 1, new).map(|s| {
                     edit_seen(&mut sp, &s.new, Some(s.new_rev), 0, 0, "X").unwrap();
                 }),
-                "join into" => join_block(&mut sp, &b, rb, &a, ra).map(|_| ()),
-                "join from" => join_block(&mut sp, &b, rb, &a, ra).map(|_| ()),
+                "join into" => join_block(&mut sp, &page, &b, rb, &a, ra).map(|_| ()),
+                "join from" => join_block(&mut sp, &page, &b, rb, &a, ra).map(|_| ()),
                 "open below" => open_block(&mut sp, &page, Some(b), new).map(|n| drop(edit(&mut sp, &n, 0, 0, "X"))),
                 "kind" => set_block_kind(&mut sp, &page, &b, "bullet"),
                 _ => delete_block(&mut sp, &page, &b),

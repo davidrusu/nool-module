@@ -154,6 +154,7 @@ failure_arms! {
     KbInsertPageLinkResponse => KbInsertPageLinkResponse_MapFailure,
     KbInsertTableResponse => KbInsertTableResponse_MapFailure,
     KbJoinBlockResponse => KbJoinBlockResponse_MapFailure,
+    KbFollowResponse => KbFollowResponse_MapFailure,
     KbMakeHeadingResponse => KbMakeHeadingResponse_MapFailure,
     KbMakeRegionResponse => KbMakeRegionResponse_MapFailure,
     KbMarkResponse => KbMarkResponse_MapFailure,

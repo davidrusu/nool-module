@@ -48,7 +48,7 @@ const TICK: Duration = Duration::from_millis(200);
 /// typing and backed off for seconds; one send per gap carries all the keystrokes in it.
 const FLUSH_GAP: Duration = Duration::from_millis(100);
 /// Debounced persistence, like sync-server's.
-const PERSIST_EVERY: Duration = Duration::from_secs(1);
+const PERSIST_EVERY: Duration = Duration::from_millis(300);
 /// How long a send waits for room in delivery's queue, retrying this often.
 const QUEUE_WAIT: Duration = Duration::from_secs(30);
 const QUEUE_RETRY: Duration = Duration::from_millis(250);

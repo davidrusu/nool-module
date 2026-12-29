@@ -11,10 +11,10 @@ use typst::comemo::{Constraint, Track, Tracked};
 use typst::diag::{SourceDiagnostic, SourceResult};
 use typst::ecow::EcoVec;
 use typst::engine::{Engine, Route, Sink, Traced};
-use typst::foundations::{Binding, Content, Context, Label, NativeElement, Output, Recipe, Scope, Scopes, Smart, StyleChain, Styles, Target, TargetElem, Transformation, Unlabellable, Value};
+use typst::foundations::{Binding, Content, Context, Label, NativeElement, Output, Recipe, Scope, Scopes, Smart, StyleChain, StyledElem, Styles, Target, TargetElem, Transformation, Unlabellable, Value};
 use typst::layout::{Abs, BlockBody, BlockElem};
 use typst::introspection::{EmptyIntrospector, Introspector, MAX_ITERS, MetadataElem};
-use typst::model::ParbreakElem;
+use typst::model::{EnumElem, EnumItem, ListElem, ParbreakElem};
 use typst::syntax::{DiagSpan, DiagSpanKind, LinkedNode, RootedPath, Side, Source, SyntaxKind, SyntaxNode, VirtualPath, VirtualRoot, ast};
 use typst::text::{SpaceElem, TextElem, families};
 use typst::utils::{Protected, hash128};
@@ -409,11 +409,14 @@ pub(crate) fn lay(parts: &mut [Arc<Ran>], widths: &[Option<f64>], here: &Here, w
     // Up to a piece of one of them.
     let set = |parts: &[Arc<Ran>], (last, end): (usize, usize), bad: &[Option<HashSet<usize>>]| {
         let mut pieces = Vec::new();
+        let mut number = None;
         for (i, part) in parts[..=last].iter().enumerate() {
             let mut own = Vec::new();
             if i >= first {
                 let mark = Content::new(MetadataElem::new(Value::Int(part.slot as i64))).labelled(mark());
-                own.extend([ParbreakElem::shared().clone(), mark, ParbreakElem::shared().clone()].map(Piece::Content));
+                // A list ends with its block, for what is in each to be found there.
+                let ends = Content::empty().set(ListElem::tight, true).set(EnumElem::tight, true);
+                own.extend([ParbreakElem::shared().clone(), ends, mark, ParbreakElem::shared().clone()].map(Piece::Content));
             }
             for (n, (at, piece)) in part.pieces.iter().enumerate().take_while(|_| bad[i].is_some()).take(if i == last { end } else { usize::MAX }) {
                 if bad[i].as_ref().is_some_and(|bad| !bad.contains(&n)) {
@@ -422,6 +425,7 @@ pub(crate) fn lay(parts: &mut [Arc<Ran>], widths: &[Option<f64>], here: &Here, w
                     own.extend(as_written(&part.source, node, at).map(|p| p.1));
                 }
             }
+            number = count(&mut own, number);
             match i.checked_sub(first).and_then(|b| widths[b]) {
                 Some(width) => {
                     // What it sets holds for what comes after it as well.
@@ -526,6 +530,27 @@ fn document(pieces: Vec<Piece>, here: &Here, was: Option<&PagedDocument>) -> Sou
         last = Some(document);
         turn += 1;
     }
+}
+
+/// A numbered list a block begins with goes on from the `last` number of the one before.
+/// Answers the number this one ends with, if it does with such a list.
+fn count(own: &mut [Piece], last: Option<u64>) -> Option<u64> {
+    let mut last = last;
+    for piece in own {
+        let Piece::Content(c) = piece else { continue };
+        if c.is::<ParbreakElem>() || c.is::<SpaceElem>() || c.is::<MetadataElem>() || c.is_empty() || c.to_packed::<StyledElem>().is_some_and(|s| s.child.is_empty()) {
+            continue;
+        }
+        last = c.to_packed_mut::<EnumItem>().map(|item| {
+            let given = item.number.get_cloned(StyleChain::default());
+            let n = given.custom().unwrap_or(last.map_or(1, |n| n + 1));
+            if last.is_some() && given.is_auto() {
+                item.number.set(Smart::Custom(n));
+            }
+            n
+        });
+    }
+    last
 }
 
 /// Each rule put around all that comes after it.

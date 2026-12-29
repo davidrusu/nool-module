@@ -55,6 +55,7 @@ mod kb;
 mod kb_edit;
 mod lease;
 mod md;
+mod moved;
 mod net;
 mod offers;
 mod presence;

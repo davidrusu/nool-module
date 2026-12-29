@@ -45,6 +45,7 @@
     logos_nool_module_CALL_nool_Kb_drop_block;
     logos_nool_module_CALL_nool_Kb_drop_to_end;
     logos_nool_module_CALL_nool_Kb_edit;
+    logos_nool_module_CALL_nool_Kb_follow;
     logos_nool_module_CALL_nool_Kb_headings;
     logos_nool_module_CALL_nool_Kb_insert_block;
     logos_nool_module_CALL_nool_Kb_insert_image;

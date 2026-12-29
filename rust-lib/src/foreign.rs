@@ -37,11 +37,15 @@ pub(crate) fn shown(formula_: &str) -> Cow<'_, str> {
     let latex = ["_{", "^{"].iter().any(|s| formula_.contains(s))
         || formula_.split('\\').skip(1).any(|c| c.starts_with(|c: char| c.is_ascii_alphabetic()));
     let inside = formula_.strip_prefix('$').and_then(|f| f.strip_suffix('$')).filter(|_| latex);
-    inside.and_then(formula).map_or(Cow::Borrowed(formula_), |f| Cow::Owned(format!("$ {f} $")))
+    inside.and_then(|f| said(f, true)).map_or(Cow::Borrowed(formula_), |f| Cow::Owned(format!("$ {f} $")))
 }
 
 /// A formula, between its dollars; what is Typst's already may be in it.
 pub(crate) fn formula(text: &str) -> Option<String> {
+    said(text, false)
+}
+
+fn said(text: &str, lenient: bool) -> Option<String> {
     let mut latex = String::new();
     let mut rest = text;
     while let Some(c) = rest.chars().next() {
@@ -53,14 +57,16 @@ pub(crate) fn formula(text: &str) -> Option<String> {
         latex.push_str(&rest[..n]);
         rest = &rest[n..];
     }
-    tex::to_typst(&latex)
+    tex::to_typst(&latex, lenient)
 }
 
 /// Lines with as many tabs in each: what a sheet copies.
 fn cells(text: &str) -> Option<Vec<Vec<String>>> {
     let lines: Vec<_> = text.trim_matches('\n').lines().collect();
     let tabs = lines.first()?.matches('\t').count();
-    let is = lines.len() > 1 && tabs > 0 && !lines[0].starts_with('\t') && lines.iter().all(|l| l.matches('\t').count() == tabs);
+    // A list has its signs and tabs too.
+    let list = lines.iter().all(|l| l.split('\t').next().is_some_and(|c| matches!(c.trim(), "\u{2022}" | "\u{25cf}" | "\u{25e6}" | "\u{25aa}" | "\u{b7}" | "o" | "-")));
+    let is = !list && lines.len() > 1 && tabs > 0 && !lines[0].starts_with('\t') && lines.iter().all(|l| l.matches('\t').count() == tabs);
     is.then(|| lines.iter().map(|l| l.split('\t').map(|c| c.trim().to_string()).collect()).collect())
         .or_else(|| commas(text.trim_matches('\n')))
 }
@@ -223,14 +229,24 @@ fn keep(text: &str, kept: &mut Vec<String>) -> String {
             }
             '$' if rest.starts_with("$$") => {
                 let to = rest[2..].find("$$").map_or(2, |n| n + 4);
-                out.push_str(&rest[..to]);
+                // In the middle of a line it is displayed there too.
+                let among = !line.trim().is_empty() || !rest[to..].split('\n').next().unwrap_or_default().trim().is_empty();
+                if let Some(it) = rest[2..to].strip_suffix("$$").filter(|_| among).and_then(formula) {
+                    out.push_str(&hold(format!("$ {it} $"), kept));
+                } else {
+                    out.push_str(&rest[..to]);
+                }
                 rest = &rest[to..];
                 continue;
             }
             '$' => between(rest, "$").filter(|(it, n)| !it.starts_with(' ') && !it.ends_with(' ') && !rest[*n..].starts_with(|c: char| c.is_ascii_digit()))
                 .and_then(|(it, n)| Some((format!("${}$", if it.contains("_(") || it.contains("^(") { it.to_string() } else { formula(it)? }), n))),
             '~' => between(rest, "~~").map(|(it, n)| (format!("#strike[{}]", to_typst::escaped(it)), n)),
-            '*' if cell && rest.starts_with("**") => between(rest, "**").map(|(it, n)| (format!("*{}*", to_typst::escaped(it)), n)),
+            // The first row is bold as it is.
+            '*' if cell && rest.starts_with("**") => between(rest, "**").map(|(it, n)| {
+                let first = !out.rsplit('\n').nth(1).unwrap_or_default().trim_start().starts_with('|');
+                (if first { to_typst::escaped(it) } else { format!("*{}*", to_typst::escaped(it)) }, n)
+            }),
             '*' if cell => between(rest, "*").filter(|(it, _)| !it.starts_with(' ') && !it.ends_with(' ')).map(|(it, n)| (format!("_{}_", to_typst::escaped(it)), n)),
             '[' => {
                 let item = line.trim().strip_prefix(['-', '*', '+']).is_some_and(str::is_empty);
@@ -260,7 +276,7 @@ fn keep(text: &str, kept: &mut Vec<String>) -> String {
 /// What is on this line between two of `mark`, the first of which `text` begins with; and its length with them.
 fn between<'a>(text: &'a str, mark: &str) -> Option<(&'a str, usize)> {
     let it = text.strip_prefix(mark)?.split('\n').next()?;
-    let n = it.find(mark).filter(|n| *n > 0)?;
+    let n = it.match_indices(mark).map(|m| m.0).find(|n| mark != "$" || !it[..*n].ends_with('\\')).filter(|n| *n > 0)?;
     Some((&it[..n], n + 2 * mark.len()))
 }
 
@@ -269,7 +285,7 @@ fn between<'a>(text: &'a str, mark: &str) -> Option<(&'a str, usize)> {
 /// Whether it has commands with something in braces, or the like, that are not in a formula.
 fn is_latex(text: &str) -> bool {
     let mut formula = false;
-    let prose: String = text.split('$').map(|part| { formula = !formula; if formula { part } else { "" } }).collect();
+    let prose: String = text.replace("\\$", "").split('$').map(|part| { formula = !formula; if formula { part } else { "" } }).collect();
     prose.contains("\\begin{") || prose.contains("\\item ") || prose.contains("\\[") || prose.contains("\\(")
         || prose.split('\\').skip(1).any(|c| c.trim_start_matches(|c: char| c.is_ascii_alphabetic()).starts_with(['{', '*', '[']) && c.starts_with(|c: char| c.is_ascii_alphabetic()))
 }
@@ -292,7 +308,7 @@ impl<'a> Latex<'a> {
                 '%' => self.rest = at.find('\n').map_or("", |n| &at[n..]),
                 '$' => {
                     let mark = if at.starts_with("$$") { "$$" } else { "$" };
-                    let to = at[mark.len()..].find(mark).map_or(mark.len(), |n| n + 2 * mark.len());
+                    let to = at[mark.len()..].match_indices(mark).map(|m| m.0).find(|n| !at[..mark.len() + n].ends_with('\\')).map_or(mark.len(), |n| n + 2 * mark.len());
                     self.out.push_str(&at[..to]);
                     self.rest = &at[to..];
                 }
@@ -438,7 +454,7 @@ mod tests {
             "Some *bold*, #strike[no], $frac(1, 2)$ and #link(\"https://x.org/a_b\")[a link], `[x](https://y)`.",
             "- \u{2610} do\n- \u{2611} done",
             "#quote(block: true)[said]",
-            "#table(\n  columns: 2,\n  table.header([a], [$alpha$]),\n  [*1*], [2],\n)",
+            "#table(\n  columns: 2,\n  table.header([*a*], [*$alpha$*]),\n  [*1*], [2],\n)",
             "```py\n~~x~~ = 1\n```",
         ]);
     }
@@ -451,7 +467,7 @@ mod tests {
         assert_eq!(as_is("***both***\n\n---\n\nSo[^1] it is.\n\n[^1]: A note."), ["*_both_*", "#line(length: 100%)", "So#footnote[A note.] it is."]);
         assert_eq!(as_is("> l1\n> l2\n>\n> l3"), ["#quote(block: true)[l1 \\\nl2\n\nl3]"]);
         assert_eq!(as_is("![A bird](https://x.org/a.png)"), ["#link(\"https://x.org/a.png\")[A bird]"]);
-        assert_eq!(as_is("| a |\n|---|\n| x \\| `y_1`<br>*it* https://x.org/a_b |"), ["#table(\n  columns: 1,\n  table.header([a]),\n  [x | `y_1` \\ _it_ https://x.org/a_b],\n)"]);
+        assert_eq!(as_is("| a |\n|---|\n| x \\| `y_1`<br>*it* https://x.org/a_b |"), ["#table(\n  columns: 1,\n  table.header([*a*]),\n  [x | `y_1` \\ _it_ https://x.org/a_b],\n)"]);
         for (lang, text) in [
             ("sh", "#!/bin/bash\n# back up\ncp \"$f\" \"/backup/$(date +%F)_$f\""),
             ("sh", "# back up\nfor f in *.csv; do\n  cp \"$f\" /backup\ndone"),
@@ -486,15 +502,15 @@ mod tests {
 
     #[test]
     fn a_sheet_is_a_table() {
-        assert_eq!(as_typst("a\tb\n1\t#2\n").unwrap(), ["#table(\n  columns: 2,\n  table.header([a], [b]),\n  [1], [\\#2],\n)"]);
+        assert_eq!(as_typst("a\tb\n1\t#2\n").unwrap(), ["#table(\n  columns: 2,\n  table.header([*a*], [*b*]),\n  [1], [\\#2],\n)"]);
     }
 
     #[test]
     fn files_of_cells_and_latex_tables() {
-        assert_eq!(as_typst("a,b,c\n1,\"say \"\"hi\"\", 2\",3").unwrap(), ["#table(\n  columns: 3,\n  table.header([a], [b], [c]),\n  [1], [say \"hi\", 2], [3],\n)"]);
+        assert_eq!(as_typst("a,b,c\n1,\"say \"\"hi\"\", 2\",3").unwrap(), ["#table(\n  columns: 3,\n  table.header([*a*], [*b*], [*c*]),\n  [1], [say \"hi\", 2], [3],\n)"]);
         assert_eq!(said("Dear Jo,\nyes, and no").unwrap(), ["Dear Jo, \\\nyes, and no"]);
         assert_eq!(said("\\begin{table}\n\\begin{tabular}{l|r}\n\\hline\nMedium & Rate \\\\ \\hline\n\\textbf{LB} & $x_1$ \\\\\n\\end{tabular}\n\\end{table}").unwrap(),
-            ["#table(\n  columns: 2,\n  table.header([Medium], [Rate]),\n  [*LB*], [$x_1$],\n)"]);
+            ["#table(\n  columns: 2,\n  table.header([*Medium*], [*Rate*]),\n  [*LB*], [$x_1$],\n)"]);
         assert_eq!(said("see https://x.org/a_b#c and <https://x.org/~d>.").unwrap(), ["see https://x.org/a_b#c and \\<https://x.org/~d>."]);
     }
 
@@ -504,5 +520,16 @@ mod tests {
         assert_eq!(formula("alpha + x_{ij}").as_deref(), Some("alpha + x_(i j)"));
         assert_eq!(formula("\\nothing{a}"), None);
         assert_eq!((shown("$ \\sqrt{x} $"), shown("$ sqrt(x_i) $")), ("$ sqrt(x) $".into(), "$ sqrt(x_i) $".into()));
+    }
+
+    #[test]
+    fn latex_of_our_field() {
+        let one = |t: &str| as_typst(t).unwrap().join("|");
+        assert_eq!(one("Thus $$ x = y $$ holds."), "Thus $ x = y $ holds.");
+        assert_eq!(one("Sample $r \\xleftarrow{\\$} q$ and $R = g^r$."), "Sample $r limits(<--)^(\\$) q$ and $R = g^r$.");
+        assert_eq!(one("| **a** | b |\n|---|---|\n| **1** | 2 |"), "#table(\n  columns: 2,\n  table.header([*a*], [*b*]),\n  [*1*], [2],\n)");
+        assert_eq!(shown("$a \\equiv b \\pmod q$"), "$ a equiv b quad \"(\"mod q\")\" $");
+        assert_eq!(shown("$a \\foo b$"), "$ a upright(\"\\\\foo\") b $");
+        assert!(formula("a \\foo b").is_none());
     }
 }

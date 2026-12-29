@@ -74,7 +74,7 @@ impl<F: Fn(&Id) -> Option<String>> Writer<'_, F> {
             return format!("{fence}{}\n{text}\n{fence}", lang.trim_start_matches(':'));
         }
         if leaf.kind == kb::EQUATION {
-            return match tex::to_typst(&text) {
+            return match tex::to_typst(&text, false) {
                 Some(math) => format!("$ {math} $"),
                 None => format!("```latex\n{text}\n```"),
             };
@@ -127,7 +127,7 @@ impl<F: Fn(&Id) -> Option<String>> Writer<'_, F> {
             }
             let before = out.chars().last();
             out += &if has("math") {
-                tex::to_typst(&text).map_or_else(|| raw(&text), |m| format!("${m}$"))
+                tex::to_typst(&text, false).map_or_else(|| raw(&text), |m| format!("${m}$"))
             } else if has("code") {
                 raw(&text)
             } else {
@@ -172,6 +172,7 @@ pub(crate) fn table(rows: &[Vec<String>]) -> String {
     let mut out = format!("#table(\n  columns: {columns},\n");
     for (i, row) in rows.iter().enumerate() {
         let cells: Vec<_> = (0..columns).map(|c| row.get(c).map_or(String::new(), |c| escaped(c))).map(|c| format!("[{c}]")).collect();
+        let cells = if i == 0 { cells.iter().map(|c| if c == "[]" { c.clone() } else { format!("[*{}*]", &c[1..c.len() - 1]) }).collect() } else { cells };
         let cells = cells.join(", ");
         out += &if i == 0 { format!("  table.header({cells}),\n") } else { format!("  {cells},\n") };
     }
@@ -247,7 +248,7 @@ pub(crate) mod tests {
             (r"r \overset{\$}{\leftarrow} \mathbb F_p", None),
             (r"\weird x", Some("")),
         ] {
-            let got = tex::to_typst(tex);
+            let got = tex::to_typst(tex, false);
             if typst == Some("") {
                 assert_eq!(got, None, "{tex}");
                 continue;
@@ -282,7 +283,7 @@ pub(crate) mod tests {
         assert_eq!(wrong(blocks), Vec::<String>::new());
         let all = blocks.join("\n\n");
         for has in ["= The _big_ boat", "costs \\#5 and \\[a\\_b\\] is *very old*", "`x*y`, $x^2$", "- one\n  - two\n- three", "+ first\n+ second",
-                    "```rust\nlet a = 1;\n```", "$ frac(1, 2) $", "table.header([a], [b])", "[1], [\\#2]", "\\= not a heading"] {
+                    "```rust\nlet a = 1;\n```", "$ frac(1, 2) $", "table.header([*a*], [*b*])", "[1], [\\#2]", "\\= not a heading"] {
             assert!(all.contains(has), "{has} is not in {all}");
         }
         // As a page of its own, with the picture.
@@ -301,7 +302,7 @@ pub(crate) mod tests {
         for n in kb::tree_walk(&web) {
             let Ok(render) = kb::page_blocks(&web, &n.obj) else { continue };
             if render.kind.is_some() || render.leaves.is_empty() { continue }
-            let formulas = render.leaves.iter().filter(|l| l.kind == kb::EQUATION && tex::to_typst(&l.text).is_none());
+            let formulas = render.leaves.iter().filter(|l| l.kind == kb::EQUATION && tex::to_typst(&l.text, false).is_none());
             formulas.for_each(|l| { kept += 1; println!("kept as code: {}", l.text.replace('\n', " ")) });
             // There are no pictures here.
             let typst = of(&render, |_| None);

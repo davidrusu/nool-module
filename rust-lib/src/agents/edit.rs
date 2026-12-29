@@ -335,7 +335,7 @@ impl Do {
                 (split.new, 0)
             }
             Do::Join { block, into } => {
-                let rev = kb_edit::join_block(sp, &block, versions.get(&block).copied(), &into, versions.get(&into).copied())?;
+                let rev = kb_edit::join_block(sp, page, &block, versions.get(&block).copied(), &into, versions.get(&into).copied())?;
                 versions.insert(into, rev);
                 return Ok(None);
             }

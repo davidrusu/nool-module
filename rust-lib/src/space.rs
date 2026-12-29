@@ -7,7 +7,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use hashseq::encoding::{
     ARTIFACT_TAG, DELTA_TAG, apply_delta, decode_delta, decode_hashweb, encode_hashweb, encode_hashweb_ops,
@@ -35,6 +35,8 @@ pub(crate) struct SpaceState {
     pub next_cursor: u64,
     /// The versions of blocks that views are looking at (seen.rs). Replica-local, like cursors.
     pub seen: Seen,
+    /// The formatting pages here are set with.
+    pub look: Look,
     /// Pages as agents read them (agents.rs). Replica-local, like cursors.
     pub reads: crate::agents::Reads,
     /// Who was said to write what lately (hands.rs). Replica-local, like cursors.
@@ -123,6 +125,7 @@ impl SpaceState {
             cursors: HashMap::new(),
             next_cursor: 1,
             seen: Seen::new(),
+            look: Look::default(),
             reads: Default::default(),
             hands: Default::default(),
             versions: Default::default(),
@@ -657,6 +660,43 @@ fn merge(space: &mut SpaceState, frame: &[u8], cap: usize) -> HubResult<Merged> 
         }
         None => Err(HubError::invalid("empty frame")),
     }
+}
+
+/// The formatting that is in use: what a peer writes counts once they have paused, for a size half
+/// typed would have everybody's pages at 1pt.
+#[derive(Default)]
+pub(crate) struct Look {
+    used: Option<String>,
+    next: String,
+    since: Option<Instant>,
+}
+
+impl Look {
+    const PAUSE: Duration = Duration::from_millis(2500);
+
+    /// `now`: as it is written. `mine`: by who is here, and to be seen at once.
+    pub(crate) fn of(&mut self, now: String, mine: bool, at: Instant) -> String {
+        if self.next != now {
+            (self.next, self.since) = (now, Some(at));
+        }
+        let paused = self.since.is_none_or(|t| at.duration_since(t) >= Self::PAUSE);
+        match &self.used {
+            Some(used) if !mine && !paused => used.clone(),
+            _ => self.used.insert(self.next.clone()).clone(),
+        }
+    }
+}
+
+#[test]
+fn a_peers_formatting_counts_once_they_pause() {
+    let (mut look, t) = (Look::default(), Instant::now());
+    let mut at = |text: &str, mine: bool, ms: u64| look.of(text.into(), mine, t + Duration::from_millis(ms));
+    assert_eq!(at("12pt", false, 0), "12pt", "the first there is");
+    assert_eq!(at("1pt", false, 5000), "12pt");
+    assert_eq!(at("1pt", false, 7000), "12pt");
+    assert_eq!(at("14pt", false, 7100), "12pt");
+    assert_eq!(at("14pt", false, 9700), "14pt");
+    assert_eq!(at("1pt", true, 9800), "1pt", "one's own is seen at once");
 }
 
 #[cfg(test)]

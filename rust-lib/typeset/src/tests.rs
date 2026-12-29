@@ -743,3 +743,11 @@ fn a_page_keeps_its_look_while_the_formatting_is_written() {
     assert!(begun.0 == large.0 && begun.1 > 0);
     assert_eq!(look("#set text(size: 20pt)\n#set par(leading: 1em)\n").1, 0);
 }
+
+#[test]
+fn lists_beside_each_other_stay_apart() {
+    let (d, ..) = set("", &["- one\n- two", "- three\n- four", "+ a\n+ b", "+ c\n+ d", "3. c\n4. d", "Words", "+ a\n+ b"]);
+    let tall = heights(&d);
+    assert!(tall[..5].iter().all(|h| (h - tall[0]).abs() < 3), "{tall:?}");
+    assert!(same(&d[3], &d[4]) && same(&d[2], &d[6]), "numbered on from the block before, and from one after others");
+}

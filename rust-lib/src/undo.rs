@@ -22,6 +22,7 @@ use hashseq::{Anchor, HashNode, HashSeq, HashWeb, Id, Op, Payload};
 use crate::error::{HubResult, core_id};
 use crate::kb;
 use crate::kb_edit::{self, Focus};
+use crate::moved;
 use crate::seen::Gone;
 use crate::space::SpaceState;
 
@@ -43,6 +44,8 @@ pub(crate) enum Kind {
     Nudge(Id),
     /// Text that went to another block: the caret goes back to where it was cut.
     Split,
+    /// A file put in a block: undone together with the making of that block, just before.
+    Fill(Id),
     /// What is done to a block, wherever that is written.
     At(Id),
     /// A page taken out of the trash: undone, it goes back there, whatever is in it.
@@ -52,6 +55,8 @@ pub(crate) enum Kind {
 
 /// Steps of one kind this close together are one.
 const PAUSE: Duration = Duration::from_millis(1000);
+const LATELY: Duration = Duration::from_secs(10);
+const FILLED: Duration = Duration::from_secs(3);
 const MAX_STEPS: usize = 500;
 /// Elements all steps may name together: about 32 MB of ids.
 const MAX_ELEMENTS: usize = 1_000_000;
@@ -177,8 +182,10 @@ pub(crate) struct Undo {
     alias: HashMap<Id, Id>,
     /// Steps are being made that go together: whether there is one yet.
     group: Option<bool>,
-    /// The part of the block that was typed last, and whether what comes is somewhere else in it.
-    run: (usize, usize),
+    /// What the last typing stood between, and whether what comes is somewhere else.
+    run: (Option<Id>, Option<Id>),
+    /// And what it wrote.
+    last: Vec<Id>,
     elsewhere: bool,
 }
 
@@ -199,11 +206,12 @@ impl Undo {
         self.elsewhere = false;
     }
 
-    /// Of the typing just announced: `removed` letters at `pos` become `added`.
-    pub(crate) fn typing(&mut self, pos: usize, removed: usize, added: usize) {
-        let (from, to) = self.run;
-        self.elsewhere = pos > to || pos + removed < from;
-        self.run = (pos, pos + added);
+    /// Of the typing just announced: the elements it goes between. (By where they are counted it
+    /// would seem to be elsewhere whenever a peer writes above it.)
+    pub(crate) fn typing(&mut self, left: Option<Id>, right: Option<Id>) {
+        let in_it = |id: Option<Id>| id.is_some_and(|id| self.last.contains(&id));
+        self.elsewhere = self.run.0 != left && self.run.1 != right && !in_it(left) && !in_it(right);
+        self.run = (left, right);
     }
 
     pub(crate) fn group(&mut self, on: bool) {
@@ -251,6 +259,7 @@ impl Undo {
         let mut writes = std::mem::take(&mut self.writes);
         writes.note(groups);
         writes.gone = gone;
+        self.last = if matches!(kind, Kind::Type(_)) { writes.inserted.iter().flat_map(|(_, ids)| ids).copied().collect() } else { Vec::new() };
         writes.carried.extend(carried);
         if writes.is_empty() {
             return;
@@ -269,6 +278,8 @@ impl Undo {
                 self.undone.retain(|s| s.scope != scope);
                 if let Some(any) = &mut self.group {
                     (step.joined, step.whole, *any) = (*any, true, true);
+                } else if self.done.last().is_some_and(|l| makes_room(l, &step)) {
+                    step.joined = true;
                 } else if let Some(last) = self.done.last_mut().filter(|l| !self.elsewhere && goes_with(l, &step)) {
                     last.at = step.at;
                     last.writes.join(step.writes);
@@ -283,6 +294,38 @@ impl Undo {
         }
     }
 
+    /// Whether something was done here just now on a page that is `such`.
+    pub(crate) fn lately(&self, such: impl Fn(&Id) -> bool) -> bool {
+        let recent = |s: &&Step| s.at.elapsed() < LATELY;
+        self.done.iter().rev().take_while(recent).chain(self.undone.iter().rev().take_while(recent))
+            .any(|s| matches!(&s.scope, Scope::Page(p) | Scope::Agent(_, p) if such(p)))
+    }
+
+    /// What was written in `obj` here, and can be undone.
+    pub(crate) fn wrote(&self, obj: &Id) -> HashSet<Id> {
+        self.done.iter().flat_map(|s| &s.writes.inserted).filter(|(o, _)| o == obj).flat_map(|(_, ids)| ids).map(|id| self.now(*id)).collect()
+    }
+
+    /// Elements of `from` are in `into` now, as others, and that is no step of its own.
+    pub(crate) fn carry(&mut self, from: &Id, into: &Id, pairs: &[(Id, Id)]) {
+        let went: HashSet<Id> = pairs.iter().map(|p| p.0).collect();
+        for step in self.done.iter_mut().chain(&mut self.undone) {
+            let Some((_, ids)) = step.writes.inserted.iter_mut().find(|(o, _)| o == from) else { continue };
+            let now = |mut id: Id| {
+                while let Some(next) = self.alias.get(&id) {
+                    id = *next;
+                }
+                id
+            };
+            let (gone, stay): (Vec<Id>, Vec<Id>) = ids.iter().partition(|i| went.contains(&now(**i)));
+            if !gone.is_empty() {
+                *ids = stay;
+                of(&mut step.writes.inserted, *into).extend(gone);
+            }
+        }
+        self.alias.extend(pairs.iter().copied());
+    }
+
     /// What stands for an element now.
     fn now(&self, id: Id) -> Id {
         let mut at = id;
@@ -291,6 +334,11 @@ impl Undo {
         }
         at
     }
+}
+
+fn makes_room(last: &Step, next: &Step) -> bool {
+    let Kind::Fill(block) = next.kind else { return false };
+    last.scope == next.scope && next.at.duration_since(last.at) < FILLED && (last.kind == Kind::Split || last.writes.places.iter().any(|p| p.key == block))
 }
 
 fn goes_with(last: &Step, next: &Step) -> bool {
@@ -415,10 +463,16 @@ impl Back {
         for gone in w.gone.iter().rev() {
             self.insert_again(sp, gone, &lost, step.kind == Kind::Split)?;
         }
-        for (old, new) in w.carried.iter().filter(|(old, _)| !lost.contains(old)) {
-            let pair = (sp.undo.now(*new), sp.undo.now(*old));
-            sp.undo.writes.carried.push(pair);
+        let pairs: Vec<(Id, Id)> =
+            w.carried.iter().filter(|(old, _)| !lost.contains(old)).map(|(old, new)| (sp.undo.now(*new), sp.undo.now(*old))).collect();
+        // A step carries text from one block to one other.
+        if let (Scope::Page(page), Some((old, new))) = (step.scope, w.carried.first())
+            && let Some((from, _)) = w.inserted.iter().find(|(_, ids)| ids.contains(new))
+            && let Some(to) = w.gone.iter().find(|g| g.ids.contains(old))
+        {
+            moved::note(sp, &page, from, &to.obj, &pairs);
         }
+        sp.undo.writes.carried.extend(pairs);
         for (obj, ids) in &w.inserted {
             let mut at = Vec::new();
             let mut written = false; // some of it is not slots

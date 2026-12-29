@@ -91,7 +91,7 @@ fn gesture(sp: &mut SpaceState, rng: &mut Rng, page: Id, other: Id) -> String {
         3 | 4 => edit(sp, &b, at, to - at, ""),
         5 => edit(sp, &b, at, to - at, "over"),
         6 | 7 => split_block(sp, &page, &b, None, at, new).map(drop),
-        8 | 9 => join_block(sp, &b, None, &b2, None).map(drop),
+        8 | 9 => join_block(sp, &page, &b, None, &b2, None).map(drop),
         10 => delete_block(sp, &page, &b),
         11 => set_block_kind(sp, &page, &b, ["bullet", "number", "", "quote"][at % 4]),
         12 => mark_range(sp, &b, at, to, ["bold", "italic"][len % 2], "on"),
@@ -310,8 +310,7 @@ fn canvas_steps_undo() {
 
 fn typed(sp: &mut SpaceState, page: Id, block: Id, at: usize, removed: usize, text: &str) {
     step(sp, Scope::Page(page), Kind::Type(block), |sp| {
-        sp.undo.typing(at, removed, text.encode_utf16().count());
-        edit(sp, &block, at, removed, text)
+        type_seen(sp, &block, None, at, removed, text)
     })
     .unwrap();
 }
@@ -495,5 +494,55 @@ fn moves_go_where_they_are_sent() {
                 _ => {}
             }
         }
+    }
+}
+
+/// A peer who writes above what is being typed does not break it into steps.
+#[test]
+fn typing_is_one_step_whatever_a_peer_writes_meanwhile() {
+    let (mut ann, mut bob) = (space::in_memory(), space::in_memory());
+    let page = create_page(&mut ann, None).unwrap();
+    ann.drain_deltas(MAX);
+    let block = leaves(&ann, &page)[0].0;
+    typed(&mut ann, page, block, 0, 0, "Dear all.");
+    bob.web.merge(ann.web.clone());
+    bob.index.note_heard(&mut bob.web);
+    for (i, c) in " Thanks".chars().enumerate() {
+        typed(&mut bob, page, block, 0, 0, "oh ");
+        ann.web.merge(bob.web.clone());
+        ann.index.note_heard(&mut ann.web);
+        typed(&mut ann, page, block, 9 + i + 3 * (i + 1), 0, &c.to_string());
+    }
+    assert!(leaves(&ann, &page)[0].2.ends_with("Dear all. Thanks"));
+    undo(&mut ann, Scope::Page(page), false, false).unwrap();
+    assert!(leaves(&ann, &page)[0].2.starts_with("oh oh "));
+    assert!(!leaves(&ann, &page)[0].2.contains('D'));
+}
+
+/// Two who type the same at the same place at once: it is there twice, and each has their own to undo.
+#[test]
+fn the_same_words_of_two_are_two() {
+    for start in ["", "So. "] {
+        let (mut ann, mut bob) = (space::in_memory(), space::in_memory());
+        let page = create_page(&mut ann, None).unwrap();
+    ann.drain_deltas(MAX);
+        let block = leaves(&ann, &page)[0].0;
+        if !start.is_empty() {
+            typed(&mut ann, page, block, 0, 0, start);
+        }
+        bob.web.merge(ann.web.clone());
+        bob.index.note_heard(&mut bob.web);
+        for (i, c) in "The same".chars().enumerate() {
+            typed(&mut ann, page, block, start.len() + i, 0, &c.to_string());
+            typed(&mut bob, page, block, start.len() + i, 0, &c.to_string());
+        }
+        ann.web.merge(bob.web.clone());
+        ann.index.note_heard(&mut ann.web);
+        assert_eq!(leaves(&ann, &page)[0].2, format!("{start}The sameThe same"));
+        undo(&mut ann, Scope::Page(page), false, false).unwrap();
+        bob.web.merge(ann.web.clone());
+        // (What Ann typed first of all is hers to undo with it.)
+        assert!(leaves(&bob, &page)[0].2.ends_with("The same"));
+        assert_eq!(leaves(&bob, &page)[0].2.matches("The same").count(), 1);
     }
 }

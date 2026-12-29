@@ -39,7 +39,7 @@ const SAME: &[&str] = &[
 const CALLS: &[(&str, &str)] = &[
     ("sqrt", "sqrt"), ("hat", "hat"), ("widehat", "hat"), ("tilde", "tilde"), ("widetilde", "tilde"), ("bar", "macron"), ("overline", "overline"), ("underline", "underline"),
     ("vec", "arrow"), ("dot", "dot"), ("ddot", "dot.double"), ("mathbb", "bb"), ("mathcal", "cal"), ("mathscr", "scr"), ("mathfrak", "frak"), ("mathbf", "bold"), ("boldsymbol", "bold"), ("bm", "bold"),
-    ("mathrm", "upright"), ("mathsf", "sans"), ("mathtt", "mono"), ("mathit", "italic"), ("overbrace", "overbrace"), ("underbrace", "underbrace"),
+    ("mathrm", "upright"), ("mathtt", "mono"), ("mathit", "italic"), ("overbrace", "overbrace"), ("underbrace", "underbrace"),
 ];
 
 /// Called the same as in Typst.
@@ -47,8 +47,9 @@ pub(crate) fn is_name(word: &str) -> bool {
     SAME.contains(&word)
 }
 
-pub(crate) fn to_typst(tex: &str) -> Option<String> {
-    let mut tex = Tex { it: tex.trim().chars().peekable(), deep: 0 };
+/// `lenient`: with what is not known as it is.
+pub(crate) fn to_typst(tex: &str, lenient: bool) -> Option<String> {
+    let mut tex = Tex { it: tex.trim().chars().peekable(), deep: 0, lenient };
     let out = tex.until(End::All)?;
     // What it opens it also closes, or it would not be read.
     Some(tidy(&out))
@@ -95,6 +96,7 @@ struct Tex<'a> {
     it: Peekable<Chars<'a>>,
     /// Inside the arguments of so many calls, where commas and brackets have a meaning.
     deep: usize,
+    lenient: bool,
 }
 
 impl Tex<'_> {
@@ -241,6 +243,12 @@ impl Tex<'_> {
         }
         match &*name {
             "frac" | "dfrac" | "tfrac" => Some(format!("frac({}, {})", self.arg()?, self.arg()?)),
+            // Words in it stand upright.
+            "mathsf" => Some(format!("upright(sans({}))", self.arg()?)),
+            "bmod" => Some("mod".into()),
+            "pmod" => Some(format!("quad \"(\"mod {}\")\"", self.arg()?)),
+            "$" => Some("\\$".into()),
+            "xleftarrow" => Some(format!("limits(<--)^({})", self.arg()?)),
             "binom" => Some(format!("binom({}, {})", self.arg()?, self.arg()?)),
             "text" | "textrm" | "mbox" => Some(format!("\"{}\"", quoted(&self.words()?))),
             "texttt" => Some(format!("mono(\"{}\")", quoted(&self.words()?))),
@@ -259,6 +267,8 @@ impl Tex<'_> {
             "xrightarrow" => Some(format!("limits(-->)^({})", self.arg()?)),
             "operatorname" => Some(format!("op(\"{}\")", quoted(&self.words()?))),
             "begin" => self.environment(),
+            // As it was written, for all to see.
+            _ if self.lenient => Some(format!("upright(\"\\\\{}\")", quoted(&name))),
             _ => None,
         }
     }

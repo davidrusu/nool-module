@@ -197,7 +197,8 @@ fn classify(web: &HashWeb, role: Role, node: &HashNode) -> (&'static str, &'stat
         Op::Mark { kind_v, value, .. } => {
             let kind = string(web, kind_v).unwrap_or_else(|| value_label(web, kind_v));
             let shown = kind.split(':').next().unwrap_or(&kind).to_string();
-            ("mark", if value == &*TOMBSTONE { format!("un-{shown}") } else { shown })
+            // (kb_edit.rs `edit_seen`)
+            ("mark", if shown == "turn" { shown } else if value == &*TOMBSTONE { format!("un-{shown}") } else { shown })
         }
     };
     (layer_of(web, role, node), op, label)

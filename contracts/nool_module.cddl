@@ -1405,6 +1405,22 @@ nool.kb_join_block_response =
   { rev: uint64 } /
   { failure: nool.failure }
 
+; Where a caret goes when a peer splits or joins the block it is in: `caret` of version `base`,
+; as the view showed it, is now at `focus`, with the text it stood after. Absent when it stays, or
+; that text went nowhere. A split, a join, and the undo of either note on the page which elements
+; became which, for this. What the user wrote where that text was, not knowing it gone, goes along.
+nool.kb_follow_request = {
+  space: nool.space,
+  page: nool.id,
+  block: nool.id,
+  base: uint64,
+  caret: uint32,
+}
+
+nool.kb_follow_response =
+  { ? focus: nool.kb_focus } /
+  { failure: nool.failure }
+
 ; Deletes a block with what is in it. A page keeps its last one.
 nool.kb_delete_block_request = {
   space: nool.space,

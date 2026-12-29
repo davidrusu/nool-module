@@ -41,7 +41,7 @@ use crate::sync;
 use crate::typesetter::hundredths;
 use crate::undo::{self, Kind, Scope, Went};
 use crate::kb_edit::{self, Actor, Focus};
-use crate::{dag, doc, foreign, hands, kb, offers, seen, trash, version};
+use crate::{dag, doc, foreign, hands, kb, moved, offers, seen, trash, version};
 
 /// How this hub reaches the chain. Told at every start, and not kept.
 #[derive(Default)]
@@ -1304,6 +1304,16 @@ impl Provider for Hub {
     fn set_offline(&self, request: t::SetOfflineRequest) -> Result<t::SetOfflineResponse, Failure> {
         // Unmuting resyncs (set_net queues it when frames start to flow): offline edits go out
         // as hellos, and peers ahead of us answer with catch-ups.
+        if request.offline {
+            // First they hear that who is here leaves. And of them no more is known.
+            for (space, byes) in self.shared.goodbyes() {
+                let mut st = self.shared.lock();
+                let cipher = st.spaces.get(&space).and_then(|sp| sp.cipher.clone());
+                st.presence.remove(&space);
+                drop(st);
+                self.shared.queue(NetCmd::Leave { space, topics: Vec::new(), byes: cipher.map(|c| (c, vec![byes])) });
+            }
+        }
         self.shared.set_net(|n| n.offline = request.offline);
         Ok(t::SetOfflineResponse { offline: request.offline })
     }
@@ -1725,7 +1735,9 @@ impl Provider for Hub {
                 let its_own = kb::page_kind(web, &page).as_deref() == Some(kb::FORMATTING);
                 let blocks = then.map_or_else(|| kb::source(web, &page), |s| s.source.clone());
                 let files = kb::files(web, &page, &blocks);
-                Ok((if its_own { String::new() } else { kb::formatting(web) }, blocks, files))
+                let mine = sp.undo.lately(|p| kb::page_kind(&sp.web, p).as_deref() == Some(kb::FORMATTING));
+                let formatting = sp.look.of(kb::formatting(&sp.web), mine, Instant::now());
+                Ok((if its_own { String::new() } else { formatting }, blocks, files))
             })?;
             let side = usize::from(r.side.is_some_and(|s| s > 0));
             let ink = r.ink.as_str();
@@ -1999,8 +2011,7 @@ impl Provider for Hub {
     fn kb_edit(&self, r: t::KbEditRequest) -> Result<t::KbEditResponse, Failure> {
         answer(self.author(&r.space, |sp| {
             sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Type(core_id(&r.block)));
-            sp.undo.typing(idx(r.pos), idx(r.removed), r.inserted.encode_utf16().count());
-            let rev = kb_edit::edit_seen(sp, &core_id(&r.block), r.base, idx(r.pos), idx(r.removed), r.inserted.as_str())?;
+            let rev = kb_edit::type_seen(sp, &core_id(&r.block), r.base, idx(r.pos), idx(r.removed), r.inserted.as_str())?;
             Ok(t::KbEditResponse::MapRev(t::KbEditResponse_MapRev { rev }))
         }))
     }
@@ -2049,9 +2060,19 @@ impl Provider for Hub {
     fn kb_join_block(&self, r: t::KbJoinBlockRequest) -> Result<t::KbJoinBlockResponse, Failure> {
         answer(self.author(&r.space, |sp| {
             sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Split);
-            let rev = kb_edit::join_block(sp, &core_id(&r.block), r.base, &core_id(&r.into), r.into_base)?;
+            let rev = kb_edit::join_block(sp, &core_id(&r.page), &core_id(&r.block), r.base, &core_id(&r.into), r.into_base)?;
             Ok(t::KbJoinBlockResponse::MapRev(t::KbJoinBlockResponse_MapRev { rev }))
         }))
+    }
+
+    fn kb_follow(&self, r: t::KbFollowRequest) -> Result<t::KbFollowResponse, Failure> {
+        let follow = |sp: &mut SpaceState| {
+            let f = moved::follow(sp, &core_id(&r.page), &core_id(&r.block), r.base, idx(r.caret))?;
+            Ok(t::KbFollowResponse::Map(t::KbFollowResponse_Map { focus: f.map(wire_focus) }))
+        };
+        // Who only reads has written nothing that could go along.
+        let writes = self.with_space(&r.space, |sp| Ok(sp.access.may_edit()));
+        answer(if matches!(writes, Ok(true)) { self.author(&r.space, follow) } else { self.with_space(&r.space, follow) })
     }
 
     fn kb_delete_block(&self, r: t::KbDeleteBlockRequest) -> Result<t::KbDeleteBlockResponse, Failure> {
@@ -2120,7 +2141,7 @@ impl Provider for Hub {
                 )));
             }
             self.author(&r.space, |sp| {
-                sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
+                sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Fill(core_id(&r.block)));
                 let artifact = kb_edit::insert_image(sp, &core_id(&r.page), &core_id(&r.block), &image, r.name.as_deref().unwrap_or_default())?;
                 Ok(t::KbInsertImageResponse::MapArtifact(t::KbInsertImageResponse_MapArtifact {
                     artifact: wire_id(&artifact),

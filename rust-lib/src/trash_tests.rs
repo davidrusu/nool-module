@@ -81,6 +81,23 @@ fn a_page_whose_board_is_gone() {
     assert_eq!(listed(&sp), ["/Board", "Board/b", "/a"]);
 }
 
+/// What was deleted with its board comes back with it; what was deleted before, by itself.
+#[test]
+fn a_board_with_what_was_on_it() {
+    let mut sp = space::in_memory();
+    let board = create_board(&mut sp, None, None, &ANN).unwrap();
+    set_title(&mut sp, &board, "Board", None).unwrap();
+    let [a, b, c] = ["a", "b", "c"].map(|t| doc(&mut sp, Some(board), t));
+    delete_page(&mut sp, &c, &ANN).unwrap();
+    let later = Actor { author: "ann", at_ms: 60_000 };
+    for page in [a, b, board] {
+        delete_page(&mut sp, &page, &later).unwrap();
+    }
+    put_back(&mut sp, &board, &BOB).unwrap();
+    assert_eq!(listed(&sp), ["/Board", "Board/a", "Board/b"]);
+    assert_eq!(trash(&sp).iter().map(|t| t.0.as_str()).collect::<Vec<_>>(), ["c"]);
+}
+
 /// Its board has been moved inside it meanwhile: no loop comes of it.
 #[test]
 fn a_board_that_went_inside() {
