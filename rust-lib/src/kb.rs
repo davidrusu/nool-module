@@ -664,7 +664,7 @@ pub(crate) const AUTHOR_SEP: char = '\u{1F}';
 pub(crate) fn message_of(line: &str) -> t::KbMessage {
     let mut parts = line.rsplitn(3, AUTHOR_SEP);
     let text = parts.next().unwrap_or_default().to_string();
-    t::KbMessage { author: parts.next().unwrap_or_default().to_string(), text }
+    t::KbMessage { author: parts.next().unwrap_or_default().to_string(), text, lead: parts.next().map(Into::into) }
 }
 
 /// The page's comment threads, with each thread's messages (the tag is the thread seq's
@@ -1007,6 +1007,16 @@ pub(crate) fn board_log_origin() -> Id {
     let label = b"nool.board-log.v1";
     b[..label.len()].copy_from_slice(label);
     Id(b)
+}
+
+/// What the page for a space's formatting, its body and its first block are named: two who begin
+/// apart make the same one.
+pub(crate) fn formatting_origins() -> [Id; 3] {
+    [b"nool.formatting.page.v1", b"nool.formatting.body.v1", b"nool.formatting.text.v1"].map(|label| {
+        let mut b = [0u8; 32];
+        b[..label.len()].copy_from_slice(label);
+        Id(b)
+    })
 }
 
 /// A card's position key on its board's kv.

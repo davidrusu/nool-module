@@ -570,3 +570,32 @@ fn undo_of_a_first_name_says_whose() {
     assert_eq!(kb::title_of(&sp.web, &page), "");
     assert_eq!(back(&mut sp, Scope::Canvas, true), Some(Went::To(page)));
 }
+
+/// A file dropped on the canvas makes a page, called as it is: one step, until it is written in.
+#[test]
+fn undo_of_a_dropped_file_takes_its_page_along() {
+    for written in [false, true] {
+        let mut sp = space::in_memory();
+        create_typst(&mut sp, None, None, &ANN).unwrap();
+        sp.drain_deltas(MAX);
+        let mut page = None;
+        step(&mut sp, Scope::Canvas, Kind::Other, |sp| create_typst(sp, None, None, &ANN).map(|p| page = Some(p))).unwrap();
+        let page = page.unwrap();
+        let block = kb::source(&sp.web, &page)[0].obj;
+        step(&mut sp, Scope::Canvas, Kind::Name(page), |sp| set_title(sp, &page, "figure", Some(&ANN))).unwrap();
+        step(&mut sp, Scope::Page(page), Kind::Fill(block), |sp| edit(sp, &block, 0, 0, "#image(\"figure.png\")").map(|_| ())).unwrap();
+        if written {
+            typed(&mut sp, page, block, 0, 0, "x");
+        }
+        let there = |sp: &space::SpaceState| kb::tree_walk(&sp.web).iter().any(|n| n.obj == page);
+        let went = back(&mut sp, Scope::Canvas, false);
+        assert_eq!((there(&sp), went == Some(Went::Overruled)), (written, written));
+        if written {
+            assert_eq!(kb::title_of(&sp.web, &page), "figure");
+        } else {
+            back(&mut sp, Scope::Canvas, true).unwrap();
+            assert!(there(&sp));
+            assert_eq!(kb::title_of(&sp.web, &page), "figure");
+        }
+    }
+}

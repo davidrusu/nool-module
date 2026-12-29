@@ -1821,6 +1821,7 @@ impl Provider for Hub {
                         lines: Vec::new(),
                         things: Vec::new(),
                         links: Vec::new(),
+                        says: Vec::new(),
                     }),
                     defs: d.defs.into_iter().map(|d| t::KbDef {
                         path: d.path,
@@ -1837,7 +1838,7 @@ impl Provider for Hub {
                     if let (Some(to), Some(p)) = (&mut block.picture, d.picture)
                         && !pictures.contains(to.name.as_str())
                     {
-                        (to.lines, to.things, to.links) = crate::typesetter::map(source(i), &p.map, &files);
+                        (to.lines, to.things, to.links, to.says) = crate::typesetter::map(source(i), &p.map, &files);
                         (to.png, to.text) = (Some(p.png.to_vec()), Some(b.text.clone()));
                     }
                     new.push(block);
@@ -2302,8 +2303,12 @@ impl Provider for Hub {
     fn kb_reply_comment(&self, r: t::KbReplyCommentRequest) -> Result<t::KbReplyCommentResponse, Failure> {
         answer(self.author(&r.space, |sp| {
             let author = r.author.as_ref().map_or("", |a| a.as_str());
-            kb_edit::reply_comment(sp, &core_id(&r.tag), r.text.as_str(), author)?;
-            sp.reads.by_user(&sp.web, &object_id(KIND_SEQ, &core_id(&r.tag)));
+            let (tag, instead) = (core_id(&r.tag), r.instead.as_deref());
+            match instead {
+                Some(lead) => kb_edit::reword_comment(sp, &tag, lead, r.text.as_str(), author)?,
+                None => kb_edit::reply_comment(sp, &tag, r.text.as_str(), author)?,
+            }
+            sp.reads.by_user(&sp.web, &object_id(KIND_SEQ, &tag), instead);
             Ok(t::KbReplyCommentResponse::Map(t::KbReplyCommentResponse_Map {}))
         }))
     }

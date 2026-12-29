@@ -207,7 +207,7 @@ pub(crate) fn byte(text: &str, units: u32) -> usize {
 }
 
 /// Where the text of a block is in its picture, and which of the page's `files`.
-pub(crate) fn map(text: (&str, &[Range<usize>]), map: &Map, files: &BTreeMap<String, Id>) -> (Vec<t::KbLine>, Vec<t::KbThing>, Vec<t::KbLink>) {
+pub(crate) fn map(text: (&str, &[Range<usize>]), map: &Map, files: &BTreeMap<String, Id>) -> (Vec<t::KbLine>, Vec<t::KbThing>, Vec<t::KbLink>, Vec<t::KbSay>) {
     let units = units(text);
     let lines = map.lines.iter().map(|l| t::KbLine {
         top: hundredths(l.top),
@@ -223,7 +223,6 @@ pub(crate) fn map(text: (&str, &[Range<usize>]), map: &Map, files: &BTreeMap<Str
         y: hundredths(g.y),
         width: hundredths(g.width),
         height: hundredths(g.height),
-        says: (!g.says.is_empty()).then(|| g.says.clone()),
     });
     let links = map.links.iter().filter_map(|l| Some(t::KbLink {
         to: match l.to.strip_prefix("file:") {
@@ -235,7 +234,8 @@ pub(crate) fn map(text: (&str, &[Range<usize>]), map: &Map, files: &BTreeMap<Str
         width: hundredths(l.width),
         height: hundredths(l.height),
     }));
-    (lines.collect(), things.collect(), links.collect())
+    let says = map.says.iter().filter(|s| units(s.at.start) < units(s.at.end)).map(|s| t::KbSay { start: units(s.at.start), end: units(s.at.end), text: s.text.clone() });
+    (lines.collect(), things.collect(), links.collect(), says.collect())
 }
 
 /// `mistakes` in the UTF-16 units of the block's text.
@@ -263,7 +263,7 @@ mod tests {
             (written.map(|w| w.text), mistakes(source(text, None), drawn[0].mistakes.clone()).len(), has)
         };
         // Its letters are where they are in the text, and what it comes to is no part of that.
-        let (set, wrong, (lines, things, _)) = write("$ x $ b", 0);
+        let (set, wrong, (lines, things, ..)) = write("$ x $ b", 0);
         assert_eq!((set.as_deref(), wrong), (Some("`$ x $`$ x $ b"), 0));
         assert!(things.is_empty());
         assert_eq!(lines[0].at, [0, 1, 2, 3, 4, 5]);

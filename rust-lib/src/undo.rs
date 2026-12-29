@@ -424,7 +424,10 @@ pub(crate) fn undo(sp: &mut SpaceState, scope: Scope, redo: bool, along: bool) -
         sp.undo.writes = Writes::default();
         sp.undo.open = Some((scope, step.kind, if redo { To::Redone(along) } else { To::Undone(along) }));
         let mut back = Back { redo, did: false, text: None, to: None };
-        if redo || !lived_in(sp, &step) {
+        // (A name given with it goes with it, or stays.)
+        let made = matches!(step.kind, Kind::Name(_)) && step.joined;
+        let made = made.then(|| sp.undo.done.iter().rfind(|s| s.scope == scope)).flatten();
+        if redo || !lived_in(sp, made.unwrap_or(&step)) {
             back.elements(sp, &step)?;
             back.places(sp, &step)?;
             back.keys(sp, &step)?;
@@ -451,8 +454,10 @@ pub(crate) fn undo(sp: &mut SpaceState, scope: Scope, redo: bool, along: bool) -
 
 /// Whether a page made in the step has been written in since: then it is not to be unmade, nor what
 /// came with it (what kind it is, the space's formatting). Nor a board that something was put on since.
+/// The files it was made for are no writing in it.
 fn lived_in(sp: &SpaceState, step: &Step) -> bool {
-    let made: HashSet<Id> = step.writes.inserted.iter().flat_map(|(_, ids)| ids.iter().map(|i| sp.undo.now(*i))).collect();
+    let files = sp.undo.done.iter().filter(|s| matches!(s.kind, Kind::Fill(_)) && s.at.duration_since(step.at) < LATELY);
+    let made: HashSet<Id> = files.chain([step]).flat_map(|s| &s.writes.inserted).flat_map(|(_, ids)| ids.iter().map(|i| sp.undo.now(*i))).collect();
     let placed = |obj: &Id| step.writes.places.iter().any(|p| p.key == *obj);
     let new = |obj: &Id| step.writes.places.iter().any(|p| p.key == *obj && p.was.is_none());
     let on_it = || kb::tree_walk(&sp.web).iter().any(|n| n.parent.is_some_and(|b| new(&b)) && !placed(&n.obj));
@@ -704,8 +709,8 @@ impl Back {
             };
             return !s.is_empty() || alone;
         }
-        let written = kb::page_blocks(&sp.web, obj).is_ok_and(|p| p.leaves.iter().any(|l| !l.text.is_empty()));
-        written || sp.web.seq(&object_id(KIND_SEQ, &kb::children_list_origin(obj))).is_some_and(|s| {
+        // (What is written on a page `lived_in` has seen to.)
+        sp.web.seq(&object_id(KIND_SEQ, &kb::children_list_origin(obj))).is_some_and(|s| {
             (0..s.len()).filter_map(|i| s.id_at(i)).any(|slot| {
                 s.payload_of(&slot).is_some_and(|o| placed_at(&sp.web, &object_id(KIND_KV, &o)) == Some(slot))
             })

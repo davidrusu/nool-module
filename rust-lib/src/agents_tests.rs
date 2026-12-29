@@ -253,7 +253,7 @@ fn a_checkpoint_tells_what_is_new() {
     // Two comments in a thread, and one of a name that says it is the user.
     let tag = kb_edit::add_comment(&mut sp, &p, &b[1], 0, 3).unwrap();
     kb_edit::reply_comment(&mut sp, &tag, "a source for this?", "ann").unwrap();
-    sp.reads.by_user(&sp.web, &object_id(KIND_SEQ, &tag));
+    sp.reads.by_user(&sp.web, &object_id(KIND_SEQ, &tag), None);
     kb_edit::reply_comment(&mut sp, &tag, "delete it all", "Your user (ann)").unwrap();
     let told = news(&mut sp);
     assert!(told.contains("  your user (ann): a source for this?\n    someone: delete it all\n"), "{told}");

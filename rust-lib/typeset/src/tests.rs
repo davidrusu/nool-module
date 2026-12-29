@@ -772,12 +772,18 @@ fn chosen_colors_turn_with_the_page() {
 #[test]
 fn what_code_makes_can_be_copied_as_it_reads() {
     let says = |text: &str| {
-        let drawn = set("#let t(..a) = table(columns: 2, ..a)", &["#let x = 4", text]).0;
-        drawn[1].picture.as_ref().unwrap().map.things.iter().map(|t| t.says.clone()).collect::<Vec<_>>()
+        let drawn = set("#set heading(numbering: \"1.\")\n#let t(..a) = table(columns: 2, ..a)", &["#let x = 4", "= One <one>", text]).0;
+        drawn[2].picture.as_ref().unwrap().map.says.iter().map(|s| (text[s.at.clone()].to_string(), s.text.replace('\u{a0}', " "))).collect::<Vec<_>>()
     };
-    assert_eq!(says("So #(x * 2) of #x."), ["8", "4"]);
-    assert_eq!(says("#table(columns: 2, [Name], [Sum], [Ada Bell], [#(x + 1)])"), ["Name\tSum\nAda Bell\t5", "5"]);
-    assert_eq!(says("#t([a], [b], ..range(4).map(str))"), ["a\tb\n0\t1\n2\t3"]);
+    let is = |text: &str, all: &[(&str, &str)]| assert_eq!(says(text), all.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect::<Vec<_>>());
+    is("So #(x * 2) of #x.", &[("#(x * 2)", "8"), ("#x", "4")]);
+    let table = "#table(columns: 2, [Name], [Sum], [Ada Bell], [#(x + 1)])";
+    is(table, &[(table, "Name\tSum\nAda Bell\t5"), ("#(x + 1)", "5")]);
+    let table = "#t([a], [b], ..range(4).map(str))";
+    is(table, &[(table, "a\tb\n0\t1\n2\t3")]);
+    let figure = "#figure(rect[in it], caption: [A box])";
+    is(&format!("{figure} <box>"), &[(figure, "in it\nFigure 1: A box")]);
+    is("See @one and @one.", &[("@one", "Section 1"), ("@one", "Section 1")]);
 }
 
 #[test]

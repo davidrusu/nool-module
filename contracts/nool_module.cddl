@@ -860,6 +860,7 @@ nool.kb_fragment = {
 nool.kb_message = {
   author: tstr,
   text: tstr,
+  ? lead: tstr,
 }
 
 ; A comment thread: `comment:<tag>` marks coalesced across a page's blocks. The tag is the
@@ -881,8 +882,9 @@ nool.kb_thread = {
 ; and the text that is; its `links` go to an address, a page's as `nool:<id>`, or a place in the document, `y:` and how many points down it is,
 ; or say what picture of the page is there, `picture:<artifact>`. All are placed from the block's top left; offsets are UTF-16.
 nool.kb_line = { top: int32, height: int32, x: [* int32], at: [* uint32] }
-; `says`: what is to be read there, for it to be copied.
-nool.kb_thing = { start: uint32, end: uint32, x: int32, y: int32, width: int32, height: int32, ? says: tstr }
+nool.kb_thing = { start: uint32, end: uint32, x: int32, y: int32, width: int32, height: int32 }
+; What code or a reference comes to in words, to be copied.
+nool.kb_say = { start: uint32, end: uint32, text: tstr }
 nool.kb_link = { to: tstr, x: int32, y: int32, width: int32, height: int32 }
 nool.kb_picture = {
   name: tstr,
@@ -894,6 +896,7 @@ nool.kb_picture = {
   lines: [* nool.kb_line],
   things: [* nool.kb_thing],
   links: [* nool.kb_link],
+  says: [* nool.kb_say],
 }
 ; `start` and `end` are UTF-16 offsets in the block's text.
 nool.kb_mistake = {
@@ -1677,12 +1680,14 @@ nool.kb_add_comment_response =
   { tag: nool.id } /
   { failure: nool.failure }
 
-; Appends a message (a line) to thread `tag`, signed with `author` (the writer's handle).
+; Appends a message (a line) to thread `tag`, signed with `author` (the writer's handle). With `instead`, the lead of
+; one of theirs, that says this from now on; it is gone if this is nothing.
 nool.kb_reply_comment_request = {
   space: nool.space,
   tag: nool.id,
-  text: tstr .size (1..65536),
+  text: tstr .size (0..65536),
   ? author: tstr .size (0..64),
+  ? instead: tstr,
 }
 
 nool.kb_reply_comment_response =

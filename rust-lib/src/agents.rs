@@ -1437,9 +1437,14 @@ impl Reads {
         kept.ok_or_else(|| HubError::not_found(format!("no cursor {cursor:?} is kept here: read the page again, and go on from the cursor that gives")))
     }
 
-    /// The user of this hub wrote the last comment of a thread.
-    pub(crate) fn by_user(&mut self, web: &HashWeb, thread: &Id) {
-        self.users.extend(lines(web, thread).pop());
+    /// The user of this hub wrote a comment of a thread: that which begins with `lead`, or the last.
+    pub(crate) fn by_user(&mut self, web: &HashWeb, thread: &Id, lead: Option<&str>) {
+        let all = lines(web, thread);
+        let at = lead.map_or(all.len().checked_sub(1), |l| {
+            let text = web.seq(thread).map(|s| s.iter().collect::<String>()).unwrap_or_default();
+            text.split('\n').filter(|t| !t.is_empty()).position(|t| kb::message_of(t).lead.as_deref() == Some(l))
+        });
+        self.users.extend(at.and_then(|i| all.get(i).copied()));
     }
 
     fn point(&self, checkpoint: &str) -> HubResult<&HashWebClock> {

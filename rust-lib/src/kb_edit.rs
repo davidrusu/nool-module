@@ -17,7 +17,7 @@
 
 use hashseq::hash_node::Anchor;
 use hashseq::hashkv::Read;
-use hashseq::value::{KIND_SEQ, TOMBSTONE, Value, object_id};
+use hashseq::value::{KIND_KV, KIND_SEQ, TOMBSTONE, Value, object_id};
 use hashseq::{HashSeq, Id};
 
 use crate::error::{HubError, HubResult, core_id};
@@ -522,11 +522,15 @@ fn new_cell(sp: &mut SpaceState, row_obj: &Id, at: usize, cell: Id) -> HubResult
 /// A page claimed at the end of `parent`'s children (the workspace's when none): title, body,
 /// one empty block, and the tree-schema flag.
 pub(crate) fn create_page(sp: &mut SpaceState, parent: Option<Id>) -> HubResult<Id> {
-    let page = new_page_kv(sp, parent)?;
-    let body = random_origin()?;
+    create_page_as(sp, parent, [random_origin()?, random_origin()?, random_origin()?])
+}
+
+/// As `create_page`, with the page, its body and its block named.
+fn create_page_as(sp: &mut SpaceState, parent: Option<Id>, [page, body, block]: [Id; 3]) -> HubResult<Id> {
+    let page = page_kv_as(sp, parent, page)?;
     put_ref(sp, &page, "body", body)?;
     let body_obj = open_seq(sp, body);
-    insert_leaf_after(sp, &body_obj, None, random_origin()?)?;
+    insert_leaf_after(sp, &body_obj, None, block)?;
     put_string(sp, &page, "bodySchema", "tree")?;
     Ok(page)
 }
@@ -534,6 +538,10 @@ pub(crate) fn create_page(sp: &mut SpaceState, parent: Option<Id>) -> HubResult<
 /// A page kv with an empty title, claimed at the end of `parent`'s children (the workspace's
 /// when none).
 pub(crate) fn new_page_kv(sp: &mut SpaceState, parent: Option<Id>) -> HubResult<Id> {
+    page_kv_as(sp, parent, random_origin()?)
+}
+
+fn page_kv_as(sp: &mut SpaceState, parent: Option<Id>, origin: Id) -> HubResult<Id> {
     let parent = parent.unwrap_or_else(kb::ws_obj);
     if parent == kb::ws_obj() {
         sp.web.create_kv(kb::ws_origin());
@@ -541,7 +549,6 @@ pub(crate) fn new_page_kv(sp: &mut SpaceState, parent: Option<Id>) -> HubResult<
         return Err(HubError::not_found("no such parent page"));
     }
     let list = open_seq(sp, kb::children_list_origin(&parent));
-    let origin = random_origin()?;
     let at = len(sp, &list)?;
     let elem = insert_ref(sp, &list, at, origin)?;
     let page = sp.web.create_kv(origin);
@@ -1237,6 +1244,28 @@ pub(crate) fn reply_comment(sp: &mut SpaceState, tag: &Id, message: &str, author
     insert_text(sp, &thread, at, &format!("{lead}{sep}{author}{sep}{message}\n"))
 }
 
+/// The message of `author` that begins with `lead` says something else, or nothing: then it is gone.
+pub(crate) fn reword_comment(sp: &mut SpaceState, tag: &Id, lead: &str, message: &str, author: &str) -> HubResult<()> {
+    let flat = message.replace(['\n', '\r', kb::AUTHOR_SEP], " ");
+    let thread = object_id(KIND_SEQ, tag);
+    let all = text(sp, &thread)?;
+    let mut at = 0;
+    for line in all.split_inclusive('\n') {
+        let (said, long) = (kb::message_of(line.trim_end_matches('\n')), line.chars().count());
+        if said.lead.as_deref() == Some(lead) && said.author == author {
+            if flat.trim().is_empty() {
+                return remove(sp, &thread, at, long);
+            }
+            let old = said.text.chars().count();
+            let begin = at + long - usize::from(line.ends_with('\n')) - old;
+            insert_text(sp, &thread, begin + old, flat.trim())?;
+            return remove(sp, &thread, begin, old);
+        }
+        at += long;
+    }
+    Err(HubError::not_found("that comment is gone"))
+}
+
 /// The thread is settled, or `open` again. One that nothing was said in is gone.
 pub(crate) fn resolve_comment(sp: &mut SpaceState, page: &Id, tag: &Id, open: bool) -> HubResult<()> {
     let kind = format!("comment:{}", hex::encode(tag.0));
@@ -1426,7 +1455,10 @@ pub(crate) fn create_typst(sp: &mut SpaceState, parent: Option<Id>, at: Option<(
     let page = create_doc(sp, parent, at, actor)?;
     put_string(sp, &page, "kind", kb::TYPST)?;
     if first {
-        let page = create_doc(sp, None, None, actor)?;
+        // (Unless there was one, that went to the trash.)
+        let named = kb::formatting_origins();
+        let page = if sp.web.kv(&object_id(KIND_KV, &named[0])).is_none() { create_page_as(sp, None, named)? } else { create_page(sp, None)? };
+        created(sp, &page, kb::ws_obj(), None, actor)?;
         put_string(sp, &page, "title", "Formatting")?;
         put_string(sp, &page, "kind", kb::FORMATTING)?;
         let block = kb::source(&sp.web, &page)[0].obj;
@@ -1847,6 +1879,27 @@ mod tests {
         }
     }
 
+    /// Two who begin apart have one page for the formatting, whatever either did to it.
+    #[test]
+    fn formatting_is_one_page_for_two_who_begin_apart() {
+        let formatting = |sp: &SpaceState| kb::tree_walk(&sp.web).iter().filter(|n| kb::page_kind(&sp.web, &n.obj).as_deref() == Some(kb::FORMATTING)).map(|n| n.obj).collect::<Vec<_>>();
+        let (mut a, mut b) = (space::in_memory(), space::in_memory());
+        for sp in [&mut a, &mut b] {
+            create_typst(sp, None, None, &ANA).unwrap();
+        }
+        let page = formatting(&a)[0];
+        let text = kb::source(&a.web, &page)[0].obj;
+        edit(&mut a, &text, 0, 0, "#let a = 1\n").unwrap();
+        a.web.merge(b.web.clone());
+        assert_eq!(formatting(&a), [page]);
+        assert_eq!(kb::formatting(&a.web), format!("#let a = 1\n{FORMATTING}"));
+        // One that was put away does not come back with what is next begun.
+        delete_page(&mut a, &page, &ANA).unwrap();
+        create_typst(&mut a, None, None, &ANA).unwrap();
+        assert_ne!(formatting(&a), [page]);
+        assert_eq!(kb::formatting(&a.web), FORMATTING);
+    }
+
     #[test]
     fn typst_documents_share_a_spaces_formatting() {
         let mut sp = space::in_memory();
@@ -2163,6 +2216,14 @@ mod tests {
             "one line per message, attributed when signed"
         );
         assert_eq!((threads[0].fragments[0].start, threads[0].fragments[0].end), (0, 1));
+        // One says something else, by who wrote it, and then nothing.
+        let lead = threads[0].messages[0].lead.clone().unwrap();
+        let said = |sp: &SpaceState| kb::comments(&sp.web, &page).unwrap()[0].messages.iter().map(|m| format!("{} {}", m.author, m.text)).collect::<Vec<_>>();
+        assert!(reword_comment(&mut sp, &tag, &lead, "no", "").is_err());
+        reword_comment(&mut sp, &tag, &lead, "looks\nbad ", "ana").unwrap();
+        assert_eq!(said(&sp), ["ana looks bad", " two lines", "b o b sep in text"]);
+        reword_comment(&mut sp, &tag, &lead, " ", "ana").unwrap();
+        assert_eq!(said(&sp), [" two lines", "b o b sep in text"]);
         let resolved = |sp: &SpaceState| kb::comments(&sp.web, &page).unwrap().iter().map(|t| t.resolved).collect::<Vec<_>>();
         resolve_comment(&mut sp, &page, &tag, false).unwrap();
         assert_eq!(resolved(&sp), [true]);
