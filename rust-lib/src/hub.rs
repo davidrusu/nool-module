@@ -2027,6 +2027,7 @@ impl Provider for Hub {
     fn kb_undo_group(&self, r: t::KbUndoGroupRequest) -> Result<t::KbUndoGroupResponse, Failure> {
         answer(self.author(&r.space, |sp| {
             sp.undo.group(r.on);
+            sp.undo.mend(r.on && r.mend == Some(true));
             Ok(t::KbUndoGroupResponse::Map(t::KbUndoGroupResponse_Map {}))
         }))
     }

@@ -1290,8 +1290,9 @@ nool.kb_undo_response =
   { did: bool, overruled: bool, ? focus: nool.kb_focus, ? node: nool.id } /
   { failure: nool.failure }
 
-; What is done here from `on` true to `on` false is one step to undo.
-nool.kb_undo_group_request = { space: nool.space, on: bool }
+; What is done here from `on` true to `on` false is one step to undo. `mend`: it is part of the
+; step that wrote what it is put beside, as a cell that a row of ours misses.
+nool.kb_undo_group_request = { space: nool.space, on: bool, ? mend: bool }
 
 nool.kb_undo_group_response =
   {} /

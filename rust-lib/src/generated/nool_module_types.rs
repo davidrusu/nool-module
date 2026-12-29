@@ -3928,12 +3928,13 @@ impl sdk__::typed::Typed for KbTypesetResponse_MapBlocksFontFormattingGoneSaid {
 static S__KbTypesetResponse_MapBlocksFontFormattingGoneSaid: sdk__::schema::Node = sdk__::schema::Node::Map(&F__911);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbUndoGroupRequest {
+    pub mend: ::core::option::Option<bool>,
     pub on: bool,
     pub space: Space,
 }
-impl sdk__::typed::Encode for KbUndoGroupRequest { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_map_head(s__, 2usize); sdk__::cbor::write_text(s__, "on"); sdk__::cbor::write_bool(s__, *(&self.on)); sdk__::cbor::write_text(s__, "space"); sdk__::typed::Encode::encode(&self.space, s__);  } }
-impl sdk__::typed::FromValid for KbUndoGroupRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { on: (v__.get("on")?).as_bool()?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
-impl sdk__::wipe::Wipe for KbUndoGroupRequest { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.on); sdk__::wipe::Wipe::wipe(&mut self.space); } }
+impl sdk__::typed::Encode for KbUndoGroupRequest { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_map_head(s__, 2usize + usize::from(self.mend.is_some())); sdk__::cbor::write_text(s__, "on"); sdk__::cbor::write_bool(s__, *(&self.on)); if let ::core::option::Option::Some(x1__) = &self.mend { sdk__::cbor::write_text(s__, "mend"); sdk__::cbor::write_bool(s__, *(x1__)); } sdk__::cbor::write_text(s__, "space"); sdk__::typed::Encode::encode(&self.space, s__);  } }
+impl sdk__::typed::FromValid for KbUndoGroupRequest { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { mend: match v__.get("mend") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_bool()?), ::core::option::Option::None => ::core::option::Option::None }, on: (v__.get("on")?).as_bool()?, space: <Space as sdk__::typed::FromValid>::from_valid(v__.get("space")?)?, }) } }
+impl sdk__::wipe::Wipe for KbUndoGroupRequest { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.mend { sdk__::wipe::Wipe::wipe(x1__); } self.mend = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.on); sdk__::wipe::Wipe::wipe(&mut self.space); } }
 impl sdk__::typed::Typed for KbUndoGroupRequest { fn schema() -> &'static sdk__::schema::Node { &S__KbUndoGroupRequest } }
 pub static S__KbUndoGroupRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__912);
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -6568,7 +6569,7 @@ static N__908: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbSetBlock);
 static N__909: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbMistake);
 static N__910: sdk__::schema::Node = sdk__::schema::Node::List(&S__Id);
 static F__911: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "blocks", optional: false, node: &N__908 }, sdk__::schema::Field { name: "font", optional: false, node: &sdk__::schema::TSTR }, sdk__::schema::Field { name: "formatting", optional: false, node: &N__909 }, sdk__::schema::Field { name: "gone", optional: false, node: &N__910 }, sdk__::schema::Field { name: "laying", optional: true, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "said", optional: false, node: &sdk__::schema::UINT32 }];
-static F__912: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "on", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
+static F__912: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "mend", optional: true, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "on", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
 static I__913: [&sdk__::schema::Node; 2] = [&S__KbUndoGroupResponse_Map, &S__KbUndoGroupResponse_MapFailure];
 static P__914: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static P__915: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
@@ -10839,7 +10840,7 @@ pub type logos_nool_Kb_tidy_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logo
 pub type logos_nool_Kb_trash_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, logos_nool_Space_t, *mut logos_nool_Kb_trash_response_t) -> sdk__::abi::c::logos_result_t;
 pub type logos_nool_Kb_typeset_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, bool, bool, bool, bool, bool, i32, logos_tstr_size_7_t, *const logos_nool_Kb_open_t, usize, *const logos_nool_Id_t, i32, bool, u32, bool, u32, logos_nool_Space_t, bool, *const logos_nool_Id_t, i32, bool, *const logos_nool_Kb_writing_t, *mut logos_nool_Kb_typeset_response_t) -> sdk__::abi::c::logos_result_t;
 pub type logos_nool_Kb_undo_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, bool, *const logos_nool_Id_t, bool, logos_nool_Space_t, *mut logos_nool_Kb_undo_response_t) -> sdk__::abi::c::logos_result_t;
-pub type logos_nool_Kb_undo_group_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, bool, logos_nool_Space_t, *mut logos_nool_Kb_undo_group_response_t) -> sdk__::abi::c::logos_result_t;
+pub type logos_nool_Kb_undo_group_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, bool, bool, bool, logos_nool_Space_t, *mut logos_nool_Kb_undo_group_response_t) -> sdk__::abi::c::logos_result_t;
 pub type logos_nool_Kb_unmark_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, bool, u64, *const logos_nool_Id_t, u32, logos_tstr_size_1_1024_t, *const logos_nool_Id_t, logos_nool_Space_t, u32, *mut logos_nool_Kb_unmark_response_t) -> sdk__::abi::c::logos_result_t;
 pub type logos_nool_Kb_withdraw_ready_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, bool, logos_tstr_size_0_64_t, *const logos_nool_Id_t, logos_nool_Space_t, *mut logos_nool_Kb_withdraw_ready_response_t) -> sdk__::abi::c::logos_result_t;
 pub type logos_nool_Keys_FN_t = unsafe extern "C" fn(*mut sdk__::abi::c::logos_module_context_t, *mut sdk__::abi::c::logos_response_owner_t, *const logos_nool_Id_t, logos_nool_Space_t, *mut logos_nool_Keys_response_t) -> sdk__::abi::c::logos_result_t;

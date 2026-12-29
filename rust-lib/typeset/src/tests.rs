@@ -807,3 +807,10 @@ fn a_reference_can_be_written_behind() {
         }
     }
 }
+
+/// A row with nothing in it yet is as high as one that is written in.
+#[test]
+fn an_empty_row_is_as_high_as_any() {
+    let tall = |cells: &str| set("", &[&format!("#table(columns: 2, [a], [b], {cells})")]).0[0].picture.as_ref().unwrap().height;
+    assert!((tall("[], []") as i64 - tall("[a], [a]") as i64).abs() < 3, "{} {}", tall("[], []"), tall("[a], [a]"));
+}

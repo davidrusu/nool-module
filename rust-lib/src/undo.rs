@@ -191,6 +191,8 @@ pub(crate) struct Undo {
     before: HashMap<Id, (Id, HashSet<Id>)>,
     /// Steps are being made that go together: whether there is one yet.
     group: Option<bool>,
+    /// What is made is part of the step that wrote what it is put beside.
+    mends: bool,
     /// What the last typing stood between, and whether what comes is somewhere else.
     run: (Option<Id>, Option<Id>),
     /// And what it wrote.
@@ -227,6 +229,19 @@ impl Undo {
 
     pub(crate) fn group(&mut self, on: bool) {
         self.group = on.then_some(false);
+    }
+
+    pub(crate) fn mend(&mut self, on: bool) {
+        self.mends = on;
+    }
+
+    /// The step that wrote what `writes` were put beside.
+    fn beside(&self, web: &HashWeb, scope: Scope, writes: &Writes) -> Option<usize> {
+        let (obj, ids) = writes.inserted.first()?;
+        let seq = web.seq(obj)?;
+        let (first, last) = (seq.position_of(ids.first()?)?, seq.position_of(ids.last()?)?);
+        let by: Vec<Id> = [first.checked_sub(1), Some(last + 1)].into_iter().flatten().filter_map(|i| seq.id_at(i)).collect();
+        self.done.iter().rposition(|s| s.scope == scope && s.writes.inserted.iter().any(|(o, ids)| o == obj && ids.iter().any(|id| by.contains(&self.now(*id)))))
     }
 
     /// Whether steps go together, as it was, and from now on is `on`: an agent's steps are none of
@@ -285,6 +300,9 @@ impl Undo {
                 return self.undone.push(step);
             }
             To::Redone(joined) => step.joined = joined,
+            To::New if self.mends && let Some(i) = self.beside(web, scope, &step.writes) => {
+                return self.done[i].writes.join(step.writes);
+            }
             To::New => {
                 self.undone.retain(|s| s.scope != scope);
                 if let Some(any) = &mut self.group {
@@ -563,9 +581,12 @@ impl Back {
         }
         sp.undo.writes.carried.extend(pairs);
         if let Some((page, from, to, pairs)) = along {
-            let mut own = sp.undo.wrote(&from);
+            let steps = || sp.undo.done.iter().chain(&sp.undo.undone);
+            // (What was only carried to and fro is still theirs who wrote it.)
+            let carried: HashSet<Id> = steps().flat_map(|s| &s.writes.carried).map(|c| sp.undo.now(c.1)).collect();
+            let written = steps().flat_map(|s| &s.writes.inserted).flat_map(|(_, ids)| ids).map(|id| sp.undo.now(*id));
+            let mut own: HashSet<Id> = written.chain(sp.undo.alias.values().copied()).filter(|id| !carried.contains(id)).collect();
             own.extend(w.inserted.iter().flat_map(|(_, ids)| ids).map(|id| sp.undo.now(*id)));
-            own.extend(sp.undo.alias.values());
             let on = moved::written_on(sp, &page, &from, &to, &pairs, &own)?;
             sp.undo.writes.carried.extend(on);
         }

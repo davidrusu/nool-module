@@ -658,3 +658,56 @@ fn words_of_before_a_restart_go_along_too() {
     assert_eq!(leaves(&again, &page), leaves(&ann, &page));
     keep(&mut again, &own[..50]);
 }
+
+/// Two Returns taken back, while somebody wrote on in what they cut: all of it is one again.
+#[test]
+fn two_returns_are_undone_with_what_was_written_meanwhile() {
+    for lag in 0..4 {
+        let (mut pim, mut rae, page, a) = two("Small. It rocked.");
+        let write = |sp: &mut SpaceState, text: &str| {
+            for c in text.chars() {
+                let (b, t) = leaves(sp, &page).last().unwrap().clone();
+                step(sp, &page, |sp| edit(sp, &b, t.encode_utf16().count(), 0, &c.to_string())).unwrap();
+            }
+        };
+        write(&mut pim, " Now ");
+        if lag & 1 == 0 { meet(&mut pim, &mut rae) }
+        let b = step(&mut rae, &page, |sp| enter(sp, &page, &a, 6)).unwrap().block;
+        write(&mut pim, "Pim ");
+        meet(&mut pim, &mut rae);
+        write(&mut pim, "wri");
+        if lag & 2 == 0 { meet(&mut pim, &mut rae) }
+        step(&mut rae, &page, |sp| enter(sp, &page, &b, 0)).unwrap();
+        write(&mut pim, "tes ");
+        meet(&mut pim, &mut rae);
+        write(&mut pim, "on.");
+        meet(&mut pim, &mut rae);
+        back(&mut rae, &page, false);
+        meet(&mut pim, &mut rae);
+        back(&mut rae, &page, false);
+        meet(&mut pim, &mut rae);
+        let texts: Vec<String> = leaves(&rae, &page).into_iter().map(|l| l.1).collect();
+        assert_eq!(texts, ["Small. It rocked. Now Pim writes on."], "{lag}");
+        assert_eq!(leaves(&rae, &page), leaves(&pim, &page));
+    }
+}
+
+/// A cell that a new row misses, for a column somebody else has added, goes with the row.
+#[test]
+fn a_mended_row_is_undone_whole() {
+    let (_, mut bob, page, a) = two("[1], [2],\n[5], [6],\n");
+    step(&mut bob, &page, |sp| edit(sp, &a, 10, 0, "[3], [4],\n")).unwrap();
+    step(&mut bob, &page, |sp| edit(sp, &a, 11, 0, "!")).unwrap();
+    bob.undo.group(true);
+    bob.undo.mend(true);
+    step(&mut bob, &page, |sp| edit(sp, &a, 10, 0, "[], ")).unwrap();
+    bob.undo.group(false);
+    bob.undo.mend(false);
+    let text = |sp: &SpaceState| leaves(sp, &page)[0].1.clone();
+    back(&mut bob, &page, false);
+    assert_eq!(text(&bob), "[1], [2],\n[], [3], [4],\n[5], [6],\n");
+    back(&mut bob, &page, false);
+    assert_eq!(text(&bob), "[1], [2],\n[5], [6],\n");
+    back(&mut bob, &page, true);
+    assert_eq!(text(&bob), "[1], [2],\n[], [3], [4],\n[5], [6],\n");
+}
