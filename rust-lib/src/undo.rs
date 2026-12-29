@@ -50,6 +50,10 @@ pub(crate) enum Kind {
     Name(Id),
     /// What is done to a block, wherever that is written.
     At(Id),
+    /// A comment that nothing is said in yet.
+    Comment(Id),
+    /// Something said in one: the first of it is undone together with the making of the comment.
+    Said(Id),
     /// A page taken out of the trash: undone, it goes back there, whatever is in it.
     PutBack,
     Other,
@@ -227,6 +231,18 @@ impl Undo {
         self.run = (left, right);
     }
 
+    /// What it is, now that that is known.
+    pub(crate) fn is_kind(&mut self, kind: Kind) {
+        if let Some(open) = &mut self.open {
+            open.1 = kind;
+        }
+    }
+
+    /// Nothing was said in it after all.
+    pub(crate) fn unsaid(&mut self, tag: Id) {
+        self.done.retain(|s| s.kind != Kind::Comment(tag));
+    }
+
     pub(crate) fn group(&mut self, on: bool) {
         self.group = on.then_some(false);
     }
@@ -278,8 +294,8 @@ impl Undo {
         }
     }
 
-    /// The gesture is made: `groups` are its ops. (One that `begin` did not announce, a comment
-    /// say, is not undone.)
+    /// The gesture is made: `groups` are its ops. (One that `begin` did not announce is not
+    /// undone.)
     pub(crate) fn end(&mut self, web: &HashWeb, groups: &[DeltaGroup], gone: Vec<Gone>, carried: Vec<(Id, Id)>) {
         let Some((scope, kind, to)) = self.open.take() else { return };
         let mut writes = std::mem::take(&mut self.writes);
@@ -418,6 +434,9 @@ impl Undo {
 }
 
 fn makes_room(last: &Step, next: &Step) -> bool {
+    if let Kind::Said(tag) = next.kind {
+        return last.scope == next.scope && last.kind == Kind::Comment(tag);
+    }
     let (block, within) = match next.kind {
         Kind::Fill(block) => (block, FILLED),
         Kind::Name(node) => (node, NAMED),
@@ -476,7 +495,9 @@ pub(crate) fn undo(sp: &mut SpaceState, scope: Scope, redo: bool, along: bool) -
         // (A name given with it goes with it, or stays.)
         let made = matches!(step.kind, Kind::Name(_)) && step.joined;
         let made = made.then(|| sp.undo.done.iter().rfind(|s| s.scope == scope)).flatten();
-        if redo || !lived_in(sp, made.unwrap_or(&step), made.is_some()) {
+        // A comment stays when somebody has answered.
+        let answered = !redo && matches!(&step.kind, Kind::Comment(tag) if kb_edit::is_said(sp, tag));
+        if !answered && (redo || !lived_in(sp, made.unwrap_or(&step), made.is_some())) {
             back.elements(sp, &step)?;
             back.places(sp, &step)?;
             back.keys(sp, &step)?;

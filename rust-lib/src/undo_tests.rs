@@ -653,3 +653,44 @@ fn undo_of_a_dropped_file_takes_its_page_along() {
         }
     }
 }
+
+#[test]
+fn a_comment_is_undone_and_not_the_words_it_is_on() {
+    let mut sp = space::in_memory();
+    let page = create_page(&mut sp, None).unwrap();
+    let block = leaves(&sp, &page)[0].0;
+    let on = Scope::Page(page);
+    step(&mut sp, on, Kind::Type(block), |sp| insert_text(sp, &block, 0, "Alpha words")).unwrap();
+    let comment = |sp: &mut SpaceState| {
+        step(sp, on, Kind::Other, |sp| {
+            let tag = add_comment(sp, &page, &block, 0, 5)?;
+            sp.undo.is_kind(Kind::Comment(tag));
+            Ok(tag)
+        }).unwrap()
+    };
+    let threads = |sp: &SpaceState| kb::comments(&sp.web, &page).unwrap().iter().map(|t| t.messages.iter().map(|m| m.text.to_string()).collect::<Vec<_>>().join("/")).collect::<Vec<_>>();
+    let tag = comment(&mut sp);
+    assert_eq!(kb::Told::page_of(&sp.web, &tag), Some(page));
+    step(&mut sp, on, Kind::Said(tag), |sp| reply_comment(sp, &tag, "why?", "ann")).unwrap();
+    step(&mut sp, on, Kind::Said(tag), |sp| reply_comment(sp, &tag, "really", "ann")).unwrap();
+    back(&mut sp, on, false).unwrap();
+    assert_eq!(threads(&sp), ["why?"]);
+    back(&mut sp, on, false).unwrap();
+    assert!(threads(&sp).is_empty(), "all of it: {:?}", threads(&sp));
+    assert_eq!(kb::text_of(&sp.web, &block), "Alpha words");
+    back(&mut sp, on, true).unwrap();
+    assert_eq!(threads(&sp), ["why?"]);
+    // Somebody has answered: that stays, on its words.
+    reply_comment(&mut sp, &tag, "because", "bo").unwrap();
+    sp.drain_deltas(MAX);
+    back(&mut sp, on, false).unwrap();
+    assert_eq!(threads(&sp), ["because"]);
+    assert_eq!(kb::comment_ranges(&sp.web, &page, &tag).unwrap().len(), 1);
+    // One that nothing was said in is no step.
+    let other = comment(&mut sp);
+    sp.undo.unsaid(other);
+    resolve_comment(&mut sp, &page, &other, false).unwrap();
+    sp.drain_deltas(MAX);
+    back(&mut sp, on, false).unwrap();
+    assert_eq!(kb::text_of(&sp.web, &block), "");
+}

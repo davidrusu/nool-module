@@ -727,6 +727,12 @@ impl Told {
         Told::all(web, page).remove(tag)
     }
 
+    /// The page that the comment is on.
+    pub(crate) fn page_of(web: &HashWeb, tag: &Id) -> Option<Id> {
+        let key = Value::String(format!("{TOLD}{}", hex::encode(tag.0))).value_id();
+        tree_walk(web).into_iter().map(|n| n.obj).find(|p| web.kv(p).is_some_and(|kv| !matches!(kv.read_id(&key), Read::Absent)))
+    }
+
     fn all(web: &HashWeb, page: &Id) -> BTreeMap<Id, Told> {
         let Some(kv) = web.kv(page) else { return BTreeMap::new() };
         kv.keys()

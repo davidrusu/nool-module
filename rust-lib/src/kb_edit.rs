@@ -1279,10 +1279,15 @@ pub(crate) fn reword_comment(sp: &mut SpaceState, tag: &Id, lead: &str, message:
     Err(HubError::not_found("that comment is gone"))
 }
 
+/// Whether there is anything in the thread.
+pub(crate) fn is_said(sp: &SpaceState, tag: &Id) -> bool {
+    !text(sp, &object_id(KIND_SEQ, tag)).unwrap_or_default().trim().is_empty()
+}
+
 /// The thread is settled, or `open` again. One that nothing was said in is gone.
 pub(crate) fn resolve_comment(sp: &mut SpaceState, page: &Id, tag: &Id, open: bool) -> HubResult<()> {
     let kind = format!("comment:{}", hex::encode(tag.0));
-    let said = !text(sp, &object_id(KIND_SEQ, tag)).unwrap_or_default().trim().is_empty();
+    let said = is_said(sp, tag);
     let ranges = kb::comment_ranges(&sp.web, page, tag)?;
     if ranges.is_empty()
         && let Some(told) = kb::Told::read(&sp.web, page, tag)

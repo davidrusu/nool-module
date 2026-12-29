@@ -2303,8 +2303,10 @@ impl Provider for Hub {
 
     fn kb_add_comment(&self, r: t::KbAddCommentRequest) -> Result<t::KbAddCommentResponse, Failure> {
         answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
             let (start, end) = kb_edit::now_range(sp, &core_id(&r.block), r.base, idx(r.start), idx(r.end))?;
             let tag = kb_edit::add_comment(sp, &core_id(&r.page), &core_id(&r.block), start, end)?;
+            sp.undo.is_kind(Kind::Comment(tag));
             Ok(t::KbAddCommentResponse::MapTag(t::KbAddCommentResponse_MapTag { tag: wire_id(&tag) }))
         }))
     }
@@ -2313,6 +2315,9 @@ impl Provider for Hub {
         answer(self.author(&r.space, |sp| {
             let author = r.author.as_ref().map_or("", |a| a.as_str());
             let (tag, instead) = (core_id(&r.tag), r.instead.as_deref());
+            if let Some(page) = kb::Told::page_of(&sp.web, &tag) {
+                sp.undo.begin(Scope::Page(page), Kind::Said(tag));
+            }
             match instead {
                 Some(lead) => kb_edit::reword_comment(sp, &tag, lead, r.text.as_str(), author)?,
                 None => kb_edit::reply_comment(sp, &tag, r.text.as_str(), author)?,
@@ -2324,7 +2329,11 @@ impl Provider for Hub {
 
     fn kb_resolve_comment(&self, r: t::KbResolveCommentRequest) -> Result<t::KbResolveCommentResponse, Failure> {
         answer(self.author(&r.space, |sp| {
-            sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
+            if kb_edit::is_said(sp, &core_id(&r.tag)) {
+                sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
+            } else {
+                sp.undo.unsaid(core_id(&r.tag));
+            }
             kb_edit::resolve_comment(sp, &core_id(&r.page), &core_id(&r.tag), r.open == Some(true))?;
             Ok(t::KbResolveCommentResponse::Map(t::KbResolveCommentResponse_Map {}))
         }))
