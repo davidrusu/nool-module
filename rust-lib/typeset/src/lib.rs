@@ -203,6 +203,7 @@ impl Setter {
         let asked = Instant::now();
         let Screen { width, ink, .. } = screen;
         let ink = format!("#set text(fill: rgb(\"{ink}\"))\n#set line(stroke: rgb(\"{ink}\"))\n#set table(stroke: 0.5pt + rgb(\"{ink}\"))\n#show link: it => if type(it.dest) in (str, label) {{ underline(it) }} else {{ it }}\n\
+             #set scale(reflow: true)\n#set rotate(reflow: true)\n\
              #show table.cell.where(body: []): it => box(height: 0.65em + 10pt)\n\
              #show outline.entry: it => link(it.element.location(), it.indented(it.prefix(), it.body()))\n\
              #show list: it => {{\n\
@@ -601,7 +602,12 @@ impl Cut {
                     let Some(i) = self.at else { continue };
                     let (up, down) = match item {
                         FrameItem::Text(t) => (t.size * 0.7, Abs::zero()),
-                        FrameItem::Group(g) => (Abs::zero(), g.frame.height()),
+                        // As it is once it is scaled, or turned.
+                        FrameItem::Group(g) => {
+                            let (w, h) = (g.frame.width(), g.frame.height());
+                            let ys = [Point::zero(), Point::with_x(w), Point::with_y(h), Point::new(w, h)].map(|p| p.transform(g.transform).y);
+                            (-ys.into_iter().fold(ys[0], Abs::min), ys.into_iter().fold(ys[0], Abs::max))
+                        }
                         FrameItem::Shape(s, _) => (Abs::zero(), s.bbox(true).size().y),
                         FrameItem::Image(_, size, _) | FrameItem::Link(_, size) => (Abs::zero(), size.y),
                         FrameItem::Tag(_) => (Abs::zero(), Abs::zero()),

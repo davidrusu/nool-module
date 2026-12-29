@@ -814,3 +814,21 @@ fn an_empty_row_is_as_high_as_any() {
     let tall = |cells: &str| set("", &[&format!("#table(columns: 2, [a], [b], {cells})")]).0[0].picture.as_ref().unwrap().height;
     assert!((tall("[], []") as i64 - tall("[a], [a]") as i64).abs() < 3, "{} {}", tall("[], []"), tall("[a], [a]"));
 }
+
+/// A drawing that is scaled or turned takes the room it is seen in, and none that it had before.
+#[test]
+fn a_scaled_drawing_has_no_room_around_it() {
+    let tall = |code: &str| set("", &[code]).0[0].picture.as_ref().unwrap().height as i64;
+    let plain = tall("#rect(width: 40pt, height: 50pt)");
+    let near = |code: &str| assert!((tall(code) - plain).abs() < 3, "{code}: {} and not {plain}", tall(code));
+    near("#scale(50%, rect(width: 80pt, height: 100pt))");
+    near("#scale(50%, origin: top + left, rect(width: 80pt, height: 100pt))");
+    near("#align(center, scale(50%, rect(width: 80pt, height: 100pt)))");
+    near("#rotate(90deg, rect(width: 50pt, height: 40pt))");
+    // Nor has the text around it.
+    let page = |code: &str| set("", &["Above.", code, "Below."]).0.iter().map(|d| d.height as i64).sum::<i64>();
+    let plain = page("#rect(width: 40pt, height: 50pt)");
+    for code in ["#scale(50%, rect(width: 80pt, height: 100pt))", "#scale(50%, origin: top + left, rect(width: 80pt, height: 100pt))", "#rotate(90deg, rect(width: 50pt, height: 40pt))"] {
+        assert!((page(code) - plain).abs() < 3, "{code}: {} and not {plain}", page(code));
+    }
+}
