@@ -93,6 +93,25 @@ fn too_much_memory_is_not_had() {
     assert!(d.iter().all(|d| d.mistakes.is_empty()));
 }
 
+/// It is tried once by one that is new, and what else is on the page stays there meanwhile.
+#[test]
+fn too_much_memory_is_told_of_soon() {
+    let mut page = Asked::new();
+    let slow = "#let slow = { let all = (); for i in range(400000) { all.push(range(1000)) }; all.len() }";
+    let screen = Screen { width: 480.0, ink: "#222222".into(), scale: 2.0 };
+    let (mut ids, mut last) = (std::collections::HashSet::new(), Vec::new());
+    for _ in 0..400 {
+        let blocks: Vec<Block> = ["above", slow, "below"].iter().map(|text| Block { text, limit: LONG, written: None, width: None }).collect();
+        last = page.0.set(&screen, "", &blocks, &HashMap::new(), Duration::from_millis(100)).0;
+        ids.insert(page.0.id());
+        assert!(last[0].waits || last[0].picture.is_some());
+        if !last.iter().any(|d| d.waits) {
+            break;
+        }
+    }
+    assert!(wrong(&last[1]) == "takes too much memory" && ids.len() == 2, "{ids:?} {last:?}");
+}
+
 #[test]
 fn one_that_was_killed_is_followed_by_another() {
     let mut page = Asked::new();

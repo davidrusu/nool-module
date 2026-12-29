@@ -347,7 +347,10 @@ impl Setter {
                         self.laid = Some((of.clone(), Laid::failed(&of, what)));
                         break;
                     }
-                    (self.at)(tried);
+                    // (With a block that still runs beside it, it is that one to blame if it breaks down.)
+                    if self.running.is_none() {
+                        (self.at)(tried);
+                    }
                     let ((screen, parts, files, widths), (pictures, was)) = (of.clone(), self.laid.as_ref().map(|l| (l.1.pictures.clone(), l.1.document.clone())).unwrap_or_default());
                     (of.clone(), self.lay_bench.start(move || Laid::new(&screen, &parts, &widths, &files, pictures, was)))
                 }

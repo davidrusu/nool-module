@@ -60,6 +60,8 @@ enum Say {
     Look(Look),
 }
 
+const MEMORY: &str = "takes too much memory";
+
 /// The process: answers on its output what it is asked on its input, as long as there is one.
 pub fn serve() -> ! {
     fn say(it: &Say) {
@@ -173,6 +175,8 @@ struct Process {
     asks: Asks,
     answers: Receiver<Say>,
     at: Option<u128>,
+    /// It has set a page to its end: some of what it holds may be from before.
+    done: bool,
     /// The files it was told what is in.
     told: HashSet<Key>,
     /// The pictures of its last answer, by name: in the next, one of them is only named.
@@ -249,17 +253,19 @@ impl Page {
                 self.process = Some(process);
                 if !set.0.iter().any(|d| d.waits) {
                     self.broke = None;
+                    self.process.as_mut().expect("just put").done = true;
                 }
                 return set;
             }
-            let at = process.at;
+            let (at, fresh) = (process.at, !process.done);
             let what = match process.end() {
                 Some(0 | LEFT_OVER) => continue,
-                Some(TOO_MUCH) => "takes too much memory",
+                Some(TOO_MUCH) => MEMORY,
                 _ => "Typst broke down on this",
             };
             let Some(at) = at else { return cannot(what.into()) };
-            if self.broke.replace(at) == Some(at) {
+            // Too much for one that had nothing else in it yet is too much.
+            if self.broke.replace(at) == Some(at) || fresh && what == MEMORY {
                 self.failed.insert(at, (what.into(), Duration::ZERO));
             }
         }
@@ -298,7 +304,7 @@ impl Process {
             }
         })?;
         *line.0.lock().unwrap_or_else(|p| p.into_inner()) = Some((asks.clone(), looks));
-        Ok(Process { child, asks, answers, at: None, told: HashSet::new(), shown: HashMap::new() })
+        Ok(Process { child, asks, answers, at: None, done: false, told: HashSet::new(), shown: HashMap::new() })
     }
 
     /// With what was asked, to be asked again. Nothing, if it ended.
