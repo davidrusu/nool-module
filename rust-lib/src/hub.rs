@@ -2112,7 +2112,7 @@ impl Provider for Hub {
     fn kb_delete_block(&self, r: t::KbDeleteBlockRequest) -> Result<t::KbDeleteBlockResponse, Failure> {
         answer(self.author(&r.space, |sp| {
             sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
-            kb_edit::delete_block(sp, &core_id(&r.page), &core_id(&r.block))?;
+            kb_edit::delete_seen(sp, &core_id(&r.page), &core_id(&r.block), r.base)?;
             Ok(t::KbDeleteBlockResponse::Map(t::KbDeleteBlockResponse_Map {}))
         }))
     }

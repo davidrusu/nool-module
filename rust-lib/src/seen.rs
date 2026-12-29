@@ -15,7 +15,7 @@
 //! Replica-local and in memory. A version that is no longer kept, or no `base`, means the
 //! current text.
 
-use std::collections::{BTreeSet, HashMap, VecDeque};
+use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
 use hashseq::hash_node::{Anchor, Payload};
@@ -209,6 +209,13 @@ impl Seen {
             }
             None => (start, end),
         }
+    }
+
+    /// Whether something was written in it since version `base`.
+    pub(crate) fn written_since(&mut self, obj: &Id, seq: &HashSeq, base: Option<u64>) -> bool {
+        let Some(v) = self.older(obj, seq, base) else { return false };
+        let known: HashSet<Id> = v.elems.iter().map(|e| *seq.interns.id(*e)).collect();
+        seq.iter_ids().any(|id| !known.contains(id))
     }
 
     /// The elements next to UTF-16 [pos, pos+removed) of version `base`.

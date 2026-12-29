@@ -183,6 +183,8 @@ pub(crate) struct Undo {
     open: Option<(Scope, Kind, To)>,
     writes: Writes,
     alias: HashMap<Id, Id>,
+    /// Where text came back to, in the steps that go together.
+    back: Vec<Focus>,
     /// Those that came back so: they may be anybody's words.
     again: HashSet<Id>,
     /// Steps are being made that go together: whether there is one yet.
@@ -416,6 +418,9 @@ fn placed_at(web: &HashWeb, obj: &Id) -> Option<Id> {
 /// again. None: there is none. `along`: only what goes with the one just undone. With it, whether
 /// more goes with this one.
 pub(crate) fn undo(sp: &mut SpaceState, scope: Scope, redo: bool, along: bool) -> HubResult<Option<(Went, bool)>> {
+    if !along {
+        sp.undo.back.clear();
+    }
     loop {
         let from = if redo { &mut sp.undo.undone } else { &mut sp.undo.done };
         let Some(i) = from.iter().rposition(|s| s.scope == scope) else { return Ok(None) };
@@ -572,6 +577,11 @@ impl Back {
     fn went(&self, sp: &SpaceState, scope: Scope, before: &[Id]) -> Went {
         let now = blocks(sp, scope);
         let gone = |b: &Id| before.contains(b) && !now.contains(b);
+        // What was pasted is behind the caret again, all of it.
+        let last = || sp.undo.back.iter().filter_map(|f| Some((now.iter().position(|b| *b == f.block)?, *f))).max_by_key(|f| f.0);
+        if self.redo && sp.undo.back.len() > 1 && let Some((_, f)) = last() {
+            return Went::Text(f);
+        }
         if let Some(f) = self.text.filter(|f| !gone(&f.block)) {
             return Went::Text(f);
         }
@@ -658,6 +668,7 @@ impl Back {
         let caret = if caret_before { at.iter().min().copied() } else { at.iter().max().map(|i| i + 1) };
         if let Some(focus) = caret.and_then(|c| kb_edit::focus_at(sp, obj, c)) {
             self.text = Some(focus);
+            sp.undo.back.push(focus);
         }
         Ok(made)
     }

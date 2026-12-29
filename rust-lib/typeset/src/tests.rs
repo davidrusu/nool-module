@@ -690,6 +690,10 @@ fn the_font_a_page_begins_in() {
     // What is defined shows nothing.
     assert_eq!(font("#let a = 1\n#let f(x) = x", &["#let b = 2\n#set text(font: \"New Computer Modern\")\na"]), "New Computer Modern");
     assert_eq!(font("", &["a", "#set text(font: \"DejaVu Sans Mono\")"]), "Libertinus Serif");
+    // One there is none of is said, with those there are.
+    let wrong = set("", &["#set text(font: \"Arial\")\na"]).0[0].mistakes.clone();
+    assert_eq!(wrong[0].what, "unknown font family: arial");
+    assert!(wrong[0].hints[0].contains("DejaVu Sans Mono"));
 }
 
 #[test]

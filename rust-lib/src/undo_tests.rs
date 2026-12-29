@@ -584,6 +584,25 @@ fn the_same_letter_after_both_have_written() {
     assert_eq!(leaves(&bob, &page)[0].2, "xxbb");
 }
 
+/// A block is cut while somebody writes in it: the letters that were not seen go on standing there.
+#[test]
+fn what_was_not_seen_is_not_cut() {
+    let mut ann = space::in_memory();
+    let page = create_page(&mut ann, None).unwrap();
+    ann.drain_deltas(MAX);
+    let block = leaves(&ann, &page)[0].0;
+    typed(&mut ann, page, block, 0, 0, "abc");
+    let below = open_block(&mut ann, &page, Some(block), random_origin().unwrap()).unwrap();
+    typed(&mut ann, page, below, 0, 0, "below");
+    let seen = ann.seen.current(block, ann.web.seq(&block).unwrap());
+    typed(&mut ann, page, block, 3, 0, "de");
+    delete_seen(&mut ann, &page, &block, Some(seen)).unwrap();
+    assert_eq!(leaves(&ann, &page)[0].2, "de");
+    let seen = ann.seen.current(block, ann.web.seq(&block).unwrap());
+    delete_seen(&mut ann, &page, &block, Some(seen)).unwrap();
+    assert_eq!(leaves(&ann, &page).len(), 1);
+}
+
 /// A first name taken back says whose it was, as whoever has that page open shows it.
 #[test]
 fn undo_of_a_first_name_says_whose() {

@@ -196,7 +196,8 @@ pub(crate) fn raw(text: &str) -> String {
 }
 
 fn escape(c: char, out: &mut String) {
-    if "\\#$*_`<@~[]".contains(c) {
+    // Two slashes would hide the rest of the line, but in an address.
+    if "\\#$*_`<@~[]".contains(c) || c == '/' && out.ends_with('/') && !out.ends_with(":/") {
         out.push('\\');
     }
     out.push(c);
@@ -205,7 +206,7 @@ fn escape(c: char, out: &mut String) {
 pub(crate) fn escaped(text: &str) -> String {
     let mut out = String::new();
     text.chars().for_each(|c| escape(c, &mut out));
-    out.replace("//", "/\\/")
+    out
 }
 
 #[cfg(test)]

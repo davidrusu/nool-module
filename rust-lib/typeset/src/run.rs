@@ -337,7 +337,11 @@ fn run(source: &Source, before: Scope, doing: &Mutex<String>, here: &Here) -> Do
             wrong.extend(errors.into_iter().map(|d| (d, false)));
         }
     }
-    Done { pieces, scope: vm.scopes.top, wrong, within }
+    let scope = vm.scopes.top;
+    // The letters stay as they were, which nobody would see the reason of.
+    let there = || FONTS.0.families().map(|f| f.0).collect::<Vec<_>>().join(", ");
+    wrong.extend(sink.warnings().into_iter().filter(|d| d.message.starts_with("unknown font family")).map(|d| (d.with_hint(format!("there are: {}", there())), true)));
+    Done { pieces, scope, wrong, within }
 }
 
 /// What it comes to, or a label for what is before it.

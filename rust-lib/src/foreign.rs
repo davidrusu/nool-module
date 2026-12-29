@@ -95,6 +95,13 @@ fn commas(text: &str) -> Option<Vec<Vec<String>>> {
     (!quoted && rows.len() > 1 && wide > 1 && rows.len() + wide > 4 && rows.iter().all(|r| r.len() == wide) && !text.contains(['{', ';'])).then_some(rows)
 }
 
+/// An amount and then words, as in "$100 says that $".
+fn is_price(it: &str) -> bool {
+    let after = it.trim_start_matches(|c: char| c.is_ascii_digit() || ".,kKmMbB%".contains(c));
+    let word = after.strip_prefix(' ').map(|w| w.split(|c: char| !c.is_alphabetic()).next().unwrap_or_default());
+    it.starts_with(|c: char| c.is_ascii_digit()) && word.is_some_and(|w| w.len() > 1 && !crate::tex::is_name(w))
+}
+
 /// Whether it says what only Typst does.
 fn is_typst(text: &str) -> bool {
     let name = |s: &str| s.len() - s.trim_start_matches(|c: char| c.is_ascii_alphanumeric() || "-_.".contains(c)).len();
@@ -219,7 +226,7 @@ fn keep(text: &str, kept: &mut Vec<String>) -> String {
             }
             '!' if rest.starts_with("![") => md::link(&rest[1..]).filter(|l| l.1.starts_with("http")).map(|(name, url, n)| {
                 (format!("#link(\"{}\")[{}]", url.replace(['"', '\\'], ""), if name.is_empty() { "picture".into() } else { to_typst::escaped(name) }), n + 1)
-            }),
+            }).or_else(|| md::link(&rest[1..]).map(|(name, _, n)| (to_typst::escaped(name), n + 1))),
             '`' => {
                 let ticks = &rest[..rest.len() - rest.trim_start_matches('`').len()];
                 let to = rest[ticks.len()..].find(ticks).map_or(rest.len(), |n| n + 2 * ticks.len());
@@ -239,7 +246,8 @@ fn keep(text: &str, kept: &mut Vec<String>) -> String {
                 rest = &rest[to..];
                 continue;
             }
-            '$' => between(rest, "$").filter(|(it, n)| !it.starts_with(' ') && !it.ends_with(' ') && !rest[*n..].starts_with(|c: char| c.is_ascii_digit()))
+            '$' if between(rest, "$").is_some_and(|(it, _)| is_price(it)) => Some(("\\$".into(), 1)),
+            '$' => between(rest, "$").filter(|(it, n)| !it.starts_with(' ') && !it.ends_with(' ') && !rest[*n..].starts_with(|c: char| c.is_ascii_digit() || c == '$'))
                 .and_then(|(it, n)| Some((format!("${}$", if it.contains("_(") || it.contains("^(") { it.to_string() } else { formula(it)? }), n))),
             '~' => between(rest, "~~").map(|(it, n)| (format!("#strike[{}]", to_typst::escaped(it)), n)),
             // The first row is bold as it is.
@@ -498,6 +506,15 @@ mod tests {
             "- one\n- two\n  + in it",
             "$ a & = b \\ & = c $",
         ]);
+    }
+
+    #[test]
+    fn prices_and_slashes_stay() {
+        assert_eq!(said("Meeting 14:00 // room 2.11").unwrap(), ["Meeting 14:00 /\\/ room 2.11"]);
+        assert_eq!(said("Vera // away\nsee https://x.org/a // b").unwrap(), ["Vera /\\/ away \\\nsee https://x.org/a /\\/ b"]);
+        assert_eq!(said("ok. $100 says it's the sensor ;) $$$").unwrap(), ["ok. \\$100 says it's the sensor ;) \\$\\$\\$"]);
+        assert_eq!(said("energy $2 pi$ or $2 x$").unwrap(), ["energy $2 pi$ or $2 x$"]);
+        assert_eq!(said("![the hall](hall.png)").unwrap(), ["the hall"]);
     }
 
     #[test]

@@ -883,6 +883,13 @@ pub(crate) fn delete_block(sp: &mut SpaceState, page: &Id, block: &Id) -> HubRes
     if v.leaves.len() > 1 { remove_block(sp, block) } else { Err(HubError::invalid("a page keeps its last block")) }
 }
 
+/// Deletes a block as who saw version `base` of it means it: what was written in it since, they did not
+/// see go, and it stays.
+pub(crate) fn delete_seen(sp: &mut SpaceState, page: &Id, block: &Id, base: Option<u64>) -> HubResult<()> {
+    let late = sp.web.seq(block).is_some_and(|seq| sp.seen.written_since(block, seq, base));
+    if late { edit_seen(sp, block, base, 0, usize::MAX, "").map(drop) } else { delete_block(sp, page, block) }
+}
+
 pub(crate) fn set_block_kind(sp: &mut SpaceState, page: &Id, block: &Id, kind: &str) -> HubResult<()> {
     let key = kind_key(&seq(sp, block)?.origin());
     if kind.is_empty() { del_key(sp, page, &key) } else { put_string(sp, page, &key, kind) }
@@ -914,7 +921,7 @@ pub(crate) fn make_region(sp: &mut SpaceState, page: &Id, block: &Id, kind: &str
 /// own block. A Typst document takes any file that is text too, as something to compute with.
 pub(crate) fn insert_image(sp: &mut SpaceState, page: &Id, block: &Id, image: &Value, name: &str) -> HubResult<Id> {
     let typst = kb::page_kind(&sp.web, page).is_some_and(|k| k == kb::TYPST || k == kb::FORMATTING);
-    if [".md", ".markdown"].iter().any(|e| name.to_lowercase().ends_with(e))
+    if [".md", ".markdown", ".txt"].iter().filter(|e| typst || **e != ".txt").any(|e| name.to_lowercase().ends_with(e))
         && let Some(notes) = match image { Value::Bytes(b) => std::str::from_utf8(b).ok(), Value::String(s) => Some(s.as_str()), _ => None }
     {
         insert_notes(sp, page, block, notes, typst)?;
@@ -973,6 +980,11 @@ pub(crate) fn keep_file(sp: &mut SpaceState, page: &Id, file: &Value, name: &str
     let file = file_name(name, &kind, &artifact);
     put_ref(sp, page, &format!("{}{file}", kb::FILE), artifact)?;
     let mut usual = use_of(&file, &kind);
+    // As a sheet is saved where the comma is in the numbers.
+    let first = std::str::from_utf8(bytes).ok().and_then(|t| t.lines().next()).unwrap_or_default();
+    if kind == "csv" && first.matches(';').count() > first.matches(',').count() {
+        usual = usual.replace("\")", "\", delimiter: \";\")");
+    }
     if kind == "csv" && let Some(show) = std::str::from_utf8(bytes).ok().and_then(|text| table_of(&usual, text)) {
         usual.push_str(&show);
     }
@@ -983,9 +995,10 @@ pub(crate) fn keep_file(sp: &mut SpaceState, page: &Id, file: &Value, name: &str
 fn table_of(named: &str, csv: &str) -> Option<String> {
     let rows: Vec<&str> = csv.lines().filter(|l| !l.trim().is_empty()).collect();
     let mut quoted = false;
-    let commas = rows.first()?.chars().filter(|c| { quoted ^= *c == '"'; *c == ',' && !quoted }).count();
+    let by = if named.contains("delimiter") { ';' } else { ',' };
+    let commas = rows.first()?.chars().filter(|c| { quoted ^= *c == '"'; *c == by && !quoted }).count();
     let name = named.strip_prefix("#let ")?.split_once(' ')?.0;
-    ((1..12).contains(&commas) && rows.len() <= 60).then(|| format!("\n#table(columns: {}, ..{name}.flatten())", commas + 1))
+    ((1..12).contains(&commas) && rows.len() <= 60).then(|| format!("\n#table(columns: {}, table.header(..{name}.first().map(strong)), ..{name}.slice(1).flatten())", commas + 1))
 }
 
 /// What a file is by its name.
@@ -2303,14 +2316,14 @@ mod tests {
         let card = kb::card(&sp.web, &page);
         assert_eq!(card.outline[0].artifact, Some(crate::error::wire_id(&artifact)));
         // Data is read, under its name.
-        for (name, use_) in [("boats 2.csv", "#let boats-2 = csv("), ("3.txt", "#let data-3 = read("), ("notes", "#let notes = read("), ("a.typ", "#import "), ("map.svg", "#align(center, image(")] {
+        for (name, use_) in [("boats 2.csv", "#let boats-2 = csv("), ("3.log", "#let data-3 = read("), ("notes", "#let notes = read("), ("a.typ", "#import "), ("map.svg", "#align(center, image(")] {
             let csv = insert_image(&mut sp, &page, &block, &Value::Bytes(format!("a,{name}").into_bytes()), name).unwrap();
             let blocks = kb::source(&sp.web, &page);
             assert!(blocks[1].text.starts_with(use_), "{}", blocks[1].text);
             assert!(kb::files(&sp.web, &page, &blocks).values().any(|a| *a == csv));
         }
         insert_image(&mut sp, &page, &block, &Value::Bytes(b"run,\"a, b\"\n1,2\n".to_vec()), "runs.csv").unwrap();
-        assert!(kb::source(&sp.web, &page)[1].text.ends_with("\n#table(columns: 2, ..runs.flatten())"));
+        assert!(kb::source(&sp.web, &page)[1].text.ends_with("\n#table(columns: 2, table.header(..runs.first().map(strong)), ..runs.slice(1).flatten())"));
         // Copied to another page it is found there too.
         let other = create_typst(&mut sp, None, None, &actor).unwrap();
         let block = kb::source(&sp.web, &other)[0].obj;

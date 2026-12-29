@@ -1429,11 +1429,13 @@ nool.kb_follow_response =
   { ? focus: nool.kb_focus, ? rev: uint64, ? stays: uint32 } /
   { failure: nool.failure }
 
-; Deletes a block with what is in it. A page keeps its last one.
+; Deletes a block with what is in it. A page keeps its last one. With `base`, what somebody wrote in it
+; since that version stays, and so does the block.
 nool.kb_delete_block_request = {
   space: nool.space,
   page: nool.id,
   block: nool.id,
+  ? base: uint64,
 }
 
 nool.kb_delete_block_response =
