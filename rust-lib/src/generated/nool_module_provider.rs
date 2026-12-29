@@ -6194,27 +6194,29 @@ unsafe fn c_out_logos_nool_Kb_undo_group_response_AR_Map_failure_t<'v>(a__: &mut
 }
 
 #[rustfmt::skip]
-unsafe fn c_in_logos_nool_Kb_undo_response_AR_Map_did_t(f__: &mut sdk__::convert::InFrame, mut inc__: ::core::option::Option<sdk__::cbor::Value>) -> ::core::result::Result<sdk__::convert::InAction, ::std::string::String> {
+unsafe fn c_in_logos_nool_Kb_undo_response_AR_Map_did_overruled_t(f__: &mut sdk__::convert::InFrame, mut inc__: ::core::option::Option<sdk__::cbor::Value>) -> ::core::result::Result<sdk__::convert::InAction, ::std::string::String> {
     sdk__::convert::depth_check(f__.depth)?;
-    let s__ = unsafe { &*f__.src.cast::<t__::C::logos_nool_Kb_undo_response_AR_Map_did_t>() };
+    let s__ = unsafe { &*f__.src.cast::<t__::C::logos_nool_Kb_undo_response_AR_Map_did_overruled_t>() };
     loop { match f__.pc {
         0 => { f__.entries.push((sdk__::cbor::Value::text("did"), sdk__::cbor::Value::Bool(s__.did))); f__.pc = 1; }
         1 => { if !s__.has_focus { f__.pc = 3; continue; } f__.pc = 2; return ::core::result::Result::Ok(sdk__::convert::InAction::Push(sdk__::convert::InFrame::new(c_in_logos_nool_Kb_focus_t, (&raw const s__.focus).cast(), f__.depth + 1))); }
         2 => { f__.entries.push((sdk__::cbor::Value::text("focus"), inc__.take().unwrap())); f__.pc = 3; }
         3 => { if !s__.has_node { f__.pc = 5; continue; } f__.pc = 4; return ::core::result::Result::Ok(sdk__::convert::InAction::Push(sdk__::convert::InFrame::new(c_in_logos_nool_Id_t, (&raw const s__.node).cast(), f__.depth + 1))); }
         4 => { f__.entries.push((sdk__::cbor::Value::text("node"), inc__.take().unwrap())); f__.pc = 5; }
+        5 => { f__.entries.push((sdk__::cbor::Value::text("overruled"), sdk__::cbor::Value::Bool(s__.overruled))); f__.pc = 6; }
         _ => return ::core::result::Result::Ok(sdk__::convert::InAction::Done(sdk__::cbor::Value::Map(::core::mem::take(&mut f__.entries)))),
     } }
 }
 
 #[rustfmt::skip]
-unsafe fn c_out_logos_nool_Kb_undo_response_AR_Map_did_t<'v>(a__: &mut sdk__::arena::CallArena, f__: &mut sdk__::convert::OutFrame<'v>) -> ::core::result::Result<::core::option::Option<sdk__::convert::OutFrame<'v>>, ::std::string::String> {
+unsafe fn c_out_logos_nool_Kb_undo_response_AR_Map_did_overruled_t<'v>(a__: &mut sdk__::arena::CallArena, f__: &mut sdk__::convert::OutFrame<'v>) -> ::core::result::Result<::core::option::Option<sdk__::convert::OutFrame<'v>>, ::std::string::String> {
     sdk__::convert::depth_check(f__.depth)?;
-    let d__ = unsafe { &mut *f__.dst.cast::<t__::C::logos_nool_Kb_undo_response_AR_Map_did_t>() };
+    let d__ = unsafe { &mut *f__.dst.cast::<t__::C::logos_nool_Kb_undo_response_AR_Map_did_overruled_t>() };
     loop { match f__.pc {
         0 => { let fv__ = f__.v.get("did").ok_or_else(|| ::std::string::String::from("missing field"))?; d__.did = sdk__::convert::out_bool(fv__)?; f__.pc = 1; }
         1 => { let ::core::option::Option::Some(fv__) = f__.v.get("focus") else { d__.has_focus = false; f__.pc = 2; continue; }; d__.has_focus = true; f__.pc = 2; return ::core::result::Result::Ok(::core::option::Option::Some(sdk__::convert::OutFrame::new(c_out_logos_nool_Kb_focus_t, fv__, (&raw mut d__.focus).cast(), f__.depth + 1))); }
         2 => { let ::core::option::Option::Some(fv__) = f__.v.get("node") else { d__.has_node = false; f__.pc = 3; continue; }; d__.has_node = true; f__.pc = 3; return ::core::result::Result::Ok(::core::option::Option::Some(sdk__::convert::OutFrame::new(c_out_logos_nool_Id_t, fv__, (&raw mut d__.node).cast(), f__.depth + 1))); }
+        3 => { let fv__ = f__.v.get("overruled").ok_or_else(|| ::std::string::String::from("missing field"))?; d__.overruled = sdk__::convert::out_bool(fv__)?; f__.pc = 4; }
         _ => return ::core::result::Result::Ok(::core::option::Option::None),
     } }
 }
@@ -9191,7 +9193,7 @@ unsafe fn c_in_logos_nool_Kb_undo_response_t(f__: &mut sdk__::convert::InFrame, 
     if f__.pc == 1 { return ::core::result::Result::Ok(sdk__::convert::InAction::Done(inc__.unwrap())); }
     let s__ = unsafe { &*f__.src.cast::<t__::C::logos_nool_Kb_undo_response_t>() };
     match s__.kind {
-        0 => { f__.pc = 1; ::core::result::Result::Ok(sdk__::convert::InAction::Push(sdk__::convert::InFrame::new(c_in_logos_nool_Kb_undo_response_AR_Map_did_t, (unsafe { &raw const s__.value.arm_Map_did }).cast(), f__.depth + 1))) }
+        0 => { f__.pc = 1; ::core::result::Result::Ok(sdk__::convert::InAction::Push(sdk__::convert::InFrame::new(c_in_logos_nool_Kb_undo_response_AR_Map_did_overruled_t, (unsafe { &raw const s__.value.arm_Map_did_overruled }).cast(), f__.depth + 1))) }
         1 => { f__.pc = 1; ::core::result::Result::Ok(sdk__::convert::InAction::Push(sdk__::convert::InFrame::new(c_in_logos_nool_Kb_undo_response_AR_Map_failure_t, (unsafe { &raw const s__.value.arm_Map_failure }).cast(), f__.depth + 1))) }
         k__ => ::core::result::Result::Err(::std::format!("invalid discriminant {k__} for logos_nool_Kb_undo_response_t")),
     }
@@ -9205,7 +9207,7 @@ unsafe fn c_out_logos_nool_Kb_undo_response_t<'v>(a__: &mut sdk__::arena::CallAr
     let d__ = unsafe { &mut *f__.dst.cast::<t__::C::logos_nool_Kb_undo_response_t>() };
     let arm__ = sdk__::schema::select_arm(<t__::nool::KbUndoResponse as sdk__::typed::Typed>::schema(), f__.v).ok_or_else(|| ::std::string::String::from("no matching choice arm"))?;
     match arm__ {
-        1 => { d__.kind = 0; ::core::result::Result::Ok(::core::option::Option::Some(sdk__::convert::OutFrame::new(c_out_logos_nool_Kb_undo_response_AR_Map_did_t, f__.v, (unsafe { &raw mut d__.value.arm_Map_did }).cast(), f__.depth + 1))) }
+        1 => { d__.kind = 0; ::core::result::Result::Ok(::core::option::Option::Some(sdk__::convert::OutFrame::new(c_out_logos_nool_Kb_undo_response_AR_Map_did_overruled_t, f__.v, (unsafe { &raw mut d__.value.arm_Map_did_overruled }).cast(), f__.depth + 1))) }
         0 => { d__.kind = 1; ::core::result::Result::Ok(::core::option::Option::Some(sdk__::convert::OutFrame::new(c_out_logos_nool_Kb_undo_response_AR_Map_failure_t, f__.v, (unsafe { &raw mut d__.value.arm_Map_failure }).cast(), f__.depth + 1))) }
         _ => ::core::result::Result::Err(::std::string::String::from("unexpected choice arm")),
     }

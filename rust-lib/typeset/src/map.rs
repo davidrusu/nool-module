@@ -75,6 +75,8 @@ struct Reader<'a> {
     /// Code that has lines to itself and is all that shows something: what it draws is one thing,
     /// also a table of which only the rules between its rows are drawn.
     alone: Option<Range<usize>>,
+    /// Where references are drawn, a piece for each line that one goes over.
+    refs: Vec<(Destination, Point, Size)>,
 }
 
 /// Of a block's items, placed from its top left. `down`: how far down the page a place in it is.
@@ -83,8 +85,9 @@ pub(crate) fn read(source: &Source, items: &[(Point, FrameItem)], down: &dyn Fn(
         let (before, after) = (&source.text()[..r.start], &source.text()[r.end..]);
         before.trim_end_matches(' ').chars().next_back().is_none_or(|c| c == '\n') && after.trim_start_matches(' ').chars().next().is_none_or(|c| c == '\n')
     });
-    let mut reader = Reader { alone, source, down, map: Map::default(), last: None, bare: Vec::new(), cut: false, others: None };
+    let mut reader = Reader { alone, source, down, map: Map::default(), last: None, bare: Vec::new(), cut: false, others: None, refs: Vec::new() };
     items.iter().for_each(|(at, item)| reader.item(*at, item));
+    reader.references();
     // An item with nothing in it yet is but its bullet: the caret goes after that.
     let on = |lines: &[Line], y: Abs| lines.iter().any(|l| (l.top + l.height * 0.8 - y.to_pt()).abs() < 1.0);
     let bare: Vec<_> = reader.bare.iter().filter(|b| !on(&reader.map.lines, b.0.y)).collect();
@@ -176,6 +179,9 @@ impl Reader<'_> {
                 }
             }
             FrameItem::Link(to, size) => {
+                if !matches!(to, Destination::Url(_)) {
+                    self.refs.push((to.clone(), at, *size));
+                }
                 let to = match to {
                     Destination::Url(url) if !url.starts_with("file:") && !url.starts_with("picture:") => Some(url.as_str().into()),
                     Destination::Url(_) => None,
@@ -273,6 +279,55 @@ impl Reader<'_> {
             }
             stops.push((x, start + written));
             self.stops(top, text.size, at.y, &stops);
+        }
+    }
+
+    /// The letters of a reference do not say where they were written. The caret goes before it and
+    /// behind it, also when there is nothing else there.
+    fn references(&mut self) {
+        let mut drawn: Vec<Vec<(Destination, Point, Size)>> = Vec::new();
+        let mut written = Vec::new();
+        let mut look = vec![LinkedNode::new(self.source.root())];
+        while let Some(node) = look.pop() {
+            if node.kind() == SyntaxKind::Ref {
+                written.push(node.range());
+            } else {
+                look.extend(node.children().rev());
+            }
+        }
+        let mut over = self.refs.len().saturating_sub(written.len());
+        for piece in std::mem::take(&mut self.refs) {
+            match drawn.last_mut() {
+                Some(one) if over > 0 && one.last().is_some_and(|l| l.0 == piece.0 && piece.1.y > l.1.y + l.2.y * 0.5) => {
+                    one.push(piece);
+                    over -= 1;
+                }
+                _ => drawn.push(vec![piece]),
+            }
+        }
+        // Code links to places of the page too: then it is not known which is which.
+        if drawn.len() != written.len() {
+            return;
+        }
+        for (pieces, at) in drawn.iter().zip(written) {
+            let (first, last) = (&pieces[0], &pieces[pieces.len() - 1]);
+            self.edge(first.1, first.2.y, first.1.x, at.start);
+            self.edge(last.1, last.2.y, last.1.x + last.2.x, at.end);
+        }
+    }
+
+    /// A place for the caret at `x`, in the line that `corner` and `height` are of.
+    fn edge(&mut self, corner: Point, height: Abs, x: Abs, at: usize) {
+        let Some(&(base, size)) = self.bare.iter().find(|b| b.0.y > corner.y && b.0.y < corner.y + height) else { return };
+        let (top, x) = ((base.y - size * 0.8).to_pt(), x.to_pt());
+        let near = |l: &&mut Line| (l.top + l.height * 0.8 - base.y.to_pt()).abs() < 1.0;
+        let Some(line) = self.map.lines.iter_mut().find(near) else {
+            self.map.lines.push(Line { top, height: size.to_pt(), stops: vec![(x, at)] });
+            return;
+        };
+        if line.stops.iter().all(|s| s.1 != at) {
+            let i = line.stops.iter().position(|s| s.0 > x + 0.01).unwrap_or(line.stops.len());
+            line.stops.insert(i, (x, at));
         }
     }
 

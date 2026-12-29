@@ -1281,8 +1281,9 @@ nool.kb_undo_request = {
   redo: bool,
 }
 
+; `overruled`: of what was to be undone nothing is left, as somebody else has changed it since.
 nool.kb_undo_response =
-  { did: bool, ? focus: nool.kb_focus, ? node: nool.id } /
+  { did: bool, overruled: bool, ? focus: nool.kb_focus, ? node: nool.id } /
   { failure: nool.failure }
 
 ; What is done here from `on` true to `on` false is one step to undo.

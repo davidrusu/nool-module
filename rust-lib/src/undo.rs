@@ -201,6 +201,8 @@ pub(crate) enum Went {
     /// A block, or a page or board of the canvas.
     To(Id),
     Somewhere,
+    /// Nowhere: of all it did nothing is left, as somebody else has changed it since.
+    Overruled,
 }
 
 impl Undo {
@@ -430,6 +432,10 @@ pub(crate) fn undo(sp: &mut SpaceState, scope: Scope, redo: bool, along: bool) -
         sp.undo.open = None;
         if along && !step.joined {
             return Ok(None);
+        }
+        // It is said, and not something else undone that nobody is looking at.
+        if !along && !step.joined {
+            return Ok(Some((Went::Overruled, false)));
         }
     }
 }
@@ -706,7 +712,9 @@ impl Back {
                 self.did = true;
             }
         }
-        if let (Kind::Nudge(node), true) = (step.kind, self.did) {
+        // (The first name of what is unmade next leads nowhere.)
+        let there = |k: Kind| match k { Kind::Nudge(n) => Some(n), Kind::Name(n) if self.redo || !step.joined => Some(n), _ => None };
+        if let (Some(node), true) = (there(step.kind), self.did) {
             self.to = Some(node);
         }
         Ok(())

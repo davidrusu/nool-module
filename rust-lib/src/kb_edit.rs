@@ -817,6 +817,15 @@ pub(crate) fn split_block(sp: &mut SpaceState, page: &Id, block: &Id, base: Opti
     let cur = v.leaves[v.leaf_index(block)?].clone();
     let (parent, atom) = below(sp, &v, block)?;
     let new = insert_leaf_after(sp, &parent, Some(atom), origin)?;
+    // A new block after all there was to see: who is still writing there goes on in this one.
+    let SpaceState { web, seen, .. } = &mut *sp;
+    if let Some(base) = base.filter(|b| seen.at_end(block, web.seq(block).expect("read above"), Some(*b), caret16)) {
+        let new_rev = seen.current(new, web.seq(&new).expect("opened above"));
+        if is_list(&cur.kind) {
+            put_string(sp, page, &kind_key(&origin), cur.kind.split('@').next().unwrap_or_default())?;
+        }
+        return Ok(Split { rev: base, new, new_rev });
+    }
     let n = len(sp, block)?;
     let at = now(sp, block, base, caret16)?;
     let at = chars_before_u16(&text(sp, block)?, at);

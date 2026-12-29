@@ -425,7 +425,7 @@ fn undo_of_a_typst_page_in_use() {
     let page = step(&mut sp, Scope::Canvas, Kind::Other, |sp| create_typst(sp, None, Some((0, 0)), &ANN)).unwrap();
     let block = leaves(&sp, &page)[0].0;
     typed(&mut sp, page, block, 0, 0, "A morning of notes");
-    assert_eq!(back(&mut sp, Scope::Canvas, false), None);
+    assert_eq!(back(&mut sp, Scope::Canvas, false), Some(Went::Overruled));
     assert_eq!(kb::page_kind(&sp.web, &page).as_deref(), Some(kb::TYPST));
     assert_eq!(kb::canvas(&sp.web).len(), 2);
     // An empty one goes, and comes back as what it was.
@@ -443,7 +443,7 @@ fn undo_of_a_board_in_use() {
     let board = step(&mut sp, Scope::Canvas, Kind::Other, |sp| create_board(sp, None, Some((0, 0)), &ANN)).unwrap();
     create_doc(&mut sp, Some(board), None, &ANN).unwrap();
     sp.drain_deltas(MAX);
-    assert_eq!(back(&mut sp, Scope::Canvas, false), None);
+    assert_eq!(back(&mut sp, Scope::Canvas, false), Some(Went::Overruled));
     let empty = step(&mut sp, Scope::Canvas, Kind::Other, |sp| create_board(sp, None, Some((9, 9)), &ANN)).unwrap();
     assert!(back(&mut sp, Scope::Canvas, false).is_some());
     assert!(!kb::tree_walk(&sp.web).iter().any(|n| n.obj == empty));
@@ -557,4 +557,16 @@ fn the_same_words_of_two_are_two() {
         assert!(leaves(&bob, &page)[0].2.ends_with("The same"));
         assert_eq!(leaves(&bob, &page)[0].2.matches("The same").count(), 1);
     }
+}
+
+/// A first name taken back says whose it was, as whoever has that page open shows it.
+#[test]
+fn undo_of_a_first_name_says_whose() {
+    let mut sp = space::in_memory();
+    let page = create_page(&mut sp, None).unwrap();
+    sp.drain_deltas(MAX);
+    step(&mut sp, Scope::Canvas, Kind::Name(page), |sp| set_title(sp, &page, "Named", Some(&ANN))).unwrap();
+    assert_eq!(back(&mut sp, Scope::Canvas, false), Some(Went::To(page)));
+    assert_eq!(kb::title_of(&sp.web, &page), "");
+    assert_eq!(back(&mut sp, Scope::Canvas, true), Some(Went::To(page)));
 }

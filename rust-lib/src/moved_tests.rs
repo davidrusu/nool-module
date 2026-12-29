@@ -591,3 +591,33 @@ fn what_was_written_apart_goes_where_it_was_meant() {
     });
     assert_eq!(undone, ["Red paint is for boats. Blue is for doors. Ask Lena."]);
 }
+
+/// Return under a line somebody is still writing opens one below it: theirs stays theirs.
+#[test]
+fn a_split_at_the_end_leaves_what_is_still_being_written() {
+    let (mut ann, mut bob, page, block) = two("Beta is the one.");
+    let saw = shows(&mut bob, &block);
+    step(&mut ann, &page, |sp| edit(sp, &block, 16, 0, " And Ann goes on").map(drop)).unwrap();
+    hears(&mut bob, &ann);
+    let new = step(&mut bob, &page, |sp| split_block(sp, &page, &block, Some(saw), 16, Id([7; 32]))).unwrap().new;
+    step(&mut bob, &page, |sp| edit(sp, &new, 0, 0, "Bob's.").map(drop)).unwrap();
+    step(&mut ann, &page, |sp| edit(sp, &block, 32, 0, " and on.").map(drop)).unwrap();
+    meet(&mut ann, &mut bob);
+    let said = |sp: &SpaceState| leaves(sp, &page).into_iter().map(|l| l.1).collect::<Vec<_>>();
+    assert_eq!(said(&ann), ["Beta is the one. And Ann goes on and on.", "Bob's."]);
+    assert_eq!(said(&ann), said(&bob));
+}
+
+/// What somebody else has undone already is not undone, and nothing else instead.
+#[test]
+fn an_undo_of_what_is_no_more_takes_nothing_else() {
+    let (mut ann, mut bob, page, block) = two("");
+    step(&mut ann, &page, |sp| edit(sp, &block, 0, 0, "\u{2610} milk").map(drop)).unwrap();
+    step(&mut ann, &page, |sp| edit(sp, &block, 0, 1, "\u{2611}").map(drop)).unwrap();
+    hears(&mut bob, &ann);
+    step(&mut bob, &page, |sp| edit(sp, &block, 0, 1, "\u{2610}").map(drop)).unwrap();
+    meet(&mut ann, &mut bob);
+    let went = undo(&mut ann, Scope::Page(page), false, false).unwrap().map(|w| w.0);
+    assert_eq!(went, Some(crate::undo::Went::Overruled));
+    assert_eq!(leaves(&ann, &page)[0].1, "\u{2610} milk");
+}

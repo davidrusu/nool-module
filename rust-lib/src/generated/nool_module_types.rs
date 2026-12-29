@@ -3961,11 +3961,11 @@ pub static S__KbUndoRequest: sdk__::schema::Node = sdk__::schema::Node::Map(&F__
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbUndoResponse {
     MapFailure(KbUndoResponse_MapFailure),
-    MapDid(KbUndoResponse_MapDid),
+    MapDidOverruled(KbUndoResponse_MapDidOverruled),
 }
-impl sdk__::typed::Encode for KbUndoResponse { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { match self { Self::MapFailure(x1__) => { sdk__::typed::Encode::encode(x1__, s__); } Self::MapDid(x1__) => { sdk__::typed::Encode::encode(x1__, s__); } } } }
-impl sdk__::typed::FromValid for KbUndoResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbUndoResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapFailure(<KbUndoResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapDid(<KbUndoResponse_MapDid as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
-impl sdk__::wipe::Wipe for KbUndoResponse { fn wipe(&mut self) { match self { Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapDid(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
+impl sdk__::typed::Encode for KbUndoResponse { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { match self { Self::MapFailure(x1__) => { sdk__::typed::Encode::encode(x1__, s__); } Self::MapDidOverruled(x1__) => { sdk__::typed::Encode::encode(x1__, s__); } } } }
+impl sdk__::typed::FromValid for KbUndoResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbUndoResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapFailure(<KbUndoResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapDidOverruled(<KbUndoResponse_MapDidOverruled as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
+impl sdk__::wipe::Wipe for KbUndoResponse { fn wipe(&mut self) { match self { Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapDidOverruled(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbUndoResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbUndoResponse } }
 pub static S__KbUndoResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__919, &P__923);
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -3978,16 +3978,17 @@ impl sdk__::wipe::Wipe for KbUndoResponse_MapFailure { fn wipe(&mut self) { sdk_
 impl sdk__::typed::Typed for KbUndoResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbUndoResponse_MapFailure } }
 static S__KbUndoResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__924);
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct KbUndoResponse_MapDid {
+pub struct KbUndoResponse_MapDidOverruled {
     pub did: bool,
     pub focus: ::core::option::Option<KbFocus>,
     pub node: ::core::option::Option<Id>,
+    pub overruled: bool,
 }
-impl sdk__::typed::Encode for KbUndoResponse_MapDid { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_map_head(s__, 1usize + usize::from(self.focus.is_some()) + usize::from(self.node.is_some())); sdk__::cbor::write_text(s__, "did"); sdk__::cbor::write_bool(s__, *(&self.did)); if let ::core::option::Option::Some(x1__) = &self.node { sdk__::cbor::write_text(s__, "node"); sdk__::typed::Encode::encode(x1__, s__); } if let ::core::option::Option::Some(x1__) = &self.focus { sdk__::cbor::write_text(s__, "focus"); sdk__::typed::Encode::encode(x1__, s__); }  } }
-impl sdk__::typed::FromValid for KbUndoResponse_MapDid { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { did: (v__.get("did")?).as_bool()?, focus: match v__.get("focus") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<KbFocus as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, node: match v__.get("node") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, }) } }
-impl sdk__::wipe::Wipe for KbUndoResponse_MapDid { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.did); if let ::core::option::Option::Some(x1__) = &mut self.focus { sdk__::wipe::Wipe::wipe(x1__); } self.focus = ::core::option::Option::None; if let ::core::option::Option::Some(x1__) = &mut self.node { sdk__::wipe::Wipe::wipe(x1__); } self.node = ::core::option::Option::None; } }
-impl sdk__::typed::Typed for KbUndoResponse_MapDid { fn schema() -> &'static sdk__::schema::Node { &S__KbUndoResponse_MapDid } }
-static S__KbUndoResponse_MapDid: sdk__::schema::Node = sdk__::schema::Node::Map(&F__925);
+impl sdk__::typed::Encode for KbUndoResponse_MapDidOverruled { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_map_head(s__, 2usize + usize::from(self.focus.is_some()) + usize::from(self.node.is_some())); sdk__::cbor::write_text(s__, "did"); sdk__::cbor::write_bool(s__, *(&self.did)); if let ::core::option::Option::Some(x1__) = &self.node { sdk__::cbor::write_text(s__, "node"); sdk__::typed::Encode::encode(x1__, s__); } if let ::core::option::Option::Some(x1__) = &self.focus { sdk__::cbor::write_text(s__, "focus"); sdk__::typed::Encode::encode(x1__, s__); } sdk__::cbor::write_text(s__, "overruled"); sdk__::cbor::write_bool(s__, *(&self.overruled));  } }
+impl sdk__::typed::FromValid for KbUndoResponse_MapDidOverruled { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { did: (v__.get("did")?).as_bool()?, focus: match v__.get("focus") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<KbFocus as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, node: match v__.get("node") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<Id as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, overruled: (v__.get("overruled")?).as_bool()?, }) } }
+impl sdk__::wipe::Wipe for KbUndoResponse_MapDidOverruled { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.did); if let ::core::option::Option::Some(x1__) = &mut self.focus { sdk__::wipe::Wipe::wipe(x1__); } self.focus = ::core::option::Option::None; if let ::core::option::Option::Some(x1__) = &mut self.node { sdk__::wipe::Wipe::wipe(x1__); } self.node = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.overruled); } }
+impl sdk__::typed::Typed for KbUndoResponse_MapDidOverruled { fn schema() -> &'static sdk__::schema::Node { &S__KbUndoResponse_MapDidOverruled } }
+static S__KbUndoResponse_MapDidOverruled: sdk__::schema::Node = sdk__::schema::Node::Map(&F__925);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbUnmarkRequest {
     pub base: ::core::option::Option<u64>,
@@ -6558,13 +6559,13 @@ static P__915: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Te
 static F__916: [sdk__::schema::Field; 0] = [];
 static F__917: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
 static F__918: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "page", optional: true, node: &S__Id }, sdk__::schema::Field { name: "redo", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__919: [&sdk__::schema::Node; 2] = [&S__KbUndoResponse_MapFailure, &S__KbUndoResponse_MapDid];
+static I__919: [&sdk__::schema::Node; 2] = [&S__KbUndoResponse_MapFailure, &S__KbUndoResponse_MapDidOverruled];
 static P__920: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static P__921: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
 static B__922: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__920) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__921) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
 static P__923: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "did", &B__922);
 static F__924: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__925: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "did", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "focus", optional: true, node: &S__KbFocus }, sdk__::schema::Field { name: "node", optional: true, node: &S__Id }];
+static F__925: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "did", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "focus", optional: true, node: &S__KbFocus }, sdk__::schema::Field { name: "node", optional: true, node: &S__Id }, sdk__::schema::Field { name: "overruled", optional: false, node: &sdk__::schema::BOOL }];
 static N__926: sdk__::schema::Node = sdk__::schema::Node::Text(sdk__::schema::Size { min: 1, max: 1024 });
 static F__927: [sdk__::schema::Field; 7] = [sdk__::schema::Field { name: "base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "end", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "kind", optional: false, node: &N__926 }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "start", optional: false, node: &sdk__::schema::UINT32 }];
 static I__928: [&sdk__::schema::Node; 2] = [&S__KbUnmarkResponse_Map, &S__KbUnmarkResponse_MapFailure];
@@ -8657,12 +8658,13 @@ pub struct logos_nool_Kb_undo_group_response_AR_Map_failure_t {
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct logos_nool_Kb_undo_response_AR_Map_did_t {
+pub struct logos_nool_Kb_undo_response_AR_Map_did_overruled_t {
     pub did: bool,
     pub has_focus: bool,
     pub focus: logos_nool_Kb_focus_t,
     pub has_node: bool,
     pub node: logos_nool_Id_t,
+    pub overruled: bool,
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10039,12 +10041,12 @@ pub struct logos_nool_Kb_undo_group_response_t {
     pub value: logos_nool_Kb_undo_group_response_t_value,
 }
 pub type logos_nool_Kb_undo_response_KIND_t = u32;
-pub const LOGOS_ARM_nool_Kb_undo_response_CASE_Map_did: logos_nool_Kb_undo_response_KIND_t = 0;
+pub const LOGOS_ARM_nool_Kb_undo_response_CASE_Map_did_overruled: logos_nool_Kb_undo_response_KIND_t = 0;
 pub const LOGOS_ARM_nool_Kb_undo_response_CASE_Map_failure: logos_nool_Kb_undo_response_KIND_t = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub union logos_nool_Kb_undo_response_t_value {
-    pub arm_Map_did: logos_nool_Kb_undo_response_AR_Map_did_t,
+    pub arm_Map_did_overruled: logos_nool_Kb_undo_response_AR_Map_did_overruled_t,
     pub arm_Map_failure: logos_nool_Kb_undo_response_AR_Map_failure_t,
 }
 #[repr(C)]

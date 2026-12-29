@@ -332,6 +332,11 @@ impl Seen {
         (self.keep(obj, Arc::new(Version { elems, chars, tips })), new)
     }
 
+    /// Whether UTF-16 position `pos` was the end of version `base`, though more is there by now.
+    pub(crate) fn at_end(&mut self, obj: &Id, seq: &HashSeq, base: Option<u64>, pos: usize) -> bool {
+        self.older(obj, seq, base).is_some_and(|v| v.index(pos) == v.elems.len())
+    }
+
     /// Takes the text from `pos` of version `base` on out of a block, with what peers have since
     /// written in it. The number of `base` without it.
     pub(crate) fn cut(&mut self, obj: Id, seq: &mut HashSeq, base: Option<u64>, pos: usize) -> (u64, Taken) {

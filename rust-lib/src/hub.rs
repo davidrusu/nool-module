@@ -2011,8 +2011,9 @@ impl Provider for Hub {
                     break;
                 }
             }
-            Ok(t::KbUndoResponse::MapDid(t::KbUndoResponse_MapDid {
-                did: went.is_some(),
+            Ok(t::KbUndoResponse::MapDidOverruled(t::KbUndoResponse_MapDidOverruled {
+                did: went.is_some_and(|w| w != Went::Overruled),
+                overruled: went == Some(Went::Overruled),
                 focus: went.and_then(|w| if let Went::Text(f) = w { Some(wire_focus(f)) } else { None }),
                 node: went.and_then(|w| if let Went::To(n) = w { Some(wire_id(&n)) } else { None }),
             }))

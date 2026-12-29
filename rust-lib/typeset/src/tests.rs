@@ -767,3 +767,22 @@ fn chosen_colors_turn_with_the_page() {
     assert!(day.0 > 200 && night.0 < 90, "{day:?} {night:?}");
     assert_eq!(day.1, night.1, "a dark ground is one on either");
 }
+
+/// Before and behind a reference there is a place for the caret, also when there is nothing else.
+#[test]
+fn a_reference_can_be_written_behind() {
+    let setup = "#set heading(numbering: \"1.\")\n#set math.equation(numbering: \"(1)\")";
+    let long = format!("{}@one", "word ".repeat(14));
+    let texts = ["= One <one>", "$ e = m $ <eq-1>", "See @one and @eq-1", "@one", "@one, then", "- @one\n- and @eq-1", &long, "@one @one"];
+    let drawn = set(setup, &texts).0;
+    for (text, d) in texts.iter().zip(&drawn).skip(2) {
+        let map = &d.picture.as_ref().unwrap().map;
+        assert!(map.lines.iter().all(|l| l.stops.is_sorted_by(|a, b| a.0 <= b.0 && a.1 <= b.1)), "{text}: {map:?}");
+        for (at, _) in text.match_indices('@') {
+            let end = at + 1 + text[at + 1..].find(|c: char| !c.is_alphanumeric() && c != '-').unwrap_or(text.len() - at - 1);
+            for edge in [at, end] {
+                assert!(map.lines.iter().any(|l| l.stops.iter().any(|s| s.1 == edge)), "{text}: {edge} in {map:?}");
+            }
+        }
+    }
+}
