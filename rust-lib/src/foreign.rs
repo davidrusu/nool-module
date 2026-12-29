@@ -29,7 +29,51 @@ pub(crate) fn as_typst(text: &str) -> HubResult<Vec<String>> {
     let block = kb::source(&sp.web, &page)[0].obj;
     kb_edit::paste_markdown(&mut sp, &page, &block, 0, &md::parse(&markdown))?;
     let typst = to_typst::of(&kb::page_blocks(&sp.web, &page)?, |_| None);
-    Ok(typst.blocks.into_iter().map(|b| put_back(&b, &kept)).collect())
+    Ok(labelled(typst.blocks.into_iter().map(|b| put_back(&b, &kept)).collect()))
+}
+
+/// A label of LaTeX, or a mention of one, on its way through Markdown.
+const LABEL: char = '\u{e014}';
+const MENTION: char = '\u{e015}';
+const NAMED: char = '\u{e016}';
+
+fn named(sign: char, name: &str) -> String {
+    let name: String = name.trim().chars().map(|c| if c.is_alphanumeric() || "-_:.".contains(c) { c } else { '-' }).collect();
+    format!("{sign}{}{NAMED}", name.bytes().map(|b| format!("{b:02x}")).collect::<String>())
+}
+
+fn name_of(hex: &str) -> String {
+    let bytes: Option<Vec<u8>> = (0..hex.len() / 2).map(|i| u8::from_str_radix(hex.get(2 * i..2 * i + 2)?, 16).ok()).collect();
+    bytes.and_then(|b| String::from_utf8(b).ok()).unwrap_or_default()
+}
+
+/// A label stands behind the equation before it, and what mentions it refers to it; anything else is
+/// mentioned by its name (a heading without a number cannot be referred to).
+fn labelled(blocks: Vec<String>) -> Vec<String> {
+    let (mut out, mut names): (Vec<String>, Vec<String>) = Default::default();
+    for block in blocks {
+        match block.strip_prefix(LABEL).and_then(|b| b.strip_suffix(NAMED)).map(name_of) {
+            Some(name) => {
+                if let Some(last) = out.last_mut().filter(|b| !name.is_empty() && b.starts_with("$ ") && !b.ends_with('>')) {
+                    last.push_str(&format!(" <{name}>"));
+                    names.push(name);
+                }
+            }
+            None => out.push(block),
+        }
+    }
+    for block in &mut out {
+        while let Some((before, (hex, after))) = block.split_once(MENTION).and_then(|(b, a)| Some((b, a.split_once(NAMED)?))) {
+            let name = name_of(hex);
+            // Typst says itself what it is.
+            let plain = before.strip_suffix('(').filter(|_| after.starts_with(')')).unwrap_or(before);
+            let kind = ["Equation", "equation", "Eq.", "eq.", "Eqs."].iter().find_map(|k| plain.trim_end_matches([' ', '\u{a0}', '~']).strip_suffix(k));
+            *block = if !names.contains(&name) { format!("{before}({name}){after}") }
+                else if plain.len() < before.len() { format!("{}@{name}{}", kind.unwrap_or(plain), &after[1..]) }
+                else { format!("{}@{name}{after}", kind.unwrap_or(before)) };
+        }
+    }
+    out
 }
 
 /// A formula as its page is to show it, dollars and all: in Typst, if it is LaTeX.
@@ -358,11 +402,11 @@ impl<'a> Latex<'a> {
     fn display(&mut self, end: &str) {
         let (it, rest) = self.rest.split_once(end).unwrap_or((self.rest, ""));
         self.rest = rest;
-        let it = match it.split_once("\\label{") {
-            Some((before, after)) => format!("{before}{}", after.split_once('}').map_or("", |a| a.1)),
-            None => it.to_string(),
+        let (it, label) = match it.split_once("\\label{").and_then(|(before, after)| Some((before, after.split_once('}')?))) {
+            Some((before, (name, after))) => (format!("{before}{after}"), named(LABEL, name)),
+            None => (it.to_string(), String::new()),
         };
-        self.out.push_str(&format!("\n\n$${}$$\n\n", it.trim().trim_end_matches(['.', ',']).replace('\n', " ")));
+        self.out.push_str(&format!("\n\n$${}$$\n\n{label}\n\n", it.trim().trim_end_matches(['.', ',']).replace('\n', " ")));
     }
 
     fn command(&mut self) {
@@ -384,9 +428,10 @@ impl<'a> Latex<'a> {
             "texttt" | "verb" => around("`", self.group().to_string()),
             "href" => { let to = self.group(); format!("[{}]({to})", self.said()) }
             "cite" | "citep" | "citet" | "citealp" | "autocite" | "textcite" | "parencite" => format!("[{}]", self.group()),
-            "ref" | "eqref" | "autoref" | "cref" | "Cref" => format!("({})", self.group()),
+            "ref" | "eqref" | "autoref" | "cref" | "Cref" => named(MENTION, self.group()),
+            "label" => format!("\n\n{}\n\n", named(LABEL, self.group())),
             "footnote" => format!(" ({})", self.said()),
-            "label" | "includegraphics" | "bibliographystyle" | "bibliography" | "documentclass" | "usepackage" | "vspace" | "hspace" => { self.group(); String::new() }
+            "includegraphics" | "bibliographystyle" | "bibliography" | "documentclass" | "usepackage" | "vspace" | "hspace" => { self.group(); String::new() }
             "ldots" | "dots" => "\u{2026}".into(),
             "[" => return self.display("\\]"),
             "(" => {
@@ -501,11 +546,17 @@ mod tests {
         assert_eq!(all, [
             "= Main _result_",
             "We show \"it\" in\u{a0}5% of *all $x_i$* cases \\[knuth\\].",
-            "$ a = frac(b, c) $",
+            "$ a = frac(b, c) $ <eq:a>",
             "Then $y^2$ and",
             "- one\n- two\n  + in it",
             "$ a & = b \\ & = c $",
         ]);
+    }
+
+    #[test]
+    fn labels_of_latex_are_referred_to() {
+        let all = as_typst("\\section{Model}\\label{sec:m}\nBy Equation~\\eqref{eq:l_q} and (\\ref{eq:l_q}), not \\ref{fig:x}, in \\ref{sec:m}.\n\\begin{align}\n  L &= 1 \\label{eq:l_q}\n\\end{align}").unwrap();
+        assert_eq!(all, ["= Model", "By @eq:l_q and @eq:l_q, not (fig:x), in (sec:m).", "$ L & = 1 $ <eq:l_q>"]);
     }
 
     #[test]
