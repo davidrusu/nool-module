@@ -660,7 +660,8 @@ pub(crate) fn edit_seen(sp: &mut SpaceState, block: &Id, base: Option<u64>, pos1
     // Two who write the same at the same place at once would write the very same elements, once for
     // both (their ids are what they say), and one's undo would take the other's: so who takes the
     // word says so first, by a mark that is on nothing and like no other.
-    let base = if !inserted.is_empty() && sp.seen.takes_turn(block, seq, base) {
+    // Not to tick a box: two who do it at once mean the same one.
+    let base = if !inserted.is_empty() && !is_box(inserted) && sp.seen.takes_turn(block, seq, base) {
         let turn = sp.provide_value(&Value::String(format!("turn:{}", hex::encode(&random_origin()?.0[..8]))));
         Some(sp.seen.turn(*block, sp.web.seq_mut(block).expect("read above"), base, turn))
     } else {
@@ -668,6 +669,11 @@ pub(crate) fn edit_seen(sp: &mut SpaceState, block: &Id, base: Option<u64>, pos1
     };
     let seq = sp.web.seq_mut(block).expect("read above");
     Ok(sp.seen.edit(*block, seq, base, pos16, removed16, inserted))
+}
+
+/// The box of something that is to be done, or is.
+pub(crate) fn is_box(text: &str) -> bool {
+    matches!(text, "\u{2610}" | "\u{2611}")
 }
 
 /// `edit_seen` of what somebody types: a run of it is one step to undo.
@@ -1195,12 +1201,15 @@ pub(crate) fn paste_markdown(sp: &mut SpaceState, page: &Id, block: &Id, caret16
 
 // --- comments ------------------------------------------------------------------------------------
 
-/// A fresh thread seq whose origin tags an expanding `comment:<tag hex>` mark.
-pub(crate) fn add_comment(sp: &mut SpaceState, block: &Id, start16: usize, end16: usize) -> HubResult<Id> {
+/// A fresh thread seq whose origin tags an expanding `comment:<tag hex>` mark. The page keeps what
+/// it is on (`kb::Told`), for when those words are gone.
+pub(crate) fn add_comment(sp: &mut SpaceState, page: &Id, block: &Id, start16: usize, end16: usize) -> HubResult<Id> {
     let (s, e) = char_range(sp, block, start16, end16)?;
     let tag = random_origin()?;
     open_seq(sp, tag);
     mark(sp, block, s, e, &format!("comment:{}", hex::encode(tag.0)), "on", false)?;
+    let words = text(sp, block)?.chars().skip(s).take((e - s).min(kb::TOLD_CHARS)).collect();
+    kb::Told { block: *block, done: false, words }.write(sp, page, &tag)?;
     Ok(tag)
 }
 
@@ -1223,7 +1232,13 @@ pub(crate) fn reply_comment(sp: &mut SpaceState, tag: &Id, message: &str, author
 pub(crate) fn resolve_comment(sp: &mut SpaceState, page: &Id, tag: &Id, open: bool) -> HubResult<()> {
     let kind = format!("comment:{}", hex::encode(tag.0));
     let said = !text(sp, &object_id(KIND_SEQ, tag)).unwrap_or_default().trim().is_empty();
-    for (obj, s, e) in kb::comment_ranges(&sp.web, page, tag)? {
+    let ranges = kb::comment_ranges(&sp.web, page, tag)?;
+    if ranges.is_empty()
+        && let Some(told) = kb::Told::read(&sp.web, page, tag)
+    {
+        kb::Told { done: !open, ..told }.write(sp, page, tag)?;
+    }
+    for (obj, s, e) in ranges {
         if said {
             mark(sp, &obj, s, e, &kind, if open { "on" } else { kb::DONE }, false)?;
         } else {
@@ -1876,7 +1891,7 @@ mod tests {
         let (page, b0) = ws_page(&mut sp);
         edit(&mut sp, &b0, 0, 0, "hello world").unwrap();
         mark_range(&mut sp, &b0, 6, 11, "bold", "on").unwrap();
-        add_comment(&mut sp, &b0, 6, 11).unwrap();
+        add_comment(&mut sp, &page, &b0, 6, 11).unwrap();
         let kinds = |sp: &SpaceState, b: &Id| {
             let mut k: Vec<(usize, usize, String)> =
                 live_marks(sp, b, 0, len(sp, b).unwrap()).unwrap().into_iter().map(|m| (m.start, m.end, m.kind)).collect();
@@ -2095,13 +2110,37 @@ mod tests {
     }
 
     #[test]
+    fn a_comment_outlives_the_words_it_is_on() {
+        let mut sp = space::in_memory();
+        let (page, b) = ws_page(&mut sp);
+        edit(&mut sp, &b, 0, 0, "one two three").unwrap();
+        let tag = add_comment(&mut sp, &page, &b, 4, 7).unwrap();
+        let open = |sp: &SpaceState| kb::comments(&sp.web, &page).unwrap().iter().map(|t| (t.fragments.len(), t.was_on.clone(), t.resolved)).collect::<Vec<_>>();
+        edit(&mut sp, &b, 4, 3, "2").unwrap();
+        assert_eq!(open(&sp), [], "nothing was said in it");
+        reply_comment(&mut sp, &tag, "why?", "ana").unwrap();
+        assert_eq!(open(&sp), [(0, Some("two".into()), false)]);
+        resolve_comment(&mut sp, &page, &tag, false).unwrap();
+        assert_eq!(open(&sp), [(0, Some("two".into()), true)]);
+        resolve_comment(&mut sp, &page, &tag, true).unwrap();
+        // On words that go to another block it is there, and gone with that.
+        let tag = add_comment(&mut sp, &page, &b, 6, 11).unwrap();
+        reply_comment(&mut sp, &tag, "and this?", "ana").unwrap();
+        let f = split_block(&mut sp, &page, &b, None, 5, random_origin().unwrap()).unwrap();
+        assert_eq!(open(&sp), [(1, None, false), (0, Some("two".into()), false)]);
+        delete_block(&mut sp, &page, &f.new).unwrap();
+        assert_eq!(open(&sp).len(), 2);
+        assert!(open(&sp).contains(&(0, Some("three".into()), false)));
+    }
+
+    #[test]
     fn paste_comment_and_resolve() {
         let mut sp = space::in_memory();
         let (page, b0) = ws_page(&mut sp);
         let f = paste_markdown(&mut sp, &page, &b0, 0, &md::parse("# Hi\n\n- **x** y\n")).unwrap();
         assert_eq!(texts(&sp, &page), vec!["# Hi", "x y"]);
         assert_eq!(f.caret, 3);
-        let tag = add_comment(&mut sp, &f.block, 0, 1).unwrap();
+        let tag = add_comment(&mut sp, &page, &f.block, 0, 1).unwrap();
         reply_comment(&mut sp, &tag, " looks good ", "ana").unwrap();
         reply_comment(&mut sp, &tag, "two\nlines", "").unwrap();
         reply_comment(&mut sp, &tag, "sep\u{1F}in text", "b\u{1F}o\nb").unwrap();
@@ -2121,7 +2160,7 @@ mod tests {
         resolve_comment(&mut sp, &page, &tag, true).unwrap();
         assert_eq!(resolved(&sp), [false]);
         // Nothing was said in this one.
-        let tag = add_comment(&mut sp, &f.block, 2, 3).unwrap();
+        let tag = add_comment(&mut sp, &page, &f.block, 2, 3).unwrap();
         resolve_comment(&mut sp, &page, &tag, false).unwrap();
         assert_eq!(resolved(&sp).len(), 1);
     }
@@ -2491,7 +2530,7 @@ mod tests {
         let mut sp = space::in_memory();
         let (page, a) = ws_page(&mut sp);
         edit(&mut sp, &a, 0, 0, "text").unwrap();
-        let tag = add_comment(&mut sp, &a, 0, 4).unwrap();
+        let tag = add_comment(&mut sp, &page, &a, 0, 4).unwrap();
         let say = |sp: &mut SpaceState| reply_comment(sp, &tag, "agreed", "ana").unwrap();
         let (x, _) = concurrently(&sp, say, say);
         let messages = kb::comments(&x.web, &page).unwrap().remove(0).messages;

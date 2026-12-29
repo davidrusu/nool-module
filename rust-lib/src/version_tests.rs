@@ -113,7 +113,7 @@ fn comments_and_empty_lines_are_not_changes() {
     let mut sp = space::in_memory();
     let (page, blocks) = page_of(&mut sp, "Plan", &["one two", "three"]);
     let v = commit(&mut sp, &page, None, MAX, &ANN, "").unwrap();
-    kb_edit::add_comment(&mut sp, &blocks[0], 0, 3).unwrap();
+    kb_edit::add_comment(&mut sp, &page, &blocks[0], 0, 3).unwrap();
     kb_edit::insert_block(&mut sp, &page, Some(blocks[0]), "").unwrap();
     assert!(!review(&mut sp, &page).unwrap().draft);
     kb_edit::mark(&mut sp, &blocks[0], 0, 3, "bold", "on", true).unwrap();

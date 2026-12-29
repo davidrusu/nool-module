@@ -180,6 +180,8 @@ pub(crate) struct Undo {
     open: Option<(Scope, Kind, To)>,
     writes: Writes,
     alias: HashMap<Id, Id>,
+    /// Those that came back so: they may be anybody's words.
+    again: HashSet<Id>,
     /// Steps are being made that go together: whether there is one yet.
     group: Option<bool>,
     /// What the last typing stood between, and whether what comes is somewhere else.
@@ -277,7 +279,9 @@ impl Undo {
             To::New => {
                 self.undone.retain(|s| s.scope != scope);
                 if let Some(any) = &mut self.group {
-                    (step.joined, step.whole, *any) = (*any, true, true);
+                    // A letter typed in place of something goes on as typing, and is undone with it.
+                    let letter = matches!(step.kind, Kind::Type(_)) && step.writes.gone.is_empty() && step.writes.elements() == 1;
+                    (step.joined, step.whole, *any) = (*any, step.whole || !letter, true);
                 } else if self.done.last().is_some_and(|l| makes_room(l, &step)) {
                     step.joined = true;
                 } else if let Some(last) = self.done.last_mut().filter(|l| !self.elsewhere && goes_with(l, &step)) {
@@ -304,6 +308,23 @@ impl Undo {
     /// What was written in `obj` here, and can be undone.
     pub(crate) fn wrote(&self, obj: &Id) -> HashSet<Id> {
         self.done.iter().flat_map(|s| &s.writes.inserted).filter(|(o, _)| o == obj).flat_map(|(_, ids)| ids).map(|id| self.now(*id)).collect()
+    }
+
+    /// Those of them that are this hub's own words, and not text that it only moved or put back.
+    pub(crate) fn worded(&self, obj: &Id) -> HashSet<Id> {
+        let copies: HashSet<Id> = self.done.iter().flat_map(|s| &s.writes.carried).map(|c| self.now(c.1)).collect();
+        self.wrote(obj).into_iter().filter(|id| !copies.contains(id) && !self.again.contains(id)).collect()
+    }
+
+    /// The texts of `page` that were written in here.
+    pub(crate) fn written_on(&self, page: &Id) -> HashSet<Id> {
+        let on = |s: &&Step| matches!(&s.scope, Scope::Page(p) | Scope::Agent(_, p) if p == page);
+        self.done.iter().filter(on).flat_map(|s| &s.writes.inserted).map(|(o, _)| *o).collect()
+    }
+
+    /// The pages something was written on here.
+    pub(crate) fn pages(&self) -> HashSet<Id> {
+        self.done.iter().filter_map(|s| match s.scope { Scope::Page(p) | Scope::Agent(_, p) => Some(p), Scope::Canvas => None }).collect()
     }
 
     /// Elements of `from` are in `into` now, as others, and that is no step of its own.
@@ -460,23 +481,40 @@ impl Back {
             let live = |id: Id| w.inserted.iter().any(|(o, _)| sp.web.seq(o).is_some_and(|s| s.position_of(&id).is_some()));
             w.carried.iter().filter(|(_, new)| !live(sp.undo.now(*new))).map(|(old, _)| *old).collect()
         };
+        let own: HashSet<Id> = w.inserted.iter().flat_map(|(_, ids)| ids).map(|id| sp.undo.now(*id)).collect();
         for gone in w.gone.iter().rev() {
-            self.insert_again(sp, gone, &lost, step.kind == Kind::Split)?;
+            let made = self.insert_again(sp, gone, &lost, &own, step.kind == Kind::Split)?;
+            // Under other ids: who has written next to them meanwhile learns which.
+            if let Scope::Page(page) | Scope::Agent(_, page) = step.scope {
+                moved::note(sp, &page, &gone.obj, &gone.obj, &made);
+            }
         }
+        // What did not come back, as somebody else has carried it off too, stays where it went.
+        let back = |old: &Id| w.gone.iter().any(|g| sp.web.seq(&g.obj).is_some_and(|s| s.position_of(&sp.undo.now(*old)).is_some()));
+        let stays: HashSet<Id> = w.carried.iter().filter(|(old, _)| !lost.contains(old) && !back(old)).map(|(_, new)| *new).collect();
         let pairs: Vec<(Id, Id)> =
-            w.carried.iter().filter(|(old, _)| !lost.contains(old)).map(|(old, new)| (sp.undo.now(*new), sp.undo.now(*old))).collect();
+            w.carried.iter().filter(|(old, new)| !lost.contains(old) && !stays.contains(new)).map(|(old, new)| (sp.undo.now(*new), sp.undo.now(*old))).collect();
         // A step carries text from one block to one other.
-        if let (Scope::Page(page), Some((old, new))) = (step.scope, w.carried.first())
+        let mut along = None;
+        if let (Scope::Page(page) | Scope::Agent(_, page), Some((old, new))) = (step.scope, w.carried.first())
             && let Some((from, _)) = w.inserted.iter().find(|(_, ids)| ids.contains(new))
             && let Some(to) = w.gone.iter().find(|g| g.ids.contains(old))
         {
             moved::note(sp, &page, from, &to.obj, &pairs);
+            along = Some((page, *from, to.obj, pairs.clone()));
         }
         sp.undo.writes.carried.extend(pairs);
+        if let Some((page, from, to, pairs)) = along {
+            let mut own = sp.undo.wrote(&from);
+            own.extend(w.inserted.iter().flat_map(|(_, ids)| ids).map(|id| sp.undo.now(*id)));
+            own.extend(sp.undo.alias.values());
+            let on = moved::written_on(sp, &page, &from, &to, &pairs, &own)?;
+            sp.undo.writes.carried.extend(on);
+        }
         for (obj, ids) in &w.inserted {
             let mut at = Vec::new();
             let mut written = false; // some of it is not slots
-            for id in ids {
+            for id in ids.iter().filter(|i| !stays.contains(i)) {
                 let id = sp.undo.now(*id);
                 let Some(seq) = sp.web.seq(obj) else { break };
                 // The slot of something placed there stays, for what a peer may have written in
@@ -518,10 +556,11 @@ impl Back {
         above.and_then(end).map_or(Went::Somewhere, Went::Text)
     }
 
-    /// Puts a removed stretch back between what it stood between, marked as it was.
-    fn insert_again(&mut self, sp: &mut SpaceState, gone: &Gone, lost: &HashSet<Id>, caret_before: bool) -> HubResult<()> {
+    /// Puts a removed stretch back between what it stood between, marked as it was. `own`: what
+    /// the step wrote.
+    fn insert_again(&mut self, sp: &mut SpaceState, gone: &Gone, lost: &HashSet<Id>, own: &HashSet<Id>, caret_before: bool) -> HubResult<Vec<(Id, Id)>> {
         let obj = &gone.obj;
-        let Some(seq) = sp.web.seq_mut(obj) else { return Ok(()) };
+        let Some(seq) = sp.web.seq_mut(obj) else { return Ok(Vec::new()) };
         // Only what is still gone, and by this step alone: what a peer has removed too (or carried
         // to another block) stays so.
         let mut removes: HashMap<Id, usize> = HashMap::new();
@@ -530,7 +569,7 @@ impl Back {
         }
         let (nth, ids): (Vec<usize>, Vec<Id>) =
             gone.ids.iter().enumerate().filter(|(_, i)| !lost.contains(i)).map(|(n, i)| (n, sp.undo.now(*i))).filter(|(_, i)| seq.is_removed_id(i) && removes.get(i) == Some(&1)).unzip();
-        let Some(first) = ids.first() else { return Ok(()) };
+        let Some(first) = ids.first() else { return Ok(Vec::new()) };
         let live = |id: Id| seq.position_of(&sp.undo.now(id));
         let payload = |seq: &HashSeq, id: &Id| seq.payload_of(id).map_or_else(|| Payload::Char(seq.get_node_char(id)), Payload::Id);
         let mut made: Vec<(Id, Id)> = Vec::with_capacity(ids.len());
@@ -547,6 +586,14 @@ impl Back {
                 seq.position_of(&new).expect("just written") + 1
             }
         };
+        // Two ticked a box at once and both take it back: one box.
+        let boxed = |i: usize| seq.id_at(i).is_some_and(|id| seq.payload_of(&id).is_none() && kb_edit::is_box(&seq.get_node_char(&id).to_string()));
+        if let [only] = ids[..] && made.is_empty() && seq.payload_of(&only).is_none() && kb_edit::is_box(&seq.get_node_char(&only).to_string()) {
+            let replaced = |i: usize| seq.id_at(i).is_some_and(|id| own.contains(&id));
+            if (boxed(at) && !replaced(at)) || (at > 0 && boxed(at - 1) && !replaced(at - 1)) {
+                return Ok(Vec::new());
+            }
+        }
         let mut rest = &ids[made.len()..];
         while let Some(next) = rest.first() {
             let n = if let Payload::Id(value) = payload(seq, next) {
@@ -563,6 +610,7 @@ impl Back {
             rest = &rest[n..];
         }
         sp.undo.alias.extend(made.iter().copied());
+        sp.undo.again.extend(made.iter().map(|m| m.1));
         for (old, new) in &made {
             // What was in this slot, and is not known to have been anywhere since.
             let Some(origin) = sp.web.seq(obj).and_then(|s| s.payload_of(new)) else { continue };
@@ -576,7 +624,7 @@ impl Back {
         let numbered: Vec<(usize, Id)> = nth.iter().copied().zip(made.iter().map(|m| m.1)).collect();
         self.mark_as_before(sp, gone, &numbered)?;
         if made.iter().all(|(old, _)| is_slot(&sp.web, obj, old)) {
-            return Ok(());
+            return Ok(made);
         }
         let seq = sp.web.seq(obj).expect("just written");
         let at: Vec<usize> = made.iter().filter_map(|(_, new)| seq.position_of(new)).collect();
@@ -584,7 +632,7 @@ impl Back {
         if let Some(focus) = caret.and_then(|c| kb_edit::focus_at(sp, obj, c)) {
             self.text = Some(focus);
         }
-        Ok(())
+        Ok(made)
     }
 
     /// Marks cover elements by where they are, and an edge may have been just there. `made`:

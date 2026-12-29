@@ -165,6 +165,16 @@ impl Shared {
         r
     }
 
+    /// What was written here goes where peers have moved the text around it (moved.rs).
+    fn catch_up(&self, space: &str) {
+        let pages = self.lock().spaces.get_mut(space).map(|sp| std::mem::take(&mut sp.strays)).unwrap_or_default();
+        if !pages.is_empty()
+            && let Err(e) = self.author(space, |sp| pages.iter().try_for_each(|p| moved::catch_up(sp, p)))
+        {
+            eprintln!("nool_module: what was written in {space:?} stays where it is: {e:?}");
+        }
+    }
+
     /// Puts a frame on the space's topic, if frames flow and it fits. Every frame the hub builds
     /// is sized to the cap (sync.rs); what still overflows it (one artifact or node too large to
     /// carry) stays local and is counted (space_status). A lost frame heals at the next hello.
@@ -735,6 +745,7 @@ impl Shared {
             Ok(Heard::Sync(out)) => self.exchange(space, out),
             Ok(Heard::Merged(Merged::Relay { gap })) => {
                 self.emit_frame(space, frame);
+                self.catch_up(space);
                 if gap {
                     self.want_hello(space, Why::Gap);
                 }
@@ -1238,6 +1249,7 @@ impl Provider for Hub {
                 return Ok(t::SpaceMergeResponse::MapChanged(t::SpaceMergeResponse_MapChanged { changed: false }));
             };
             sh.emit_frame(into, &now);
+            sh.catch_up(into);
             // Whoever is there sees that this hub has more, and asks for it.
             sh.want_hello(into, Why::Gap);
             Ok(t::SpaceMergeResponse::MapChanged(t::SpaceMergeResponse_MapChanged { changed: true }))
@@ -1337,6 +1349,7 @@ impl Provider for Hub {
                 // The submitting peer hears its own frame back; replays are no-ops.
                 Merged::Relay { gap } => {
                     self.shared.emit_frame(name, frame);
+                    self.shared.catch_up(name);
                     self.shared.network_send(name, frame.to_vec());
                     if gap {
                         self.shared.want_hello(name, Why::Gap);
@@ -2068,7 +2081,8 @@ impl Provider for Hub {
     fn kb_follow(&self, r: t::KbFollowRequest) -> Result<t::KbFollowResponse, Failure> {
         let follow = |sp: &mut SpaceState| {
             let f = moved::follow(sp, &core_id(&r.page), &core_id(&r.block), r.base, idx(r.caret))?;
-            Ok(t::KbFollowResponse::Map(t::KbFollowResponse_Map { focus: f.map(wire_focus) }))
+            let rev = f.and_then(|f| Some(sp.seen.current(f.block, sp.web.seq(&f.block)?)));
+            Ok(t::KbFollowResponse::Map(t::KbFollowResponse_Map { focus: f.map(wire_focus), rev }))
         };
         // Who only reads has written nothing that could go along.
         let writes = self.with_space(&r.space, |sp| Ok(sp.access.may_edit()));
@@ -2265,7 +2279,7 @@ impl Provider for Hub {
     fn kb_add_comment(&self, r: t::KbAddCommentRequest) -> Result<t::KbAddCommentResponse, Failure> {
         answer(self.author(&r.space, |sp| {
             let (start, end) = kb_edit::now_range(sp, &core_id(&r.block), r.base, idx(r.start), idx(r.end))?;
-            let tag = kb_edit::add_comment(sp, &core_id(&r.block), start, end)?;
+            let tag = kb_edit::add_comment(sp, &core_id(&r.page), &core_id(&r.block), start, end)?;
             Ok(t::KbAddCommentResponse::MapTag(t::KbAddCommentResponse_MapTag { tag: wire_id(&tag) }))
         }))
     }

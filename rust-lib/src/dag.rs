@@ -440,7 +440,7 @@ mod tests {
         let block = crate::error::core_id(&leaves[0].block.obj);
         kb_edit::edit(&mut sp, &block, 0, 0, "hi there").unwrap();
         kb_edit::mark_range(&mut sp, &block, 0, 2, "bold", "true").unwrap();
-        kb_edit::add_comment(&mut sp, &block, 3, 8).unwrap();
+        kb_edit::add_comment(&mut sp, &page, &block, 3, 8).unwrap();
         kb_edit::insert_table(&mut sp, &block, 8).unwrap();
         kb_edit::set_block_kind(&mut sp, &page, &block, "bullet").unwrap();
         let dag = page_dag(&sp.web, &page, DEFAULT_MAX_NODES).unwrap();
@@ -482,7 +482,7 @@ mod tests {
         kb_edit::set_title(&mut sp, &page, "Plan", None).unwrap();
         let block = block_of(&sp, &page);
         kb_edit::edit(&mut sp, &block, 0, 0, "hi there").unwrap();
-        kb_edit::add_comment(&mut sp, &block, 3, 8).unwrap();
+        kb_edit::add_comment(&mut sp, &page, &block, 3, 8).unwrap();
         kb_edit::insert_table(&mut sp, &block, 8).unwrap();
         kb_edit::insert_page_link(&mut sp, &block, 0, &board).unwrap();
         let all = space_dag(&sp.web);

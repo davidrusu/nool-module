@@ -85,7 +85,9 @@ const CRAFT: &str = "ok api apis app apps async autocomplete backend backends be
     repos roadmap rollout rollup rollups runtime schema schemas screenshot screenshots scrollbar sdk serializer shader spec specs sql ssh \
     stderr stdin stdout struct structs subnet subset subsets testbed testnet testnets thread throughput timestamp timestamps todo tooltip \
     traceroute tuple tuples udp ui url urls validator validators vs wasm webhook webinar whitepaper widget wifi workflow workflows \
-    workspace workspaces yaml";
+    workspace workspaces yaml \
+    al cf eq eqs etc et fig figs ibid ref refs supp viz \
+    bp cm hz kb kg km mb mg min ml mm mol ms nm ns ppb ppm psi rpm sd sem wt";
 
 fn is_craft(word: &str) -> bool {
     let word = word.to_lowercase();
@@ -109,7 +111,7 @@ fn is_unit(text: &str, word: &Range<usize>) -> bool {
 
 /// Those that a dictionary could have.
 fn words(text: &str) -> impl Iterator<Item = Range<usize>> + '_ {
-    let joins = |c: char| c.is_alphanumeric() || matches!(c, '_' | '\'' | '\u{2019}' | '/' | '.' | ':' | '@' | '\\');
+    let joins = |c: char| c.is_alphanumeric() || matches!(c, '_' | '\'' | '\u{2019}' | '/' | '.' | ':' | '@' | '\\' | '-' | '+');
     let mut at = 0;
     std::iter::from_fn(move || {
         let start = at + text[at..].find(joins)?;
@@ -122,7 +124,7 @@ fn words(text: &str) -> impl Iterator<Item = Range<usize>> + '_ {
         let word = one.trim_matches(|c: char| !c.is_alphanumeric());
         let start = run.start + one.find(word).unwrap_or(0);
         let split = !word.contains(['.', ':', '@', '\\', '_']) || word.contains("...");
-        let parts = if split { word.split(['/', '.', ':', '@', '\\', '_']).collect::<Vec<_>>() } else { Vec::new() };
+        let parts = if split { word.split(['/', '.', ':', '@', '\\', '_', '-', '+']).collect::<Vec<_>>() } else { Vec::new() };
         parts.into_iter().map(move |w| {
             let start = start + (w.as_ptr() as usize - word.as_ptr() as usize);
             start..start + w.len()
@@ -152,8 +154,8 @@ mod tests {
         assert_eq!(wrong("Teh cat sat, and it dosn't recieve \u{1f408} mispelt post.", false), ["Teh", "dosn't", "recieve", "mispelt"]);
         assert_eq!(wrong("I don't, it\u{2019}s fine; peer-to-peer and/or naïve, e.g. this... or that.", false), [""; 0]);
         // Names, addresses and other alphabets.
-        assert_eq!(wrong("LIP-42 zkVM SNARKs x86 logos.co src/main.rs snake_case привет a@bcd.efg", false), [""; 0]);
-        assert_eq!(wrong("wrnog/rihgt", false), ["wrnog", "rihgt"]);
+        assert_eq!(wrong("LIP-42 zkVM SNARKs x86 logos.co src/main.rs snake_case привет a@bcd.efg brok-smth@bcd.efg Smith et al. (ms)", false), [""; 0]);
+        assert_eq!(wrong("wrnog/rihgt, wrnog-rihgt. a wrnog-", false), ["wrnog", "rihgt", "wrnog", "rihgt", "wrnog"]);
     }
 
     #[test]

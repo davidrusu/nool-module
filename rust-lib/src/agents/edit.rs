@@ -284,6 +284,19 @@ impl Reading {
         // The version the agent has of each block that it has read, and then of what it made of it.
         let mut at: HashMap<Id, u64> = self.versions.iter().map(|(b, v)| (*b, sp.seen.hold(*b, v))).collect();
         let mut done = Edited { touched, opened, ..Edited::default() };
+        // Words that are gone have nothing in their place: what is there now is somebody else's.
+        let mut written = HashSet::new();
+        for one in &todo {
+            let Do::Write { block, at: from, gone, put, .. } = one else { continue };
+            // Behind the first change to a block its places are no longer those of its version.
+            let Some(base) = at.get(block).filter(|_| written.insert(*block)) else { continue };
+            if *gone > 0 && !put.is_empty() {
+                let (start, end) = kb_edit::now_range(sp, block, Some(*base), *from, from + gone)?;
+                if start == end {
+                    return Err(HubError::invalid(format!("Nothing is changed: somebody has rewritten the words to replace in block {} since you read them. It says now:\n{}", short(block), kb::text_of(&sp.web, block))));
+                }
+            }
+        }
         for one in todo {
             each(sp, false);
             let caret = one.make(sp, &self.page, &mut at);

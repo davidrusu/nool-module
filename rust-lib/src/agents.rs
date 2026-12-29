@@ -227,8 +227,12 @@ impl Agents {
     }
 
     pub(crate) fn let_do(&self, space: &str, may: May) -> std::io::Result<()> {
-        let mut all = lock(&self.may);
-        all.insert(space.into(), may);
+        lock(&self.may).insert(space.into(), may);
+        self.keep()
+    }
+
+    fn keep(&self) -> std::io::Result<()> {
+        let all = lock(&self.may);
         let names: BTreeMap<&str, &str> = all.iter().filter(|a| *a.1 > May::Nothing).map(|(s, m)| (s.as_str(), m.name())).collect();
         let file = self.file("spaces.json")?;
         std::fs::create_dir_all(file.with_file_name(""))?;
@@ -307,8 +311,11 @@ impl Agents {
         }
     }
 
+    /// Of every space: whoever lets them into one again has not opened the others.
     pub(crate) fn shut_out(&self) -> std::io::Result<()> {
         self.close();
+        lock(&self.may).clear();
+        self.keep()?;
         std::fs::remove_file(self.file("door")?)
     }
 
@@ -520,7 +527,7 @@ fn threads_of(sp: &SpaceState, page: &Id) -> HubResult<Vec<Thread>> {
         messages: lines(web, &core_id(&t.thread_obj)).into_iter().zip(t.messages).map(|(id, m)| Message { who: name_of(&m.author, sp.reads.users.contains(&id)), text: m.text, id }).collect(),
         tag: core_id(&t.tag),
         block: t.fragments.first().map(|f| core_id(&f.obj)),
-        quote: t.fragments.into_iter().map(|f| f.quote).collect::<Vec<_>>().join(" … "),
+        quote: t.was_on.unwrap_or_else(|| t.fragments.into_iter().map(|f| f.quote).collect::<Vec<_>>().join(" … ")),
     });
     Ok(threads.collect())
 }
@@ -1223,7 +1230,7 @@ impl<'a> Call<'a> {
         }
         let ((page, tag, block, at), next) = self.change(|sp, known| {
             let (block, start, end) = known.words(sp, self.text("block")?, quote)?;
-            let tag = kb_edit::add_comment(sp, &block, start, end)?;
+            let tag = kb_edit::add_comment(sp, &known.page, &block, start, end)?;
             kb_edit::reply_comment(sp, &tag, &text, &self.name)?;
             Ok((known.page, tag, block, start))
         })?;

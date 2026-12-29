@@ -45,6 +45,8 @@ pub(crate) struct SpaceState {
     pub versions: crate::version::Versions,
     /// What was done here, to be undone. Replica-local, like cursors.
     pub undo: crate::undo::Undo,
+    /// Pages where what was written here may have to go after what it was written in (moved.rs).
+    pub strays: HashSet<Id>,
     /// Value artifacts minted here since the last drain. Small ones (titles, mark kinds and
     /// values, keys) ride in the delta that names them; a large one is published as a 0xAF
     /// frame ahead of it.
@@ -130,6 +132,7 @@ impl SpaceState {
             hands: Default::default(),
             versions: Default::default(),
             undo: Default::default(),
+            strays: Default::default(),
             new_artifacts: Vec::new(),
             dropped_frames: 0,
             last_dropped_bytes: 0,
@@ -586,6 +589,11 @@ pub(crate) fn merge_frame(space: &mut SpaceState, frame: &[u8], cap: usize) -> H
     let merged = merge(space, frame, cap);
     let heard = space.index.note_heard(&mut space.web);
     space.hands.heard(&heard, crate::hub::unix_ms());
+    for page in space.undo.pages() {
+        if heard.contains(&page) && crate::moved::has_strays(space, &page) {
+            space.strays.insert(page);
+        }
+    }
     let gap = space.index.waiting() > waiting;
     space.index.bound_waiting(&mut space.web);
     Ok(match merged? {

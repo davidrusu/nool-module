@@ -8,6 +8,7 @@ use std::collections::{BTreeMap, HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
 use nool_typeset::Says;
+use hashseq::hashkv::Read;
 use hashseq::placement::PlacementRegister;
 use hashseq::value::{KIND_KV, KIND_SEQ, TOMBSTONE, Value, object_id};
 use hashseq::{HashKv, HashWeb, Id};
@@ -15,6 +16,7 @@ use hashseq::{HashKv, HashWeb, Id};
 use crate::doc::marked_spans;
 use crate::error::{HubError, HubResult, wire_id, wire_idx};
 use crate::generated::nool_module_types::nool as t;
+use crate::space::SpaceState;
 use crate::version::Shown as AsOf;
 
 type EmbedKind = t::KbEmbed_MapIndexKindPayload_Kind;
@@ -668,34 +670,82 @@ pub(crate) fn message_of(line: &str) -> t::KbMessage {
 /// The page's comment threads, with each thread's messages (the tag is the thread seq's
 /// origin; messages are its non-empty lines).
 pub(crate) fn comments(web: &HashWeb, page_obj: &Id) -> HubResult<Vec<t::KbThread>> {
+    let on = comment_frags(web, page_obj)?;
+    let gone = Told::all(web, page_obj).into_iter().filter(|(tag, told)| !on.contains_key(tag) && !told.elsewhere(web, tag));
+    let gone: Vec<_> = gone.map(|(tag, told)| thread(web, tag, Vec::new(), Some(told))).filter(|t| !t.messages.is_empty()).collect();
     // As one comes to them down the page.
-    let mut threads: Vec<_> = comment_frags(web, page_obj)?.into_iter().collect();
+    let mut threads: Vec<_> = on.into_iter().collect();
     threads.sort_by_key(|(_, frags)| frags.first().map(|f| (f.block, f.start)));
-    Ok(threads
-        .into_iter()
-        .map(|(tag, frags)| {
-            let thread_obj = object_id(KIND_SEQ, &tag);
-            t::KbThread {
-                resolved: frags.iter().all(|f| f.done),
-                tag: wire_id(&tag),
-                thread_obj: wire_id(&thread_obj),
-                fragments: frags
-                    .into_iter()
-                    .map(|f| t::KbFragment {
-                        obj: wire_id(&f.obj),
-                        start: wire_idx(f.start16),
-                        end: wire_idx(f.end16),
-                        quote: f.quote,
-                    })
-                    .collect(),
-                messages: text_of(web, &thread_obj)
-                    .split('\n')
-                    .filter(|l| !l.is_empty())
-                    .map(message_of)
-                    .collect(),
-            }
+    Ok(threads.into_iter().map(|(tag, frags)| thread(web, tag, frags, None)).chain(gone).collect())
+}
+
+fn thread(web: &HashWeb, tag: Id, frags: Vec<Frag>, told: Option<Told>) -> t::KbThread {
+    let thread_obj = object_id(KIND_SEQ, &tag);
+    t::KbThread {
+        resolved: told.as_ref().map_or_else(|| frags.iter().all(|f| f.done), |t| t.done),
+        was_on: told.map(|t| t.words),
+        tag: wire_id(&tag),
+        thread_obj: wire_id(&thread_obj),
+        fragments: frags
+            .into_iter()
+            .map(|f| t::KbFragment { obj: wire_id(&f.obj), start: wire_idx(f.start16), end: wire_idx(f.end16), quote: f.quote })
+            .collect(),
+        messages: text_of(web, &thread_obj).split('\n').filter(|l| !l.is_empty()).map(message_of).collect(),
+    }
+}
+
+/// What a comment was made on, as its page keeps it: `comment:<tag hex>` = `<block hex> on|done <words>`.
+/// It counts once those words are gone; until then their marks say all this.
+pub(crate) struct Told {
+    pub(crate) block: Id,
+    pub(crate) done: bool,
+    pub(crate) words: String,
+}
+
+pub(crate) const TOLD_CHARS: usize = 200;
+const TOLD: &str = "comment:";
+
+impl Told {
+    pub(crate) fn write(&self, sp: &mut SpaceState, page: &Id, tag: &Id) -> HubResult<()> {
+        let value = format!("{} {} {}", hex::encode(self.block.0), if self.done { DONE } else { "on" }, self.words);
+        crate::kb_edit::put_string(sp, page, &format!("{TOLD}{}", hex::encode(tag.0)), &value)
+    }
+
+    fn parse(value: &str) -> Option<Told> {
+        let mut parts = value.splitn(3, ' ');
+        Some(Told { block: parse_tag(parts.next()?)?, done: parts.next()? == DONE, words: wire_text(parts.next()?.to_string()) })
+    }
+
+    pub(crate) fn read(web: &HashWeb, page: &Id, tag: &Id) -> Option<Told> {
+        Told::all(web, page).remove(tag)
+    }
+
+    fn all(web: &HashWeb, page: &Id) -> BTreeMap<Id, Told> {
+        let Some(kv) = web.kv(page) else { return BTreeMap::new() };
+        kv.keys()
+            .filter_map(|k| {
+                let Some(Value::String(key)) = web.resolve(k) else { return None };
+                let tag = parse_tag(key.strip_prefix(TOLD)?)?;
+                // Two at once settled it, or one did and one did not: either will do.
+                let value = match kv.read_id(k) {
+                    Read::Absent => return None,
+                    Read::One(v) => v,
+                    Read::Conflict(vs) => vs.into_iter().min()?,
+                };
+                let Some(Value::String(value)) = web.resolve(&value) else { return None };
+                Some((tag, Told::parse(&value)?))
+            })
+            .collect()
+    }
+
+    /// The words are there, and their block went to another page: so did the comment.
+    fn elsewhere(&self, web: &HashWeb, tag: &Id) -> bool {
+        let Some(seq) = web.seq(&self.block).filter(|s| !deleted(s.placement())) else { return false };
+        let kind = format!("{TOLD}{}", hex::encode(tag.0));
+        seq.marked_spans().iter().any(|(_, set)| {
+            set.iter().any(|(k, lives)| lives.iter().any(|(_, v)| *v != *TOMBSTONE) && matches!(web.resolve(k), Some(Value::String(k)) if *k == kind))
         })
-        .collect())
+    }
 }
 
 /// Thread `tag`'s fragments on the page as (block, start, end) in chars: what resolving it

@@ -867,7 +867,8 @@ nool.kb_message = {
 nool.kb_thread = {
   tag: nool.id,
   thread_obj: nool.id,
-  fragments: [* nool.kb_fragment],
+  fragments: [* nool.kb_fragment],  ; none once those words are gone from the page
+  ? was_on: tstr,                   ; then: what they were
   messages: [* nool.kb_message],
   resolved: bool,
 }
@@ -1408,7 +1409,8 @@ nool.kb_join_block_response =
 ; Where a caret goes when a peer splits or joins the block it is in: `caret` of version `base`,
 ; as the view showed it, is now at `focus`, with the text it stood after. Absent when it stays, or
 ; that text went nowhere. A split, a join, and the undo of either note on the page which elements
-; became which, for this. What the user wrote where that text was, not knowing it gone, goes along.
+; became which, for this. What the user wrote where that text was, not knowing it gone, goes along. `rev`: the
+; version of the block at `focus` that its caret counts in.
 nool.kb_follow_request = {
   space: nool.space,
   page: nool.id,
@@ -1418,7 +1420,7 @@ nool.kb_follow_request = {
 }
 
 nool.kb_follow_response =
-  { ? focus: nool.kb_focus } /
+  { ? focus: nool.kb_focus, ? rev: uint64 } /
   { failure: nool.failure }
 
 ; Deletes a block with what is in it. A page keeps its last one.
@@ -1662,6 +1664,7 @@ nool.kb_look_response =
 ; `comment:<tag hex>` mark.
 nool.kb_add_comment_request = {
   space: nool.space,
+  page: nool.id,
   block: nool.id,
   ? base: uint64,
   start: uint32,
@@ -1940,7 +1943,7 @@ nool.presence_response =
 ; are shut out, over restarts too (rust-lib/src/agents.rs). They start `program` and speak the Model
 ; Context Protocol to it. `agents`: those heard of since the hub started, the latest first, each with
 ; what it last did. `spaces`: those that are open, with what agents may do in each; that is nothing
-; until the user says otherwise (`agents_let_request`), and is kept.
+; until the user says otherwise (`agents_let_request`), and is kept until they are shut out.
 nool.agent = { name: tstr, at_ms: uint64, did: tstr }
 nool.agents_may = "nothing" / "read" / "comment" / "edit"
 nool.agents_space = { space: nool.space, may: nool.agents_may }

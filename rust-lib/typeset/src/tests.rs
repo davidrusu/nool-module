@@ -663,7 +663,7 @@ fn a_very_long_block_is_shown_too() {
 #[test]
 fn a_mark_is_text_until_the_space_after_it() {
     let marks = |text: &str| mend::begun(text).text;
-    for (text, begun) in [("=", "\\="), ("==", "\\=="), ("a\n=\nb", "a\n\\=\nb"), ("-", "\\-"), ("+", "\\+"), ("1.", "1\\."), ("- a\n-", "- a\n\\-")] {
+    for (text, begun) in [("=", "\\="), ("==", "\\=="), ("a\n=\nb", "a\n\\=\nb"), ("-", "\\-"), ("+", "\\+"), ("/", "\\/"), ("1.", "1\\."), ("- a\n-", "- a\n\\-")] {
         assert_eq!(marks(text), begun);
     }
     for text in ["= ", "= Some", "=Some", "- \n- b", "$a =$", "```\n=\n```", "#let a = {\n1\n}", "a = b"] {

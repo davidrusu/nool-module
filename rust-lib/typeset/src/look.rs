@@ -568,11 +568,18 @@ fn summary(docs: &str) -> String {
             ']' => if let Some(end) = it.peek().and_then(|c| match c { '(' => Some(')'), '[' => Some(']'), _ => None }) {
                 it.by_ref().find(|c| *c == end);
             },
-            '*' | '_' | '`' => {}
+            // `#super[th]` is its "th".
+            '#' => while it.next_if(|c| c.is_alphanumeric()).is_some() {},
+            '*' | '_' | '`' | '$' => {}
             '.' if it.peek().is_none_or(|c| c.is_whitespace()) && !out.ends_with("e.g") && !out.ends_with("i.e") => return out + ".",
             '\n' => out.push(' '),
             c => out.push(c),
         }
     }
     out
+}
+
+#[test]
+fn what_is_said_of_something_is_words() {
+    assert_eq!(summary("Calculates the real $n$#super[th] root of a number.\n\nMore."), "Calculates the real nth root of a number.");
 }

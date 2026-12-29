@@ -45,7 +45,7 @@ pub(crate) fn begun(text: &str) -> Written {
         use SyntaxKind::*;
         let at = node.range();
         match node.kind() {
-            HeadingMarker | ListMarker if text[at.end..].chars().next().is_none_or(|c| c == '\n') => out.push(at.start),
+            HeadingMarker | ListMarker | TermMarker if text[at.end..].chars().next().is_none_or(|c| c == '\n') => out.push(at.start),
             EnumMarker if text[at.end..].chars().next().is_none_or(|c| c == '\n') => out.push(at.end - 1),
             _ => node.children().for_each(|n| walk(&n, text, out)),
         }

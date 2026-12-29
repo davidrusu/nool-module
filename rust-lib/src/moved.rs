@@ -202,9 +202,11 @@ pub(crate) fn follow(sp: &mut SpaceState, page: &Id, block: &Id, base: u64, care
     }
     let Some((into, mut i)) = to else { return Ok(None) };
     let (before, seen) = (&ids[..at], ids.iter().copied().collect::<HashSet<Id>>());
-    // Past what went along when this was asked before.
+    // Past what went along when this was asked before, or was carried off with it.
     let written = sp.undo.wrote(&into);
-    let along: HashSet<Id> = trail.went.remove(block).unwrap_or_default().into_iter().filter(|(old, _)| !seen.contains(old)).flat_map(|(_, w)| w).filter(|(b, new)| *b == into && written.contains(new)).map(|w| w.1).collect();
+    let along: HashSet<Id> = trail.went.remove(block).unwrap_or_default().into_iter().filter(|(old, _)| !seen.contains(old))
+        .flat_map(|(old, w)| w.into_iter().map(move |w| (old, w)))
+        .filter(|(old, (b, new))| *b == into && (written.contains(new) || mine.contains(old))).map(|(_, w)| w.1).collect();
     while sp.web.seq(&into).and_then(|s| s.id_at(i)).is_some_and(|id| along.contains(&id)) {
         i += 1;
     }
@@ -219,20 +221,109 @@ pub(crate) fn follow(sp: &mut SpaceState, page: &Id, block: &Id, base: u64, care
     if into == *block && stands {
         return Ok(None);
     }
-    carry(sp, page, block, &late, &into, i)?;
-    // Joined to another by a peer, and back only for what was written in it: no longer.
-    let back = |s: &HashSeq| s.is_empty() && !kb::deleted(s.placement()) && s.placement().chain().contains(&TOMBSTONE);
-    if into != *block && !late.is_empty() && sp.web.seq(block).is_some_and(back) {
-        kb_edit::remove_block(sp, block)?;
+    let pairs = carry(sp, page, block, &late, &into, i)?;
+    sp.undo.carry(block, &into, &pairs);
+    if !late.is_empty() {
+        leave(sp, block, &into)?;
     }
     // In the same block, what went from before it leaves it that much further up.
     let gone = if into == *block { from.iter().filter(|f| **f < i).count() } else { 0 };
     Ok(kb_edit::focus_at(sp, &into, i + late.len() - gone))
 }
 
+/// What was written here next to text that somebody has carried off since, by where that was: the
+/// letter it was written after, or before, and the letters.
+fn strays(sp: &SpaceState, block: &Id) -> Vec<(Id, bool, Vec<Id>)> {
+    let Some(seq) = sp.web.seq(block) else { return Vec::new() };
+    let mine = sp.undo.worded(block);
+    let mut out: Vec<(Id, bool, Vec<Id>)> = Vec::new();
+    let mut of: HashMap<Id, usize> = HashMap::new();
+    for id in seq.iter_ids().filter(|id| mine.contains(id)) {
+        let Some(Op::Insert { at, payload: Payload::Char(_) }) = seq.node(id).map(|n| n.op) else { continue };
+        let (by, after) = match at { Anchor::After(a) => (a, true), Anchor::Before(a) => (a, false) };
+        // Written before it, and behind what is still here: on that it goes on.
+        let on = !after && written(seq, &by).and_then(|w| w.0).is_some_and(|b| seq.position_of(&b).is_some());
+        let i = match of.get(&by) {
+            Some(i) => *i,
+            None if seq.is_removed_id(&by) && !on => { out.push((by, after, Vec::new())); out.len() - 1 }
+            None => continue,
+        };
+        of.insert(*id, i);
+        out[i].2.push(*id);
+    }
+    out
+}
+
+/// A peer has changed `page`, not knowing of all that was written here: what is written goes with
+/// the text it was written in. Whether some may have to.
+pub(crate) fn has_strays(sp: &SpaceState, page: &Id) -> bool {
+    sp.undo.written_on(page).iter().any(|b| !strays(sp, b).is_empty())
+}
+
+pub(crate) fn catch_up(sp: &mut SpaceState, page: &Id) -> HubResult<()> {
+    for block in sp.undo.written_on(page) {
+        for (by, after, ids) in strays(sp, &block) {
+            let Some((into, now)) = Trail::on(&sp.web, page)?.find(&block, &by) else { continue };
+            let (Some(there), Some(from)) = (sp.web.seq(&into), sp.web.seq(&block)) else { continue };
+            let Some(at) = there.position_of(&now).map(|i| i + usize::from(after)) else { continue };
+            // It stands there already.
+            let beside = if after { from.position_of(&ids[0]) } else { ids.last().and_then(|i| from.position_of(i)).map(|i| i + 1) };
+            if into == block && beside == Some(at) {
+                continue;
+            }
+            let pairs = carry(sp, page, &block, &ids, &into, at)?;
+            sp.undo.carry(&block, &into, &pairs);
+            leave(sp, &block, &into)?;
+        }
+    }
+    Ok(())
+}
+
+/// `block`, joined to another by a peer and back only for what was written in it, which is in `into` now: no longer.
+fn leave(sp: &mut SpaceState, block: &Id, into: &Id) -> HubResult<()> {
+    let back = |s: &HashSeq| s.is_empty() && !kb::deleted(s.placement()) && s.placement().chain().contains(&TOMBSTONE);
+    if into != block && sp.web.seq(block).is_some_and(back) {
+        kb_edit::remove_block(sp, block)?;
+    }
+    Ok(())
+}
+
+/// What was written on from text that goes back from `from` to `into` (`pairs`: as it is there and
+/// here) goes back with it: it was meant for that. `own`: what is this hub's own,
+/// and has steps of its own.
+pub(crate) fn written_on(sp: &mut SpaceState, page: &Id, from: &Id, into: &Id, pairs: &[(Id, Id)], own: &HashSet<Id>) -> HubResult<Vec<(Id, Id)>> {
+    let mut out = Vec::new();
+    let Some(seq) = sp.web.seq(from) else { return Ok(out) };
+    let mut back: HashMap<Id, Id> = pairs.iter().copied().collect();
+    let mut behind: Vec<(Id, Vec<Id>)> = Vec::new();
+    let mut last = None;
+    for id in seq.iter_ids().copied() {
+        if back.contains_key(&id) {
+            last = Some(id);
+            continue;
+        }
+        let on = match seq.node(&id).map(|n| n.op) {
+            Some(Op::Insert { at: Anchor::After(a) | Anchor::Before(a), payload: Payload::Char(_) }) => back.contains_key(&a) && !own.contains(&id),
+            _ => false,
+        };
+        let Some(after) = last.filter(|_| on) else { continue };
+        // Known now, for what was written on from this.
+        back.insert(id, id);
+        match behind.last_mut() {
+            Some((a, ids)) if *a == after => ids.push(id),
+            _ => behind.push((after, vec![id])),
+        }
+    }
+    for (after, ids) in behind {
+        let Some(at) = back.get(&after).and_then(|a| sp.web.seq(into)?.position_of(a)) else { continue };
+        out.extend(carry(sp, page, from, &ids, into, at + 1)?);
+    }
+    Ok(out)
+}
+
 /// Elements `ids` of `from` go to `at` in `into`.
-fn carry(sp: &mut SpaceState, page: &Id, from: &Id, ids: &[Id], into: &Id, at: usize) -> HubResult<()> {
-    let Some(seq) = sp.web.seq(from) else { return Ok(()) };
+fn carry(sp: &mut SpaceState, page: &Id, from: &Id, ids: &[Id], into: &Id, at: usize) -> HubResult<Vec<(Id, Id)>> {
+    let Some(seq) = sp.web.seq(from) else { return Ok(Vec::new()) };
     let items: Vec<Payload> = ids.iter().map(|id| seq.payload_of(id).map_or_else(|| Payload::Char(seq.get_node_char(id)), Payload::Id)).collect();
     let there = sp.web.seq_mut(into).expect("it leads there");
     for (i, item) in items.iter().enumerate() {
@@ -247,8 +338,7 @@ fn carry(sp: &mut SpaceState, page: &Id, from: &Id, ids: &[Id], into: &Id, at: u
         kb_edit::remove(sp, from, i, 1)?;
     }
     note(sp, page, from, into, &pairs);
-    sp.undo.carry(from, into, &pairs);
-    Ok(())
+    Ok(pairs)
 }
 
 #[cfg(test)]

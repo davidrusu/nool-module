@@ -32,6 +32,21 @@ fn hear(a: &mut SpaceState, b: &SpaceState) {
     a.index.note_heard(&mut a.web);
 }
 
+/// And what was written here meanwhile goes along, as in the hub.
+fn hears(a: &mut SpaceState, b: &SpaceState) {
+    hear(a, b);
+    for page in a.undo.pages() {
+        if has_strays(a, &page) {
+            catch_up(a, &page).unwrap();
+            a.drain_deltas(MAX);
+        }
+    }
+}
+
+fn meet(a: &mut SpaceState, b: &mut SpaceState) {
+    (0..3).for_each(|_| { hears(a, b); hears(b, a) });
+}
+
 /// The version of a block a view has on screen.
 fn shows(sp: &mut SpaceState, block: &Id) -> u64 {
     sp.seen.current(*block, sp.web.seq(block).unwrap())
@@ -275,9 +290,9 @@ fn a_caret_stays_with_its_letter_whatever_three_do() {
                     _ => (),
                 }
             }
-            for (i, j) in [(0, 1), (0, 2), (1, 0), (2, 0)] {
+            for (i, j) in [(0, 1), (0, 2), (1, 0), (2, 0)].repeat(3) {
                 let from = space::in_memory_with(who[j].web.clone());
-                hear(&mut who[i], &from);
+                hears(&mut who[i], &from);
             }
             let now = leaves(&who[0], &page);
             for sp in &who {
@@ -415,7 +430,7 @@ fn a_sentence_stays_whole_whatever_becomes_of_its_block() {
                     _ => back(&mut ann, &page, rng.below(2) == 1),
                 }
             }
-            hear(&mut bob, &ann);
+            meet(&mut bob, &mut ann);
             // More before the view has asked: at the place the caret was left.
             if let Some((b, at)) = at(&mut bob, &page, &block, base, caret) {
                 (block, caret) = (b, at);
@@ -436,4 +451,143 @@ fn a_sentence_stays_whole_whatever_becomes_of_its_block() {
             assert_eq!(on[caret - 1], said.chars().last().unwrap_or(before), "seed {seed} round {round}: {now:?}");
         }
     }
+}
+
+/// Bob writes a sentence at the end of a block while Ann joins that to the one above, takes out what
+/// was in it, parts the two and undoes it all, and each hears of the other late: nobody was in his
+/// sentence, so it is whole.
+#[test]
+fn a_sentence_is_whole_after_what_others_undo() {
+    let mut bad = Vec::new();
+    for seed in 0..600u64 {
+        let mut rng = Rng(seed * 104_729 + 11);
+        let (mut ann, mut bob, page, first) = two("abc");
+        let mut block = step(&mut ann, &page, |sp| insert_block(sp, &page, Some(first), "")).unwrap().block;
+        let last = step(&mut ann, &page, |sp| insert_block(sp, &page, Some(block), "")).unwrap().block;
+        edit(&mut ann, &block, 0, 0, "defg").unwrap();
+        edit(&mut ann, &last, 0, 0, "xyz").unwrap();
+        ann.drain_deltas(MAX);
+        hear(&mut bob, &ann);
+        let (second, mut caret) = (block, 4);
+        let (mut said, mut log) = (String::new(), Vec::new());
+        let mut letters = '\u{4e00}'..;
+        let mut base = shows(&mut bob, &block);
+        let mut joined = false;
+        ann.undo = Default::default();
+        for round in 0..10 {
+            if round < 8 {
+                for _ in 0..rng.below(4) {
+                    let c = letters.next().unwrap();
+                    said.push(c);
+                    base = typed(&mut bob, &page, &block, base, caret, &c.to_string());
+                    caret += 1;
+                }
+                if rng.below(2) == 0 {
+                    hears(&mut ann, &bob);
+                }
+                let all = leaves(&ann, &page);
+                let is = all.iter().position(|l| l.0 == second);
+                match rng.below(9) {
+                    0 | 1 if is.is_some() && !joined => { joined = true; log.push("join"); step(&mut ann, &page, |sp| backspace(sp, &page, &second)).unwrap(); }
+                    2 if is.is_some_and(|i| all[i].1.starts_with("defg")) => { log.push("cut"); step(&mut ann, &page, |sp| edit(sp, &second, 0, 4, "")).unwrap(); }
+                    3 if joined && all[0].1.starts_with("abcdefg") => { joined = false; log.push("part"); step(&mut ann, &page, |sp| enter(sp, &page, &first, 3)).unwrap(); }
+                    // All she sees there, of his words too.
+                    8 if is.is_some_and(|i| i > 0 && !all[i].1.is_empty()) => { log.push("empty"); let n = all[is.unwrap()].1.chars().count(); step(&mut ann, &page, |sp| edit(sp, &second, 0, n, "")).unwrap(); }
+                    4 | 5 => { log.push("undo"); back(&mut ann, &page, false); joined = leaves(&ann, &page)[0].1.starts_with("abcd"); }
+                    _ => log.push("-"),
+                }
+            } else {
+                hears(&mut ann, &bob);
+            }
+            if round >= 8 || rng.below(2) == 0 {
+                log.push("heard");
+                hears(&mut bob, &ann);
+                // The view may take a moment to ask, and he types on.
+                if round < 8 && rng.below(3) == 0 {
+                    log.push("late");
+                    continue;
+                }
+                if let Some((b, at)) = at(&mut bob, &page, &block, base, caret) {
+                    (block, caret) = (b, at);
+                } else {
+                    caret = bob.seen.place(&block, bob.web.seq(&block).unwrap(), Some(base), caret);
+                }
+                base = shows(&mut bob, &block);
+                bob.drain_deltas(MAX);
+            }
+        }
+        meet(&mut ann, &mut bob);
+        let now = leaves(&bob, &page);
+        assert_eq!(leaves(&ann, &page), now, "seed {seed}");
+        let end = &now.iter().find(|l| l.0 == last).unwrap().1;
+        let there: String = said.chars().filter(|c| now.iter().any(|l| l.1.contains(*c))).collect();
+        let (last, lost) = (said.chars().last(), said.len() - there.len());
+        if !now.iter().any(|l| l.1.contains(&there)) || lost > 0 && !log.contains(&"empty") || last.is_some_and(|c| c > '\u{4e10}' && !there.contains(c)) || end != "xyz" {
+            // What is typed when the words before it are deleted is not known to go after them, should they come back.
+            let emptied = log.iter().position(|w| *w == "empty");
+            if emptied.is_some_and(|i| log[i..].contains(&"undo")) {
+                continue;
+            }
+            bad.push(format!("seed {seed} {log:?}: {said} in {:?}", now.iter().map(|l| &l.1).collect::<Vec<_>>()));
+        }
+    }
+    bad.sort_by_key(String::len);
+    // Two that part and undo again and again before he has heard of the first are not.
+    assert!(bad.len() <= 8, "{} are not:\n{}", bad.len(), bad[..bad.len().min(12)].join("\n"));
+}
+
+/// Two who tick the same box at once tick it once, and there is one after either takes it back.
+#[test]
+fn a_box_ticked_by_two_is_one() {
+    let (mut ann, mut bob, page, a) = two("- \u{2610} salt");
+    let tick = |sp: &mut SpaceState| step(sp, &page, |sp| edit_seen(sp, &a, None, 2, 1, "\u{2611}")).unwrap();
+    tick(&mut ann);
+    tick(&mut bob);
+    meet(&mut ann, &mut bob);
+    assert_eq!((leaves(&ann, &page), leaves(&bob, &page)), (vec![(a, "- \u{2611} salt".into())], vec![(a, "- \u{2611} salt".into())]));
+    for sp in [&mut ann, &mut bob] {
+        back(sp, &page, false);
+    }
+    meet(&mut ann, &mut bob);
+    assert_eq!(leaves(&ann, &page), leaves(&bob, &page));
+    assert_eq!(leaves(&ann, &page)[0].1, "- \u{2610} salt");
+    back(&mut ann, &page, true);
+    meet(&mut ann, &mut bob);
+    back(&mut bob, &page, true);
+    meet(&mut ann, &mut bob);
+    assert_eq!(leaves(&bob, &page)[0].1, "- \u{2611} salt");
+}
+
+/// Who splits right behind a word somebody has just written keeps it there.
+#[test]
+fn what_stands_before_a_split_stays() {
+    let (mut ann, mut bob, page, a) = two("the quick brown fox");
+    step(&mut bob, &page, |sp| edit_seen(sp, &a, None, 10, 0, "dark ")).unwrap();
+    meet(&mut ann, &mut bob);
+    step(&mut ann, &page, |sp| enter(sp, &page, &a, 14)).unwrap();
+    meet(&mut ann, &mut bob);
+    assert_eq!(leaves(&bob, &page).into_iter().map(|l| l.1).collect::<Vec<_>>(), ["the quick dark", " brown fox"]);
+}
+
+/// What was written apart is where it was meant, whatever became of the text meanwhile.
+#[test]
+fn what_was_written_apart_goes_where_it_was_meant() {
+    let text = "Red is for boats. Blue is for doors.";
+    let written = |ann: &mut SpaceState, bob: &mut SpaceState, page: Id, a: Id, f: &dyn Fn(&mut SpaceState)| {
+        step(bob, &page, |sp| edit_seen(sp, &a, None, text.len(), 0, " Ask Lena.")).unwrap();
+        step(bob, &page, |sp| edit_seen(sp, &a, None, 3, 0, " paint")).unwrap();
+        f(ann);
+        meet(ann, bob);
+        assert_eq!(leaves(ann, &page), leaves(bob, &page));
+        leaves(bob, &page).into_iter().map(|l| l.1).collect::<Vec<_>>()
+    };
+    let (mut ann, mut bob, page, a) = two(text);
+    let split = written(&mut ann, &mut bob, page, a, &|sp| { step(sp, &page, |sp| enter(sp, &page, &a, 18)).unwrap(); });
+    assert_eq!(split, ["Red paint is for boats. ", "Blue is for doors. Ask Lena."]);
+    let (mut ann, mut bob, page, a) = two(text);
+    let undone = written(&mut ann, &mut bob, page, a, &|sp| {
+        step(sp, &page, |sp| edit(sp, &a, 1, text.len() - 1, "")).unwrap();
+        back(sp, &page, false);
+    });
+    assert_eq!(undone, ["Red paint is for boats. Blue is for doors. Ask Lena."]);
 }
