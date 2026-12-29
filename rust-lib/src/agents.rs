@@ -28,7 +28,7 @@ use std::time::{Duration, Instant};
 
 use hashseq::value::{KIND_SEQ, Value, object_id};
 use hashseq::hashweb::HashWebClock;
-use hashseq::{Clock, HashWeb, Id};
+use hashseq::{Clock, HashWeb, Id, Op};
 use nool_typeset::process::{Page, program};
 use nool_typeset::{Block, Bytes, Drawn, Mistake, Screen, What};
 use serde_json::{Value as Json, json};
@@ -487,7 +487,8 @@ fn meant(all: impl IntoIterator<Item = Id>, said: &str, what: &str) -> HubResult
     match (like.next(), like.next()) {
         (Some(id), None) => Ok(id),
         (Some(_), Some(_)) => Err(HubError::invalid(format!("more than one {what} begins with {said:?}: give more of the id"))),
-        _ => Err(HubError::not_found(format!("there is no {what} {said:?} here now"))),
+        _ if said.chars().all(|c| c.is_ascii_hexdigit()) => Err(HubError::not_found(format!("there is no {what} {said:?} here now"))),
+        _ => Err(HubError::invalid(format!("a {what} is named by its id, eight letters and digits, not {said:?}"))),
     }
 }
 
@@ -718,6 +719,9 @@ impl<'a> Call<'a> {
     /// The page it names, or the one its cursor is on.
     fn page(&self) -> HubResult<Id> {
         let Some(said) = self.args["page"].as_str() else {
+            if self.args["cursor"].is_null() {
+                return Err(HubError::invalid("`page` is missing; list_pages tells their ids"));
+            }
             let cursor = self.text("cursor")?;
             return self.shared.with_space(self.space()?, |sp| Ok(sp.reads.get(cursor)?.page));
         };
@@ -1146,6 +1150,9 @@ impl<'a> Call<'a> {
     fn rename_page(&self) -> HubResult<Content> {
         let page = self.page()?;
         let title = clean(self.text("title")?).replace('\n', " ");
+        if title.trim().is_empty() {
+            return Err(HubError::invalid("a page needs a name"));
+        }
         let rename = |sp: &mut SpaceState| {
             sp.undo.begin(Scope::Agent(self.n, page), Kind::Other);
             kb_edit::set_title(sp, &page, &title, Some(&self.actor()))
@@ -1163,6 +1170,9 @@ impl<'a> Call<'a> {
 
     fn delete_page(&self) -> HubResult<Content> {
         let page = self.page()?;
+        if self.web(|web| Ok(kb::page_kind(web, &page).as_deref() == Some(kb::FORMATTING)))? {
+            return Err(HubError::invalid("every page of the space takes its looks from this one: only people can delete it"));
+        }
         self.is_at(page, None)?;
         let on_it = self.author(|sp| {
             let on_it = kb::tree_walk(&sp.web).iter().filter(|n| n.parent == Some(page)).count();
@@ -1362,8 +1372,9 @@ fn page_news(sp: &SpaceState, page: &TreeNode, changed: &HashSet<Id>, was: &Hash
         }
         let had = was.obj(id).and_then(|tips| version::text_at(&sp.web, id, tips));
         if had.as_ref() == Some(text) {
-            // A comment on it is told below.
-            if !now.threads.iter().any(|t| t.block == Some(*id) && changed.contains(&object_id(KIND_SEQ, &t.tag))) {
+            // (A comment on it, told below or only begun, is but a mark.)
+            let placed = was.obj(id).and_then(|tips| sp.web.delta_of(id, tips)).is_some_and(|(.., new)| new.iter().any(|n| matches!(n.op, Op::Place { .. })));
+            if placed {
                 writeln!(out, "  moved block {}{}", short(id), by(id)).ok();
             }
             continue;

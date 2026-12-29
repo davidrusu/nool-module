@@ -609,6 +609,25 @@ fn a_split_at_the_end_leaves_what_is_still_being_written() {
 }
 
 /// What somebody else has undone already is not undone, and nothing else instead.
+/// An agent works in the same hub: what it moves is not what the person has typed.
+#[test]
+fn a_sentence_goes_on_where_an_agent_split_it() {
+    let mut sp = space::in_memory();
+    let (page, a) = new_page(&mut sp, "One. It has two.");
+    let base = shows(&mut sp, &a);
+    // "It |has": some of it before the split is known, some after.
+    let before = typed(&mut sp, &page, &a, base, 8, "one ");
+    sp.undo.begin(Scope::Agent(7, page), Kind::Other);
+    let b = split_block(&mut sp, &page, &a, Some(base), 5, Id([9; 32])).unwrap().new;
+    sp.drain_deltas(MAX);
+    let left = shows(&mut sp, &a);
+    let left = typed(&mut sp, &page, &a, left, 5, "more");
+    assert_eq!(at(&mut sp, &page, &a, before, 12), Some((b, 11)));
+    // Asked again from where those last letters were, which have gone along by then.
+    assert_eq!(at(&mut sp, &page, &a, left, 9), Some((b, 11)));
+    assert_eq!(leaves(&sp, &page), vec![(a, "One. ".into()), (b, "It one morehas two.".into())]);
+}
+
 #[test]
 fn an_undo_of_what_is_no_more_takes_nothing_else() {
     let (mut ann, mut bob, page, block) = two("");

@@ -312,7 +312,16 @@ impl Undo {
 
     /// What was written in `obj` here, and can be undone.
     pub(crate) fn wrote(&self, obj: &Id) -> HashSet<Id> {
-        self.done.iter().flat_map(|s| &s.writes.inserted).filter(|(o, _)| o == obj).flat_map(|(_, ids)| ids).map(|id| self.now(*id)).collect()
+        self.wrote_by(obj, |_| true)
+    }
+
+    /// The same without what agents wrote.
+    pub(crate) fn typed(&self, obj: &Id) -> HashSet<Id> {
+        self.wrote_by(obj, |s| !matches!(s, Scope::Agent(..)))
+    }
+
+    fn wrote_by(&self, obj: &Id, who: impl Fn(&Scope) -> bool) -> HashSet<Id> {
+        self.done.iter().filter(|s| who(&s.scope)).flat_map(|s| &s.writes.inserted).filter(|(o, _)| o == obj).flat_map(|(_, ids)| ids).map(|id| self.now(*id)).collect()
     }
 
     /// Those of them that are this hub's own words, and not text that it only moved or put back.

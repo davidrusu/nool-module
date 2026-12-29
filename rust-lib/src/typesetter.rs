@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::ops::Range;
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard, Weak};
 use std::time::Duration;
 
 use hashseq::Id;
@@ -94,7 +94,11 @@ impl Typesetter {
             Some(i) => pages.remove(i),
             None => {
                 let set = Page::new(program("nool-typeset"));
-                AtHand { page, side, card, line: set.line(), set: Arc::new(Mutex::new(set)) }
+                let line = set.line();
+                let set = Arc::new(Mutex::new(set));
+                let held = Arc::downgrade(&set);
+                set.lock().expect("just made").when_ended(move || freshen(&held));
+                AtHand { page, side, card, line, set }
             }
         };
         if it.card && !card {
@@ -157,6 +161,21 @@ impl Typesetter {
     }
 }
 
+/// Unless it is no longer at hand. In between, it can be asked.
+fn freshen(page: &Weak<Mutex<Page>>) {
+    // It has closed its door, and is about to be gone.
+    std::thread::sleep(Duration::from_millis(100));
+    let mut at = None;
+    while let Some(page) = page.upgrade() {
+        at = page.lock().unwrap_or_else(|p| p.into_inner()).freshen(at);
+        drop(page);
+        if at.is_none() {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
 /// Lengths go in hundredths of a point.
 pub(crate) fn hundredths(points: f64) -> i32 {
     (points * 100.0).round() as i32
@@ -204,6 +223,7 @@ pub(crate) fn map(text: (&str, &[Range<usize>]), map: &Map, files: &BTreeMap<Str
         y: hundredths(g.y),
         width: hundredths(g.width),
         height: hundredths(g.height),
+        says: (!g.says.is_empty()).then(|| g.says.clone()),
     });
     let links = map.links.iter().filter_map(|l| Some(t::KbLink {
         to: match l.to.strip_prefix("file:") {

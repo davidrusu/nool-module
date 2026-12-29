@@ -54,6 +54,30 @@ fn what_never_ends_is_ended() {
     println!("{:?}", t.elapsed());
 }
 
+/// After one that had to be ended all is worked out again before anybody asks.
+#[test]
+fn the_next_process_knows_what_the_last_did() {
+    let mut page = Asked::new();
+    let (tell, told) = std::sync::mpsc::channel();
+    page.0.when_ended(move || tell.send(()).unwrap_or_default());
+    let slow = "#let k = { let k = 0; for i in range(1500) { for j in range(1500) { k += 1 } }; k }";
+    let endless = "#for i in range(4000) { for j in range(4000) { for k in range(4000) { let x = i + j + k } } }";
+    let limit = Duration::from_secs(2);
+    let took = page.set(&[slow, endless, "#k"], limit)[0].took;
+    told.recv_timeout(Duration::from_secs(10)).expect("it ends");
+    std::thread::sleep(Duration::from_millis(100));
+    let mut at = page.0.freshen(None);
+    assert!(at.is_some(), "it is not done at once");
+    while at.is_some() {
+        at = page.0.freshen(at);
+    }
+    let first = page.0.id();
+    let t = Instant::now();
+    let d = page.set(&[slow, endless, "#k and on"], limit);
+    assert!(t.elapsed() < took / 2 && page.0.id() == first && d[2].picture.is_some(), "{:?} of {took:?}", t.elapsed());
+    assert!(page.0.freshen(None).is_none(), "it is there");
+}
+
 #[test]
 fn too_much_memory_is_not_had() {
     let mut page = Asked::new();

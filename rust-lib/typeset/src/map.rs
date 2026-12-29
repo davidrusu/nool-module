@@ -35,6 +35,9 @@ pub struct Thing {
     pub y: f64,
     pub width: f64,
     pub height: f64,
+    /// What it says, a line for each on the page, with tabs between what stands apart: to be copied.
+    /// Of a thing in pieces the first has all of it.
+    pub says: String,
 }
 
 /// What goes to an address when it is clicked.
@@ -51,6 +54,8 @@ pub struct Link {
 
 /// Between the parts of a formula there is less room than this, and more between two lines, in points.
 const NEAR: f64 = 2.0;
+/// The most a thing says, in bytes.
+const SAYS: usize = 50_000;
 
 /// What of a source a span is.
 enum Of {
@@ -77,6 +82,47 @@ struct Reader<'a> {
     alone: Option<Range<usize>>,
     /// Where references are drawn, a piece for each line that one goes over.
     refs: Vec<(Destination, Point, Size)>,
+    /// What is drawn, piece by piece.
+    said: Vec<Said>,
+}
+
+/// Letters: where they begin and end, and how large they are.
+struct Said {
+    /// Nothing, if it is of other blocks.
+    of: Option<Range<usize>>,
+    at: Point,
+    to: Abs,
+    size: Abs,
+    text: String,
+}
+
+/// All of it together, as one reads it.
+fn says(mut said: Vec<&Said>) -> String {
+    said.sort_by(|a, b| a.at.y.to_pt().total_cmp(&b.at.y.to_pt()));
+    let (mut lines, mut out) = (Vec::<Vec<&Said>>::new(), String::new());
+    for s in said {
+        match lines.last_mut() {
+            Some(line) if (s.at.y - line[0].at.y).to_pt() < NEAR => line.push(s),
+            _ => lines.push(vec![s]),
+        }
+    }
+    for line in &mut lines {
+        line.sort_by(|a, b| a.at.x.to_pt().total_cmp(&b.at.x.to_pt()));
+        let mut end = None;
+        for s in line {
+            let gap = end.map_or(0.0, |to: Abs| (s.at.x - to) / s.size);
+            out.push_str(if gap > 0.6 { "\t" } else if gap > 0.12 { " " } else { "" });
+            out.push_str(&s.text);
+            end = Some(s.to);
+        }
+        out.truncate(out.trim_end().len());
+        out.push('\n');
+        if out.len() > SAYS {
+            break;
+        }
+    }
+    out.truncate(out.trim_end().len());
+    out
 }
 
 /// Of a block's items, placed from its top left. `down`: how far down the page a place in it is.
@@ -85,7 +131,7 @@ pub(crate) fn read(source: &Source, items: &[(Point, FrameItem)], down: &dyn Fn(
         let (before, after) = (&source.text()[..r.start], &source.text()[r.end..]);
         before.trim_end_matches(' ').chars().next_back().is_none_or(|c| c == '\n') && after.trim_start_matches(' ').chars().next().is_none_or(|c| c == '\n')
     });
-    let mut reader = Reader { alone, source, down, map: Map::default(), last: None, bare: Vec::new(), cut: false, others: None, refs: Vec::new() };
+    let mut reader = Reader { alone, source, down, map: Map::default(), last: None, bare: Vec::new(), cut: false, others: None, refs: Vec::new(), said: Vec::new() };
     items.iter().for_each(|(at, item)| reader.item(*at, item));
     reader.references();
     // An item with nothing in it yet is but its bullet: the caret goes after that.
@@ -101,11 +147,19 @@ pub(crate) fn read(source: &Source, items: &[(Point, FrameItem)], down: &dyn Fn(
         let Some((_, end)) = ends.find(|(text, _)| empty(text)) else { break };
         reader.map.lines.push(Line { top: (at.y - *size * 0.8).to_pt(), height: size.to_pt(), stops: vec![((at.x + *size * 0.5).to_pt(), end)] });
     }
-    let mut map = reader.map;
+    let (mut map, said) = (reader.map, reader.said);
     // That is the one piece of code here that can have asked for it. Behind what is told apart in it.
     if let (Some(r), Some(at)) = (reader.others, only_code(source)) {
         let size = r.size();
-        map.things.push(Thing { at, x: r.min.x.to_pt(), y: r.min.y.to_pt(), width: size.x.to_pt(), height: size.y.to_pt() });
+        map.things.push(Thing { at, x: r.min.x.to_pt(), y: r.min.y.to_pt(), width: size.x.to_pt(), height: size.y.to_pt(), says: String::new() });
+    }
+    let only = only_code(source);
+    let mut told = Vec::new();
+    for t in &mut map.things {
+        if !told.contains(&t.at) {
+            told.push(t.at.clone());
+            t.says = says(said.iter().filter(|s| s.of.as_ref().or(only.as_ref()).is_some_and(|of| t.at.start <= of.start && of.end <= t.at.end)).collect());
+        }
     }
     map.lines.sort_by(|a, b| a.top.total_cmp(&b.top));
     map
@@ -226,9 +280,13 @@ impl Reader<'_> {
             let (from, wide) = (x, g.x_advance.at(text.size));
             x += wide;
             if self.other(g.span.0, Point::new(from, top), Point::new(x, top + text.size)) {
+                self.say(None, Point::new(from, at.y), x, text.size, &text.text[g.range()]);
                 continue;
             }
             if g.span.0.is_detached() {
+                if self.alone.is_some() {
+                    self.say(self.alone.clone(), Point::new(from, at.y), x, text.size, &text.text[g.range()]);
+                }
                 self.bare(Point::new(x, at.y), text.size);
                 continue;
             }
@@ -243,6 +301,8 @@ impl Reader<'_> {
                 let start = match &of { Of::Letters(r) | Of::Code(r) => r.start };
                 self.last = Some((g.span.0, of, start));
             }
+            let Some((_, Of::Letters(of) | Of::Code(of), _)) = &self.last else { continue };
+            self.say(Some(of.clone()), Point::new(from, at.y), x, text.size, &text.text[g.range()]);
             let Some((_, of, read)) = &mut self.last else { continue };
             let letters = match of {
                 Of::Letters(letters) => letters.clone(),
@@ -279,6 +339,16 @@ impl Reader<'_> {
             }
             stops.push((x, start + written));
             self.stops(top, text.size, at.y, &stops);
+        }
+    }
+
+    fn say(&mut self, of: Option<Range<usize>>, at: Point, to: Abs, size: Abs, letters: &str) {
+        match self.said.last_mut() {
+            Some(s) if s.of == of && s.at.y == at.y && (at.x - s.to).to_pt().abs() < 0.01 => {
+                s.text.push_str(letters);
+                s.to = to;
+            }
+            _ => self.said.push(Said { of, at, to, size, text: letters.into() }),
         }
     }
 
@@ -372,7 +442,7 @@ impl Reader<'_> {
             (t.x, t.y) = (t.x.min(x), t.y.min(y));
             (t.width, t.height) = (right - t.x, down - t.y);
         } else {
-            self.map.things.push(Thing { at: of, x, y, width, height });
+            self.map.things.push(Thing { at: of, x, y, width, height, says: String::new() });
         }
     }
 

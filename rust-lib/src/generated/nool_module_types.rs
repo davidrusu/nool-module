@@ -3757,14 +3757,15 @@ static S__KbTableAddRowResponse_MapFailure: sdk__::schema::Node = sdk__::schema:
 pub struct KbThing {
     pub end: u32,
     pub height: i32,
+    pub says: ::core::option::Option<::std::string::String>,
     pub start: u32,
     pub width: i32,
     pub x: i32,
     pub y: i32,
 }
-impl sdk__::typed::Encode for KbThing { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_map_head(s__, 6usize); sdk__::cbor::write_text(s__, "x"); sdk__::cbor::write_int(s__, i64::from(*(&self.x))); sdk__::cbor::write_text(s__, "y"); sdk__::cbor::write_int(s__, i64::from(*(&self.y))); sdk__::cbor::write_text(s__, "end"); sdk__::cbor::write_uint(s__, u64::from(*(&self.end))); sdk__::cbor::write_text(s__, "start"); sdk__::cbor::write_uint(s__, u64::from(*(&self.start))); sdk__::cbor::write_text(s__, "width"); sdk__::cbor::write_int(s__, i64::from(*(&self.width))); sdk__::cbor::write_text(s__, "height"); sdk__::cbor::write_int(s__, i64::from(*(&self.height)));  } }
-impl sdk__::typed::FromValid for KbThing { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { end: <u32>::try_from((v__.get("end")?).as_u64()?).ok()?, height: <i32>::try_from((v__.get("height")?).as_i64()?).ok()?, start: <u32>::try_from((v__.get("start")?).as_u64()?).ok()?, width: <i32>::try_from((v__.get("width")?).as_i64()?).ok()?, x: <i32>::try_from((v__.get("x")?).as_i64()?).ok()?, y: <i32>::try_from((v__.get("y")?).as_i64()?).ok()?, }) } }
-impl sdk__::wipe::Wipe for KbThing { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.end); sdk__::wipe::Wipe::wipe(&mut self.height); sdk__::wipe::Wipe::wipe(&mut self.start); sdk__::wipe::Wipe::wipe(&mut self.width); sdk__::wipe::Wipe::wipe(&mut self.x); sdk__::wipe::Wipe::wipe(&mut self.y); } }
+impl sdk__::typed::Encode for KbThing { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_map_head(s__, 6usize + usize::from(self.says.is_some())); sdk__::cbor::write_text(s__, "x"); sdk__::cbor::write_int(s__, i64::from(*(&self.x))); sdk__::cbor::write_text(s__, "y"); sdk__::cbor::write_int(s__, i64::from(*(&self.y))); sdk__::cbor::write_text(s__, "end"); sdk__::cbor::write_uint(s__, u64::from(*(&self.end))); if let ::core::option::Option::Some(x1__) = &self.says { sdk__::cbor::write_text(s__, "says"); sdk__::cbor::write_text(s__, x1__); } sdk__::cbor::write_text(s__, "start"); sdk__::cbor::write_uint(s__, u64::from(*(&self.start))); sdk__::cbor::write_text(s__, "width"); sdk__::cbor::write_int(s__, i64::from(*(&self.width))); sdk__::cbor::write_text(s__, "height"); sdk__::cbor::write_int(s__, i64::from(*(&self.height)));  } }
+impl sdk__::typed::FromValid for KbThing { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { end: <u32>::try_from((v__.get("end")?).as_u64()?).ok()?, height: <i32>::try_from((v__.get("height")?).as_i64()?).ok()?, says: match v__.get("says") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(::std::string::String::from((x1__).as_str()?)), ::core::option::Option::None => ::core::option::Option::None }, start: <u32>::try_from((v__.get("start")?).as_u64()?).ok()?, width: <i32>::try_from((v__.get("width")?).as_i64()?).ok()?, x: <i32>::try_from((v__.get("x")?).as_i64()?).ok()?, y: <i32>::try_from((v__.get("y")?).as_i64()?).ok()?, }) } }
+impl sdk__::wipe::Wipe for KbThing { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.end); sdk__::wipe::Wipe::wipe(&mut self.height); if let ::core::option::Option::Some(x1__) = &mut self.says { sdk__::wipe::Wipe::wipe(x1__); } self.says = ::core::option::Option::None; sdk__::wipe::Wipe::wipe(&mut self.start); sdk__::wipe::Wipe::wipe(&mut self.width); sdk__::wipe::Wipe::wipe(&mut self.x); sdk__::wipe::Wipe::wipe(&mut self.y); } }
 impl sdk__::typed::Typed for KbThing { fn schema() -> &'static sdk__::schema::Node { &S__KbThing } }
 pub static S__KbThing: sdk__::schema::Node = sdk__::schema::Node::Map(&F__875);
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -6515,7 +6516,7 @@ static B__871: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sd
 static P__872: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__871);
 static F__873: [sdk__::schema::Field; 0] = [];
 static F__874: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__875: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "end", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "height", optional: false, node: &sdk__::schema::INT32 }, sdk__::schema::Field { name: "start", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "width", optional: false, node: &sdk__::schema::INT32 }, sdk__::schema::Field { name: "x", optional: false, node: &sdk__::schema::INT32 }, sdk__::schema::Field { name: "y", optional: false, node: &sdk__::schema::INT32 }];
+static F__875: [sdk__::schema::Field; 7] = [sdk__::schema::Field { name: "end", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "height", optional: false, node: &sdk__::schema::INT32 }, sdk__::schema::Field { name: "says", optional: true, node: &sdk__::schema::TSTR }, sdk__::schema::Field { name: "start", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "width", optional: false, node: &sdk__::schema::INT32 }, sdk__::schema::Field { name: "x", optional: false, node: &sdk__::schema::INT32 }, sdk__::schema::Field { name: "y", optional: false, node: &sdk__::schema::INT32 }];
 static N__876: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbFragment);
 static N__877: sdk__::schema::Node = sdk__::schema::Node::List(&S__KbMessage);
 static F__878: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "fragments", optional: false, node: &N__876 }, sdk__::schema::Field { name: "messages", optional: false, node: &N__877 }, sdk__::schema::Field { name: "resolved", optional: false, node: &sdk__::schema::BOOL }, sdk__::schema::Field { name: "tag", optional: false, node: &S__Id }, sdk__::schema::Field { name: "thread_obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "was_on", optional: true, node: &sdk__::schema::TSTR }];
@@ -7405,6 +7406,8 @@ pub struct logos_nool_Kb_table_add_row_response_AR_Map_t {
 pub struct logos_nool_Kb_thing_t {
     pub end: u32,
     pub height: i32,
+    pub has_says: bool,
+    pub says: *const ::std::ffi::c_char,
     pub start: u32,
     pub width: i32,
     pub x: i32,

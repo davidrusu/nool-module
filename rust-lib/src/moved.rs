@@ -178,7 +178,7 @@ pub(crate) fn follow(sp: &mut SpaceState, page: &Id, block: &Id, base: u64, care
     let shown = trail.shown.contains(block);
     let here = |id: &Id| sp.web.seq(block).is_some_and(|s| s.position_of(id).is_some());
     let place = |(b, e): &(Id, Id)| sp.web.seq(b).and_then(|s| s.position_of(e)).map(|i| (*b, i));
-    let mine = sp.undo.wrote(block);
+    let mine = sp.undo.typed(block);
     let mut late = HashSet::new();
     let mut to = None;
     for id in ids[..at].iter().rev() {
@@ -203,7 +203,7 @@ pub(crate) fn follow(sp: &mut SpaceState, page: &Id, block: &Id, base: u64, care
     let Some((into, mut i)) = to else { return Ok(None) };
     let (before, seen) = (&ids[..at], ids.iter().copied().collect::<HashSet<Id>>());
     // Past what went along when this was asked before, or was carried off with it.
-    let written = sp.undo.wrote(&into);
+    let written = sp.undo.typed(&into);
     let along: HashSet<Id> = trail.went.remove(block).unwrap_or_default().into_iter().filter(|(old, _)| !seen.contains(old))
         .flat_map(|(old, w)| w.into_iter().map(move |w| (old, w)))
         .filter(|(old, (b, new))| *b == into && (written.contains(new) || mine.contains(old))).map(|(_, w)| w.1).collect();

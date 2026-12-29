@@ -23,8 +23,10 @@ use crate::{Block, Drawn, Failed, Files, Key, Look, Mistake, Picture, Screen, Se
 
 /// It ended for the memory it was about to take (`main.rs`).
 pub const TOO_MUCH: i32 = 3;
-/// Not asked for so long, with something still at work that nobody waits for, it ends.
-const LEFT: Duration = Duration::from_secs(3);
+/// It ended for something still at work that nobody waits for.
+const LEFT_OVER: i32 = 4;
+/// Not asked for so long it ends for that.
+const LEFT: Duration = Duration::from_secs(1);
 /// And so with this many at once.
 const AT_WORK: usize = 6;
 /// Not asked for so long it ends anyway.
@@ -37,7 +39,7 @@ enum Ask {
     Look(usize, String, usize, What),
 }
 
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 struct Whole {
     screen: Screen,
     formatting: String,
@@ -89,6 +91,7 @@ pub fn serve() -> ! {
         let it = match asked.recv_timeout(if left { LEFT } else { IDLE }) {
             Ok(it) if bench::working() < AT_WORK => it,
             Err(RecvTimeoutError::Timeout) if left && bench::working() == 0 => continue,
+            Err(RecvTimeoutError::Timeout) if left => std::process::exit(LEFT_OVER),
             _ => std::process::exit(0),
         };
         setter.failed = it.failed;
@@ -129,6 +132,11 @@ pub struct Page {
     /// What the last process that broke down was at. The next may do better, with nothing left
     /// over from before; a second time it is to blame.
     broke: Option<u128>,
+    /// What was asked last, and the how manieth that was.
+    last: Option<Whole>,
+    asked: usize,
+    /// Told when a process has ended.
+    ended: Option<Arc<dyn Fn() + Send + Sync>>,
 }
 
 /// Looks things up on a page while it is set.
@@ -174,7 +182,7 @@ struct Process {
 impl Page {
     /// `program` is one that calls `serve`.
     pub fn new(program: PathBuf) -> Self {
-        Page { program, files: Files::new(), process: None, line: Line::default(), failed: Failed::new(), broke: None }
+        Page { program, files: Files::new(), process: None, line: Line::default(), failed: Failed::new(), broke: None, last: None, asked: 0, ended: None }
     }
 
     /// The number of its process.
@@ -182,9 +190,34 @@ impl Page {
         self.process.as_ref().map(|p| p.child.id())
     }
 
+    /// Whoever holds it `freshen`s it when it is told that a process has ended.
+    pub fn when_ended(&mut self, f: impl Fn() + Send + Sync + 'static) {
+        self.ended = Some(Arc::new(f));
+    }
+
+    /// Of a process that ended for what was left at work, all that it knew is worked out again,
+    /// for the next change to be quick. To be asked until it is done, or nothing: `at` is what it
+    /// answered before, and with anything else asked meanwhile there is no need.
+    pub fn freshen(&mut self, at: Option<usize>) -> Option<usize> {
+        match at {
+            Some(at) if at != self.asked => return None,
+            Some(_) => {}
+            None => {
+                let process = self.process.as_mut()?;
+                if process.child.try_wait().ok()??.code() != Some(LEFT_OVER) {
+                    return None;
+                }
+                self.process = None;
+            }
+        }
+        let ask = Whole { soon: Duration::from_millis(50), ..self.last.clone()? };
+        self.put(ask).0.iter().any(|d| d.waits).then_some(self.asked)
+    }
+
     /// As `Setter::set`.
     pub fn set(&mut self, screen: &Screen, formatting: &str, blocks: &[Block], open: &HashMap<usize, HashSet<String>>, soon: Duration) -> Set {
-        let mut ask = Whole {
+        self.asked += 1;
+        let ask = Whole {
             screen: screen.clone(),
             formatting: formatting.into(),
             blocks: blocks.iter().map(|b| (b.text.into(), b.limit, b.written.map(Into::into), b.width)).collect(),
@@ -194,10 +227,16 @@ impl Page {
             files: self.files.iter().map(|f| (f.0.clone(), name(f).1)).collect(),
             new: Vec::new(),
         };
-        let cannot = |why: String| (vec![Drawn::default(); blocks.len()], vec![Mistake { at: 0..0, what: format!("Typst cannot be run: {why}"), hints: Vec::new(), mended: false }], None, String::new());
+        self.last = Some(ask.clone());
+        self.put(ask)
+    }
+
+    fn put(&mut self, mut ask: Whole) -> Set {
+        let blocks = ask.blocks.len();
+        let cannot = |why: String| (vec![Drawn::default(); blocks], vec![Mistake { at: 0..0, what: format!("Typst cannot be run: {why}"), hints: Vec::new(), mended: false }], None, String::new());
         // Twice for one to blame, and once after a process that had ended.
         for _ in 0..3 {
-            let mut process = match self.process.take().map_or_else(|| Process::start(&self.program, &self.line), Ok) {
+            let mut process = match self.process.take().map_or_else(|| Process::start(&self.program, &self.line, self.ended.clone()), Ok) {
                 Ok(process) => process,
                 Err(e) => return cannot(e.to_string()),
             };
@@ -215,7 +254,7 @@ impl Page {
             }
             let at = process.at;
             let what = match process.end() {
-                Some(0) => continue,
+                Some(0 | LEFT_OVER) => continue,
                 Some(TOO_MUCH) => "takes too much memory",
                 _ => "Typst broke down on this",
             };
@@ -224,7 +263,7 @@ impl Page {
                 self.failed.insert(at, (what.into(), Duration::ZERO));
             }
         }
-        (vec![Drawn { waits: true, ..Drawn::default() }; blocks.len()], Vec::new(), None, String::new())
+        (vec![Drawn { waits: true, ..Drawn::default() }; blocks], Vec::new(), None, String::new())
     }
 
     /// To look things up on it, also while it is set.
@@ -234,7 +273,7 @@ impl Page {
 }
 
 impl Process {
-    fn start(program: &Path, line: &Line) -> std::io::Result<Self> {
+    fn start(program: &Path, line: &Line, ended: Option<Arc<dyn Fn() + Send + Sync>>) -> std::io::Result<Self> {
         // A socket, not pipes: writing to a pipe nobody reads would end the process we are in.
         let (ours, theirs) = UnixStream::pair()?;
         quiet(&ours)?;
@@ -252,6 +291,10 @@ impl Process {
                     Say::Look(look) => tell.send(look).ok(),
                     it => say.send(it).ok(),
                 };
+            }
+            drop((say, tell));
+            if let Some(ended) = ended {
+                ended();
             }
         })?;
         *line.0.lock().unwrap_or_else(|p| p.into_inner()) = Some((asks.clone(), looks));

@@ -1741,10 +1741,11 @@ unsafe fn c_in_logos_nool_Kb_thing_t(f__: &mut sdk__::convert::InFrame, mut inc_
     loop { match f__.pc {
         0 => { f__.entries.push((sdk__::cbor::Value::text("end"), sdk__::cbor::Value::Uint(u64::from(s__.end)))); f__.pc = 1; }
         1 => { f__.entries.push((sdk__::cbor::Value::text("height"), sdk__::convert::in_signed(i64::from(s__.height)))); f__.pc = 2; }
-        2 => { f__.entries.push((sdk__::cbor::Value::text("start"), sdk__::cbor::Value::Uint(u64::from(s__.start)))); f__.pc = 3; }
-        3 => { f__.entries.push((sdk__::cbor::Value::text("width"), sdk__::convert::in_signed(i64::from(s__.width)))); f__.pc = 4; }
-        4 => { f__.entries.push((sdk__::cbor::Value::text("x"), sdk__::convert::in_signed(i64::from(s__.x)))); f__.pc = 5; }
-        5 => { f__.entries.push((sdk__::cbor::Value::text("y"), sdk__::convert::in_signed(i64::from(s__.y)))); f__.pc = 6; }
+        2 => { if !s__.has_says { f__.pc = 3; continue; } f__.entries.push((sdk__::cbor::Value::text("says"), unsafe { sdk__::arena::in_text(s__.says)? })); f__.pc = 3; }
+        3 => { f__.entries.push((sdk__::cbor::Value::text("start"), sdk__::cbor::Value::Uint(u64::from(s__.start)))); f__.pc = 4; }
+        4 => { f__.entries.push((sdk__::cbor::Value::text("width"), sdk__::convert::in_signed(i64::from(s__.width)))); f__.pc = 5; }
+        5 => { f__.entries.push((sdk__::cbor::Value::text("x"), sdk__::convert::in_signed(i64::from(s__.x)))); f__.pc = 6; }
+        6 => { f__.entries.push((sdk__::cbor::Value::text("y"), sdk__::convert::in_signed(i64::from(s__.y)))); f__.pc = 7; }
         _ => return ::core::result::Result::Ok(sdk__::convert::InAction::Done(sdk__::cbor::Value::Map(::core::mem::take(&mut f__.entries)))),
     } }
 }
@@ -1756,10 +1757,11 @@ unsafe fn c_out_logos_nool_Kb_thing_t<'v>(a__: &mut sdk__::arena::CallArena, f__
     loop { match f__.pc {
         0 => { let fv__ = f__.v.get("end").ok_or_else(|| ::std::string::String::from("missing field"))?; d__.end = sdk__::convert::out_u32(fv__)?; f__.pc = 1; }
         1 => { let fv__ = f__.v.get("height").ok_or_else(|| ::std::string::String::from("missing field"))?; d__.height = sdk__::convert::out_i32(fv__)?; f__.pc = 2; }
-        2 => { let fv__ = f__.v.get("start").ok_or_else(|| ::std::string::String::from("missing field"))?; d__.start = sdk__::convert::out_u32(fv__)?; f__.pc = 3; }
-        3 => { let fv__ = f__.v.get("width").ok_or_else(|| ::std::string::String::from("missing field"))?; d__.width = sdk__::convert::out_i32(fv__)?; f__.pc = 4; }
-        4 => { let fv__ = f__.v.get("x").ok_or_else(|| ::std::string::String::from("missing field"))?; d__.x = sdk__::convert::out_i32(fv__)?; f__.pc = 5; }
-        5 => { let fv__ = f__.v.get("y").ok_or_else(|| ::std::string::String::from("missing field"))?; d__.y = sdk__::convert::out_i32(fv__)?; f__.pc = 6; }
+        2 => { let ::core::option::Option::Some(fv__) = f__.v.get("says") else { d__.has_says = false; f__.pc = 3; continue; }; d__.has_says = true; d__.says = sdk__::convert::out_text(a__, fv__)?; f__.pc = 3; }
+        3 => { let fv__ = f__.v.get("start").ok_or_else(|| ::std::string::String::from("missing field"))?; d__.start = sdk__::convert::out_u32(fv__)?; f__.pc = 4; }
+        4 => { let fv__ = f__.v.get("width").ok_or_else(|| ::std::string::String::from("missing field"))?; d__.width = sdk__::convert::out_i32(fv__)?; f__.pc = 5; }
+        5 => { let fv__ = f__.v.get("x").ok_or_else(|| ::std::string::String::from("missing field"))?; d__.x = sdk__::convert::out_i32(fv__)?; f__.pc = 6; }
+        6 => { let fv__ = f__.v.get("y").ok_or_else(|| ::std::string::String::from("missing field"))?; d__.y = sdk__::convert::out_i32(fv__)?; f__.pc = 7; }
         _ => return ::core::result::Result::Ok(::core::option::Option::None),
     } }
 }

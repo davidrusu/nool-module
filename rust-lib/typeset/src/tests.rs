@@ -770,6 +770,17 @@ fn chosen_colors_turn_with_the_page() {
 
 /// Before and behind a reference there is a place for the caret, also when there is nothing else.
 #[test]
+fn what_code_makes_can_be_copied_as_it_reads() {
+    let says = |text: &str| {
+        let drawn = set("#let t(..a) = table(columns: 2, ..a)", &["#let x = 4", text]).0;
+        drawn[1].picture.as_ref().unwrap().map.things.iter().map(|t| t.says.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(says("So #(x * 2) of #x."), ["8", "4"]);
+    assert_eq!(says("#table(columns: 2, [Name], [Sum], [Ada Bell], [#(x + 1)])"), ["Name\tSum\nAda Bell\t5", "5"]);
+    assert_eq!(says("#t([a], [b], ..range(4).map(str))"), ["a\tb\n0\t1\n2\t3"]);
+}
+
+#[test]
 fn a_reference_can_be_written_behind() {
     let setup = "#set heading(numbering: \"1.\")\n#set math.equation(numbering: \"(1)\")";
     let long = format!("{}@one", "word ".repeat(14));

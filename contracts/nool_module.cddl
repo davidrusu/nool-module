@@ -881,7 +881,8 @@ nool.kb_thread = {
 ; and the text that is; its `links` go to an address, a page's as `nool:<id>`, or a place in the document, `y:` and how many points down it is,
 ; or say what picture of the page is there, `picture:<artifact>`. All are placed from the block's top left; offsets are UTF-16.
 nool.kb_line = { top: int32, height: int32, x: [* int32], at: [* uint32] }
-nool.kb_thing = { start: uint32, end: uint32, x: int32, y: int32, width: int32, height: int32 }
+; `says`: what is to be read there, for it to be copied.
+nool.kb_thing = { start: uint32, end: uint32, x: int32, y: int32, width: int32, height: int32, ? says: tstr }
 nool.kb_link = { to: tstr, x: int32, y: int32, width: int32, height: int32 }
 nool.kb_picture = {
   name: tstr,
