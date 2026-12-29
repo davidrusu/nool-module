@@ -829,7 +829,7 @@ impl<'a> Call<'a> {
         let (names, here, open) = {
             let st = self.shared.lock();
             let may = |name: &str, sp: &SpaceState| self.shared.agents.may(name).min(if sp.access.may_edit() { May::Edit } else { May::Read });
-            let mut names: Vec<_> = st.spaces.iter().map(|(name, sp)| (name.clone(), may(name, sp))).filter(|n| n.1 > May::Nothing).collect();
+            let mut names: Vec<_> = st.spaces.iter().map(|(name, sp)| (name.clone(), may(name, sp), sp.access.members().map(|m| m.len()))).filter(|n| n.1 > May::Nothing).collect();
             names.sort();
             let here: HashMap<_, Vec<_>> = st.presence.iter().map(|(space, room)| (space.clone(), room.here().cloned().collect())).collect();
             (names, here, st.spaces.len())
@@ -838,13 +838,20 @@ impl<'a> Call<'a> {
             return Ok(say(if open == 0 { "No space is open in Nool. Ask your user to open one." } else { "Your user has not let agents into the space that is open. They can in Nool, under ⋯, agents." }));
         }
         let mut out = String::new();
-        for (name, may) in names {
+        for (name, may, members) in names {
             let may = match may {
                 May::Edit => "read and write in it",
                 May::Comment => "read it and comment, and not change it",
                 _ => "only read it",
             };
             writeln!(out, "{name}: you may {may}").ok();
+            // So that it can tell what is not to be written there.
+            match members {
+                None => writeln!(out, "  anyone with its link can read and write there"),
+                Some(1) => writeln!(out, "  only your user can open it: nobody else is on its list"),
+                Some(n) => writeln!(out, "  only the {n} people on its list can open it"),
+            }
+            .ok();
             let length = out.len();
             self.tell_people(&name, None, here.get(&name).map_or(&[], Vec::as_slice), &mut out)?;
             if out.len() == length {

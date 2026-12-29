@@ -2,7 +2,7 @@
   {
     "name": "list_spaces",
     "title": "Open spaces",
-    "description": "The spaces open to you in Nool, whether you may write there, and who is there now and on which page. Start here.",
+    "description": "The spaces open to you in Nool, who can read them, whether you may write there, and who is there now and on which page. Start here.",
     "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
     "annotations": { "readOnlyHint": true }
   },
