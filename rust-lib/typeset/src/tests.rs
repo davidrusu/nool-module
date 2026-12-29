@@ -813,6 +813,9 @@ fn a_reference_can_be_written_behind() {
 fn an_empty_row_is_as_high_as_any() {
     let tall = |cells: &str| set("", &[&format!("#table(columns: 2, [a], [b], {cells})")]).0[0].picture.as_ref().unwrap().height;
     assert!((tall("[], []") as i64 - tall("[a], [a]") as i64).abs() < 3, "{} {}", tall("[], []"), tall("[a], [a]"));
+    // And a column of them is there to be seen.
+    let wide = |cells: &str| set("", &[&format!("#table(columns: 2, {cells})")]).0[0].picture.as_ref().unwrap().width as i64;
+    assert!((wide("[a], []") - wide("[a], [m]")).abs() < 12, "{} {}", wide("[a], []"), wide("[a], [m]"));
 }
 
 /// A drawing that is scaled or turned takes the room it is seen in, and none that it had before.
