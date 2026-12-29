@@ -72,7 +72,8 @@ fn table_row(line: &str) -> Option<Vec<String>> {
     }
     let inner = t.strip_prefix('|')?;
     let inner = inner.strip_suffix('|').unwrap_or(inner);
-    Some(inner.split('|').map(|c| parse_inline(&known_only(c.trim(), |_| false), &mut Vec::new()).0).collect())
+    let inner = inner.replace("\\|", "\u{e012}");
+    Some(inner.split('|').map(|c| parse_inline(&known_only(c.trim(), |_| false), &mut Vec::new()).0.replace('\u{e012}', "|")).collect())
 }
 
 fn is_table_rule(cells: &[String]) -> bool {
@@ -102,7 +103,9 @@ fn parse_inline(input: &str, pages: &mut Vec<Id>) -> (String, Vec<Mark>) {
         if let Some((inner, used, kind)) = delimited(rest, prev) {
             let n = inner.chars().count();
             out.push_str(inner);
-            marks.push(Mark { start: n_out, end: n_out + n, kind });
+            for kind in if kind == BOTH { vec!["bold", "italic"] } else { vec![kind] } {
+                marks.push(Mark { start: n_out, end: n_out + n, kind });
+            }
             n_out += n;
             prev = rest[..used].chars().next_back();
             i += used;
@@ -141,9 +144,12 @@ fn parse_inline(input: &str, pages: &mut Vec<Id>) -> (String, Vec<Mark>) {
     (out, marks)
 }
 
+/// Bold and italic.
+const BOTH: &str = "both";
+
 /// A delimited span at the start of `rest`: (inner, bytes used, mark kind).
 fn delimited(rest: &str, prev: Option<char>) -> Option<(&str, usize, &'static str)> {
-    const DELIMS: [(&str, &str); 5] = [("**", "bold"), ("`", "code"), ("$", "math"), ("*", "italic"), ("_", "italic")];
+    const DELIMS: [(&str, &str); 6] = [("***", BOTH), ("**", "bold"), ("`", "code"), ("$", "math"), ("*", "italic"), ("_", "italic")];
     let (delim, kind) = DELIMS.iter().copied().find(|(d, _)| rest.starts_with(d))?;
     let body = &rest[delim.len()..];
     let first = body.chars().next()?;
@@ -154,7 +160,7 @@ fn delimited(rest: &str, prev: Option<char>) -> Option<(&str, usize, &'static st
             return None;
         }
         // Intraword `_` / `*` is part of the word (snake_case, a*b).
-        if delim != "**" && delim != "$" && word(prev) {
+        if !delim.starts_with("**") && delim != "$" && word(prev) {
             return None;
         }
     }
@@ -172,7 +178,7 @@ fn delimited(rest: &str, prev: Option<char>) -> Option<(&str, usize, &'static st
             "code" => true,
             // pandoc: no space inside the closing $, and not "$10"-style money after it.
             "math" => !inner.ends_with(char::is_whitespace) && !after.is_some_and(|c| c.is_ascii_digit()),
-            "bold" => !inner.ends_with(char::is_whitespace),
+            "bold" | BOTH => !inner.ends_with(char::is_whitespace),
             _ => !inner.ends_with(char::is_whitespace) && !word(after),
         };
         if ok {
@@ -210,10 +216,11 @@ fn heading(line: &str) -> Option<(usize, &str)> {
     ((1..=6).contains(&n) && rest.starts_with(char::is_whitespace)).then(|| (n.min(3), rest.trim()))
 }
 
+/// Also as word processors copy one: a sign, or an `o` for one that is nested, and a tab.
 fn bullet(line: &str) -> Option<&str> {
     let mut cs = line.chars();
     let (Some(m), Some(sp)) = (cs.next(), cs.next()) else { return None };
-    (matches!(m, '-' | '*' | '+') && sp.is_whitespace()).then(|| line[1..].trim())
+    (matches!(m, '-' | '*' | '+' | '\u{2022}' | '\u{25cf}' | '\u{25aa}' | '\u{2023}' | '\u{b7}' | '\u{25e6}') && sp.is_whitespace() || line.starts_with("o\t")).then(|| line[m.len_utf8()..].trim())
 }
 
 fn numbered(line: &str) -> Option<&str> {
@@ -222,6 +229,15 @@ fn numbered(line: &str) -> Option<&str> {
     let mut cs = rest.chars();
     let (Some(d), Some(sp)) = (cs.next(), cs.next()) else { return None };
     ((1..=3).contains(&n) && matches!(d, '.' | ')') && sp.is_whitespace()).then(|| rest[1..].trim())
+}
+
+/// The lines of a paragraph. They are one line of text if they were only broken to a width, each
+/// where the next word had no more room; else a line stays one.
+fn joined(lines: &[&str]) -> String {
+    let n = |s: &str| s.chars().count();
+    let width = lines.iter().map(|l| n(l)).max().unwrap_or(0);
+    let broken = width >= 40 && lines.windows(2).all(|l| n(l[0]) + 1 + n(l[1].split(' ').next().unwrap_or_default()) > width);
+    lines.join(if broken { " " } else { "\n" })
 }
 
 /// A markdown document as kb blocks: fenced code, `$$` display math, headings (their "# "
@@ -236,7 +252,7 @@ pub(crate) fn parse(md: &str) -> Vec<Block> {
             return;
         }
         let mut pages = Vec::new();
-        let (text, marks) = parse_inline(&para.join(" "), &mut pages);
+        let (text, marks) = parse_inline(&joined(para), &mut pages);
         blocks.push(Block { text, marks, pages, ..Block::default() });
         para.clear();
     };
@@ -246,7 +262,8 @@ pub(crate) fn parse(md: &str) -> Vec<Block> {
     let mut li = 0;
     while li < lines.len() {
         let t = lines[li].trim();
-        let indent: usize = lines[li].chars().take_while(|c| c.is_whitespace()).map(|c| if c == '\t' { 4 } else { 1 }).sum();
+        let nested = usize::from(t.starts_with("o\t") || t.starts_with('\u{25e6}'));
+        let indent: usize = nested + lines[li].chars().take_while(|c| c.is_whitespace()).map(|c| if c == '\t' { 4 } else { 1 }).sum::<usize>();
         li += 1;
 
         let ticks = t.bytes().take_while(|b| *b == b'`').count();
@@ -340,14 +357,25 @@ pub(crate) fn parse(md: &str) -> Vec<Block> {
             continue;
         }
         let item = bullet(t).map(|r| ("bullet", r)).or_else(|| numbered(t).map(|r| ("number", r)));
-        let quote = || t.strip_prefix('>').map(|r| ("quote", r.trim()));
-        if let Some((list_kind, rest)) = item.or_else(quote) {
+        if t.starts_with('>') {
             flush(&mut para, &mut blocks);
-            within.retain(|i| *i < indent && list_kind != "quote");
-            let level = within.len().min(7);
-            if list_kind != "quote" {
-                within.push(indent);
+            within.clear();
+            let said = |l: &&str| l.trim().starts_with('>');
+            let bare = |l: &'_ str| -> usize { l.len() - l.trim_start_matches(|c: char| c == '>' || c.is_whitespace()).len() };
+            let all: Vec<&str> = std::iter::once(t).chain(lines[li..].iter().copied().take_while(said)).map(|l| l[bare(l)..].trim_end()).collect();
+            li += all.len() - 1;
+            for part in all.split(|l| l.is_empty()).filter(|p| !p.is_empty()) {
+                let mut pages = Vec::new();
+                let (text, marks) = parse_inline(&joined(part), &mut pages);
+                blocks.push(Block { text, marks, pages, list_kind: "quote", ..Block::default() });
             }
+            continue;
+        }
+        if let Some((list_kind, rest)) = item {
+            flush(&mut para, &mut blocks);
+            within.retain(|i| *i < indent);
+            let level = within.len().min(7);
+            within.push(indent);
             let mut pages = Vec::new();
             let (text, marks) = parse_inline(rest, &mut pages);
             blocks.push(Block { text, marks, pages, list_kind, level, ..Block::default() });
@@ -426,8 +454,20 @@ mod tests {
         assert_eq!(read("````md\n```rust\nx\n```\n````\nafter"), vec![("codeblock", s("```rust\nx\n```")), ("", s("after"))]);
         assert_eq!(read("```\na\n```b\n```"), vec![("codeblock", s("a\n```b"))]);
         assert_eq!(read("$$x$$ is the point"), vec![("eqblock", s("x")), ("", s("is the point"))]);
-        assert_eq!(read("$$\nx\n+ y $$ so\nit goes"), vec![("eqblock", s("x + y")), ("", s("so it goes"))]);
+        assert_eq!(read("$$\nx\n+ y $$ so\nit goes"), vec![("eqblock", s("x + y")), ("", s("so\nit goes"))]);
         assert_eq!(read("$$ is money\n\nand more"), vec![("", s("$$ is money")), ("", s("and more"))]);
+    }
+
+    #[test]
+    fn lines_that_are_not_broken_to_a_width_stay() {
+        let text = |md: &str| parse(md).into_iter().map(|b| b.text).collect::<Vec<_>>();
+        assert_eq!(text("Name: Jo\nRole: Lab manager\nRoom: 4"), ["Name: Jo\nRole: Lab manager\nRoom: 4"]);
+        let wrapped = "The samples were weighed twice every day, and once more\nbefore they went into the freezer, which is not what the\nbook says.";
+        assert_eq!(text(wrapped), [wrapped.replace('\n', " ")]);
+        assert_eq!(text("> one\n> two\n>\n> > three"), ["one\ntwo", "three"]);
+        assert_eq!(parse("\u{2022}\tone\no\ttwo\n\u{2022}\tthree").iter().map(|b| (b.level, b.text.as_str())).collect::<Vec<_>>(), [(0, "one"), (1, "two"), (0, "three")]);
+        assert_eq!(parse("| a \\| b | c |\n|---|---|")[0].table, [["a | b", "c"]]);
+        assert_eq!(inline("***it***").1.len(), 2);
     }
 
     #[test]
@@ -470,7 +510,7 @@ mod tests {
         assert_eq!(b.len(), 6);
         assert_eq!(b[0].text, "# Title it");
         assert_eq!(b[0].marks, vec![Mark { start: 8, end: 10, kind: "italic" }]);
-        assert_eq!(b[1].text, "para one still one");
+        assert_eq!(b[1].text, "para one\nstill one");
         assert_eq!((b[2].list_kind, b[2].text.as_str()), ("bullet", "a"));
         assert_eq!((b[3].list_kind, b[3].text.as_str()), ("number", "b"));
         assert_eq!((b[4].region, b[4].lang.as_str(), b[4].text.as_str()), ("codeblock", "rs", "fn x() {}"));

@@ -177,6 +177,9 @@ pub(crate) struct Undo {
     alias: HashMap<Id, Id>,
     /// Steps are being made that go together: whether there is one yet.
     group: Option<bool>,
+    /// The part of the block that was typed last, and whether what comes is somewhere else in it.
+    run: (usize, usize),
+    elsewhere: bool,
 }
 
 /// What was undone, for the view to go to.
@@ -193,6 +196,14 @@ impl Undo {
     pub(crate) fn begin(&mut self, scope: Scope, kind: Kind) {
         self.writes = Writes::default();
         self.open = Some((scope, kind, To::New));
+        self.elsewhere = false;
+    }
+
+    /// Of the typing just announced: `removed` letters at `pos` become `added`.
+    pub(crate) fn typing(&mut self, pos: usize, removed: usize, added: usize) {
+        let (from, to) = self.run;
+        self.elsewhere = pos > to || pos + removed < from;
+        self.run = (pos, pos + added);
     }
 
     pub(crate) fn group(&mut self, on: bool) {
@@ -258,7 +269,7 @@ impl Undo {
                 self.undone.retain(|s| s.scope != scope);
                 if let Some(any) = &mut self.group {
                     (step.joined, step.whole, *any) = (*any, true, true);
-                } else if let Some(last) = self.done.last_mut().filter(|l| goes_with(l, &step)) {
+                } else if let Some(last) = self.done.last_mut().filter(|l| !self.elsewhere && goes_with(l, &step)) {
                     last.at = step.at;
                     last.writes.join(step.writes);
                     return;
@@ -348,18 +359,21 @@ pub(crate) fn undo(sp: &mut SpaceState, scope: Scope, redo: bool, along: bool) -
 }
 
 /// Whether a page made in the step has been written in since: then it is not to be unmade, nor what
-/// came with it (what kind it is, the space's formatting).
+/// came with it (what kind it is, the space's formatting). Nor a board that something was put on since.
 fn lived_in(sp: &SpaceState, step: &Step) -> bool {
     let made: HashSet<Id> = step.writes.inserted.iter().flat_map(|(_, ids)| ids.iter().map(|i| sp.undo.now(*i))).collect();
+    let placed = |obj: &Id| step.writes.places.iter().any(|p| p.key == *obj);
+    let new = |obj: &Id| step.writes.places.iter().any(|p| p.key == *obj && p.was.is_none());
+    let on_it = || kb::tree_walk(&sp.web).iter().any(|n| n.parent.is_some_and(|b| new(&b)) && !placed(&n.obj));
     step.scope == Scope::Canvas
-        && step.writes.places.iter().filter(|p| p.was.is_none()).any(|p| {
+        && (on_it() || step.writes.places.iter().filter(|p| p.was.is_none()).any(|p| {
             kb::page_blocks(&sp.web, &p.key).is_ok_and(|page| {
                 page.leaves.iter().any(|l| {
                     let Some(seq) = sp.web.seq(&core_id(&l.block.obj)) else { return false };
                     (0..seq.len()).filter_map(|i| seq.id_at(i)).any(|id| !made.contains(&id))
                 })
             })
-        })
+        }))
 }
 
 fn blocks(sp: &SpaceState, scope: Scope) -> Vec<Id> {

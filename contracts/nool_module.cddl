@@ -863,12 +863,13 @@ nool.kb_message = {
 }
 
 ; A comment thread: `comment:<tag>` marks coalesced across a page's blocks. The tag is the
-; thread seq's origin; its messages are the thread's non-empty lines.
+; thread seq's origin; its messages are the thread's non-empty lines. The marks of a resolved one say "done", of others "on".
 nool.kb_thread = {
   tag: nool.id,
   thread_obj: nool.id,
   fragments: [* nool.kb_fragment],
   messages: [* nool.kb_message],
+  resolved: bool,
 }
 
 ; What came of a block: how far down the page it reaches and its picture, whose top is `top` from
@@ -1667,11 +1668,12 @@ nool.kb_reply_comment_response =
   {} /
   { failure: nool.failure }
 
-; Unmarks every fragment of thread `tag` on the page; the thread's messages stay.
+; Thread `tag` on the page is settled, or `open` again. One that nothing was said in is gone.
 nool.kb_resolve_comment_request = {
   space: nool.space,
   page: nool.id,
   tag: nool.id,
+  ? open: bool,
 }
 
 nool.kb_resolve_comment_response =
@@ -1702,7 +1704,7 @@ nool.kb_create_board_response =
 
 ; A document (as `kb_create_page`) on `parent`, at (x, y), or unplaced without them. With
 ; `typst`, a Typst document; the first one of a space brings a page for its formatting. With
-; `like`, a Typst document that says what that page says, which stays as it is.
+; `like`, what that page says, which stays as it is; without `typst` a copy of it, comments left out.
 nool.kb_create_doc_request = {
   space: nool.space,
   ? typst: bool,

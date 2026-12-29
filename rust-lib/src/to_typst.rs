@@ -32,8 +32,9 @@ impl<F: Fn(&Id) -> Option<String>> Writer<'_, F> {
     /// Items that follow each other are one list.
     fn blocks(&mut self, nodes: &[t::KbNode]) -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
-        let mut list = false;
+        let (mut list, mut quote) = (false, false);
         for node in nodes {
+            let said = matches!(node, t::KbNode::MapLeaf(l) if self.leaves[l.leaf as usize].kind == "quote");
             let (text, item) = match node {
                 t::KbNode::MapLeaf(l) => {
                     let leaf = &self.leaves[l.leaf as usize];
@@ -46,9 +47,13 @@ impl<F: Fn(&Id) -> Option<String>> Writer<'_, F> {
             }
             match out.last_mut() {
                 Some(last) if item && list => *last += &format!("\n{text}"),
+                Some(last) if said && quote => {
+                    last.pop();
+                    *last += &format!("\n\n{}", text.trim_start_matches("#quote(block: true)["));
+                }
                 _ => out.push(text),
             }
-            list = item;
+            (list, quote) = (item, said);
         }
         out
     }
@@ -178,7 +183,7 @@ fn longest(text: &str) -> usize {
     text.split(|c| c != '`').map(str::len).max().unwrap_or(0)
 }
 
-fn raw(text: &str) -> String {
+pub(crate) fn raw(text: &str) -> String {
     if text.is_empty() {
         String::new()
     } else if text.contains('`') || text.contains('\n') {

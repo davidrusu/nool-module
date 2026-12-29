@@ -728,3 +728,18 @@ fn beside_another_a_block_has_its_own_width() {
     let (back, ..) = setter.set(&screen(), "", &whole(&texts), &HashMap::new(), LONG);
     assert!((0..5).all(|i| same(&back[i], &all[i])));
 }
+
+#[test]
+fn a_page_keeps_its_look_while_the_formatting_is_written() {
+    let mut setter = Setter::default();
+    let mut look = |formatting: &str| {
+        let (drawn, wrong, ..) = setter.set(&screen(), formatting, &whole(&["Some words."]), &HashMap::new(), LONG);
+        (drawn[0].picture.as_ref().unwrap().name, wrong.len())
+    };
+    let plain = look("");
+    let large = look("#set text(size: 20pt)\n");
+    assert!(plain.0 != large.0 && large.1 == 0);
+    let begun = look("#set par(\n#set text(size: 20pt)\n");
+    assert!(begun.0 == large.0 && begun.1 > 0);
+    assert_eq!(look("#set text(size: 20pt)\n#set par(leading: 1em)\n").1, 0);
+}

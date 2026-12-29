@@ -169,6 +169,8 @@ struct Reading {
     seen: Seen,
     /// The version of each block that text is.
     versions: HashMap<Id, Arc<Version>>,
+    /// The blocks that somebody's caret is in, while it is being changed.
+    taken: HashSet<Id>,
 }
 
 /// What agents know of a space.
@@ -512,7 +514,8 @@ fn read(sp: &SpaceState, page: &Id) -> HubResult<Seen> {
 
 fn threads_of(sp: &SpaceState, page: &Id) -> HubResult<Vec<Thread>> {
     let web = &sp.web;
-    let threads = kb::comments(web, page)?.into_iter().map(|t| Thread {
+    // Those that something is said in, and not settled.
+    let threads = kb::comments(web, page)?.into_iter().filter(|t| !t.resolved && !t.messages.is_empty()).map(|t| Thread {
         // Each by the last letter of its line.
         messages: lines(web, &core_id(&t.thread_obj)).into_iter().zip(t.messages).map(|(id, m)| Message { who: name_of(&m.author, sp.reads.users.contains(&id)), text: m.text, id }).collect(),
         tag: core_id(&t.tag),
@@ -744,7 +747,7 @@ impl<'a> Call<'a> {
     fn look(&self, page: Id) -> HubResult<(String, Seen)> {
         self.shared.with_space(self.space()?, |sp| {
             let now = read(sp, &page)?;
-            Ok((sp.reads.keep(&sp.web, Reading { page, seen: now.clone(), versions: HashMap::new() }, &now)?, now))
+            Ok((sp.reads.keep(&sp.web, Reading { page, seen: now.clone(), versions: HashMap::new(), taken: HashSet::new() }, &now)?, now))
         })
     }
 
@@ -782,8 +785,10 @@ impl<'a> Call<'a> {
     /// Changes a page as it is at the cursor, as one step to undo. Answers with the next cursor,
     /// where what others did meanwhile is still news.
     fn change<R>(&self, f: impl FnOnce(&mut SpaceState, &mut Reading) -> HubResult<R>) -> HubResult<(R, Next)> {
+        let taken = self.taken()?;
         self.at_cursor(|sp, known| {
             sp.undo.begin(Scope::Agent(self.n, known.page), Kind::Other);
+            known.taken = taken;
             f(sp, known)
         })
     }
@@ -988,6 +993,14 @@ impl<'a> Call<'a> {
             write!(out, "\nOn this page now:\n{people}").ok();
         }
         Ok(say(out))
+    }
+
+    /// The blocks that others' carets are in.
+    fn taken(&self) -> HubResult<HashSet<Id>> {
+        let space = self.space()?;
+        let states = self.shared.lock().presence.entry(space.into()).or_default().peers(Instant::now());
+        let others = states.iter().filter_map(|s| serde_json::from_str::<Json>(s).ok()).filter(|it| it["sid"] != format!("agent-{:x}", self.n));
+        Ok(others.filter_map(|it| kb::parse_tag(it["block"].as_str()?)).map(|b| object_id(KIND_SEQ, &b)).collect())
     }
 
     /// The states of the UIs here in the space.
@@ -1225,7 +1238,7 @@ impl<'a> Call<'a> {
             let tag = meant(threads.iter().map(|t| core_id(&t.tag)), said, "thread on this page")?;
             kb_edit::reply_comment(sp, &tag, &text, &self.name)?;
             if self.args["resolve"] == true {
-                kb_edit::resolve_comment(sp, &known.page, &tag)?;
+                kb_edit::resolve_comment(sp, &known.page, &tag, false)?;
             }
             Ok(known.page)
         })?;

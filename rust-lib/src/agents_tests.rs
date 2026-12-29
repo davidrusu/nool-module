@@ -69,7 +69,7 @@ fn news_is_what_others_did() {
     known = read(&sp, &p).unwrap();
     own(&mut sp, &mut known, &|sp| kb_edit::reply_comment(sp, &tag, "so", "Claude").unwrap());
     assert_eq!(news(&known, &sp), "");
-    kb_edit::resolve_comment(&mut sp, &p, &tag).unwrap();
+    kb_edit::resolve_comment(&mut sp, &p, &tag, false).unwrap();
     assert!(news(&known, &sp).contains("resolved: "));
 }
 
@@ -102,7 +102,7 @@ fn each_undoes_their_own() {
 /// The page as an agent is told of it now.
 fn reading(sp: &mut SpaceState, page: Id) -> Arc<Reading> {
     let now = read(sp, &page).unwrap();
-    let cursor = sp.reads.keep(&sp.web, Reading { page, seen: now.clone(), versions: HashMap::new() }, &now).unwrap();
+    let cursor = sp.reads.keep(&sp.web, Reading { page, seen: now.clone(), versions: HashMap::new(), taken: HashSet::new() }, &now).unwrap();
     sp.reads.get(&cursor).unwrap()
 }
 
@@ -422,6 +422,19 @@ fn blocks_go_to_the_end() {
     assert_eq!(texts(&sp, &p), ["ann", "c", "d", "a", "b"]);
     steps(&mut known, &mut sp, json!([to_end(1)])).unwrap();
     assert_eq!(texts(&sp, &p), ["ann", "c", "d", "a", "b"]);
+}
+
+/// A page with nothing on it: the first block goes there, unless somebody is about to write in it.
+#[test]
+fn an_empty_line_with_a_caret_is_somebodys() {
+    for taken in [false, true] {
+        let mut sp = space::in_memory();
+        let (p, b) = page(&mut sp, &[""]);
+        let mut known = Reading::clone(&reading(&mut sp, p));
+        known.taken.extend(taken.then_some(b[0]));
+        steps(&mut known, &mut sp, json!([{ "do": "insert", "after": "end", "blocks": ["a", "b"] }])).unwrap();
+        assert_eq!(texts(&sp, &p), if taken { vec!["", "a", "b"] } else { vec!["a", "b"] });
+    }
 }
 
 /// When one step cannot be made, none is.

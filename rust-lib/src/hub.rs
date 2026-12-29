@@ -1999,6 +1999,7 @@ impl Provider for Hub {
     fn kb_edit(&self, r: t::KbEditRequest) -> Result<t::KbEditResponse, Failure> {
         answer(self.author(&r.space, |sp| {
             sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Type(core_id(&r.block)));
+            sp.undo.typing(idx(r.pos), idx(r.removed), r.inserted.encode_utf16().count());
             let rev = kb_edit::edit_seen(sp, &core_id(&r.block), r.base, idx(r.pos), idx(r.removed), r.inserted.as_str())?;
             Ok(t::KbEditResponse::MapRev(t::KbEditResponse_MapRev { rev }))
         }))
@@ -2260,7 +2261,7 @@ impl Provider for Hub {
     fn kb_resolve_comment(&self, r: t::KbResolveCommentRequest) -> Result<t::KbResolveCommentResponse, Failure> {
         answer(self.author(&r.space, |sp| {
             sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Other);
-            kb_edit::resolve_comment(sp, &core_id(&r.page), &core_id(&r.tag))?;
+            kb_edit::resolve_comment(sp, &core_id(&r.page), &core_id(&r.tag), r.open == Some(true))?;
             Ok(t::KbResolveCommentResponse::Map(t::KbResolveCommentResponse_Map {}))
         }))
     }
@@ -2281,7 +2282,8 @@ impl Provider for Hub {
             let create = if r.typst == Some(true) { kb_edit::create_typst } else { kb_edit::create_doc };
             let (parent, at, actor) = (r.parent.as_ref().map(core_id), at_of(r.x, r.y)?, actor(&r.author));
             let page = match &r.like {
-                Some(like) => kb_edit::typst_like(sp, &core_id(like), parent, at, &actor)?,
+                Some(like) if r.typst == Some(true) => kb_edit::typst_like(sp, &core_id(like), parent, at, &actor)?,
+                Some(like) => kb_edit::copy_of(sp, &core_id(like), parent, at, &actor)?,
                 None => create(sp, parent, at, &actor)?,
             };
             Ok(t::KbCreateDocResponse::MapPage(t::KbCreateDocResponse_MapPage { page: wire_id(&page) }))

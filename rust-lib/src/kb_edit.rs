@@ -460,6 +460,20 @@ fn make_container(sp: &mut SpaceState, children: &[Id]) -> HubResult<Id> {
     Ok(origin)
 }
 
+/// What a block below `block` goes into, and after which atom: one in a row is given a column,
+/// or what is below it would be beside it.
+fn below(sp: &mut SpaceState, v: &PageView, block: &Id) -> HubResult<(Id, Id)> {
+    let l = v.leaves[v.leaf_index(block)?].clone();
+    let Some(n) = v.find(&l.origin).filter(|n| n.depth % 2 == 0) else { return Ok((l.parent_obj, l.atom)) };
+    let at = v.children_of(&n.parent_origin).iter().position(|k| k.origin == l.origin).unwrap_or(0);
+    let column = make_container(sp, &[l.origin])?;
+    insert_child_at(sp, v, &n.parent_origin, &column, at)?;
+    // As long as it is alone there the page is read as if the column were not.
+    let column = object_id(KIND_SEQ, &column);
+    let atom = seq(sp, &column)?.id_at(1).ok_or_else(|| HubError::failed("the column is empty"))?;
+    Ok((column, atom))
+}
+
 /// Deletes a block, its text with it: what someone writes there without having seen this is then
 /// all it holds, and brings it back (`kb::slots`). Its slot stays, for that.
 fn remove_block(sp: &mut SpaceState, obj: &Id) -> HubResult<()> {
@@ -692,8 +706,8 @@ pub(crate) fn insert_block(sp: &mut SpaceState, page: &Id, after: Option<Id>, ac
     let v = view(sp, page)?;
     let (parent, after_atom) = match after {
         Some(b) => {
-            let l = &v.leaves[v.leaf_index(&b)?];
-            (l.parent_obj, Some(l.atom))
+            let (parent, atom) = below(sp, &v, &b)?;
+            (parent, Some(atom))
         }
         None => (object_id(KIND_SEQ, &v.body()?), None),
     };
@@ -733,8 +747,9 @@ pub(crate) fn open_block(sp: &mut SpaceState, page: &Id, after: Option<Id>, orig
     let v = view(sp, page)?;
     let (parent, atom) = match after {
         Some(b) => {
-            let l = &v.leaves[v.leaf_index(&b)?];
-            (l.parent_obj, Some(l.atom))
+            unused(sp, &origin)?;
+            let (parent, atom) = below(sp, &v, &b)?;
+            (parent, Some(atom))
         }
         None => (object_id(KIND_SEQ, &v.body()?), None),
     };
@@ -774,7 +789,8 @@ pub(crate) fn split_block(sp: &mut SpaceState, page: &Id, block: &Id, base: Opti
     keep_block(sp, block)?;
     let v = view(sp, page)?;
     let cur = v.leaves[v.leaf_index(block)?].clone();
-    let new = insert_leaf_after(sp, &cur.parent_obj, Some(cur.atom), origin)?;
+    let (parent, atom) = below(sp, &v, block)?;
+    let new = insert_leaf_after(sp, &parent, Some(atom), origin)?;
     let n = len(sp, block)?;
     let at = now(sp, block, base, caret16)?;
     let at = chars_before_u16(&text(sp, block)?, at);
@@ -850,23 +866,49 @@ pub(crate) fn make_region(sp: &mut SpaceState, page: &Id, block: &Id, kind: &str
 /// own block. A Typst document takes any file that is text too, as something to compute with.
 pub(crate) fn insert_image(sp: &mut SpaceState, page: &Id, block: &Id, image: &Value, name: &str) -> HubResult<Id> {
     let typst = kb::page_kind(&sp.web, page).is_some_and(|k| k == kb::TYPST || k == kb::FORMATTING);
+    if [".md", ".markdown"].iter().any(|e| name.to_lowercase().ends_with(e))
+        && let Some(notes) = match image { Value::Bytes(b) => std::str::from_utf8(b).ok(), Value::String(s) => Some(s.as_str()), _ => None }
+    {
+        insert_notes(sp, page, block, notes, typst)?;
+        return Ok(sp.provide_value(image));
+    }
     if !typst && !matches!(image, Value::Bytes(b) if kb::sniff_image(b).is_some()) {
         return Err(HubError::invalid("not a PNG, JPEG, GIF or WebP image"));
     }
     let v = view(sp, page)?;
-    let cur = v.leaves[v.leaf_index(block)?].clone();
     let usual = if typst { Some(keep_file(sp, page, image, name)?.1) } else { None };
     let artifact = sp.provide_value(image);
     let target = if len(sp, block)? == 0 {
         *block
     } else {
-        insert_leaf_after(sp, &cur.parent_obj, Some(cur.atom), random_origin()?)?
+        let (parent, atom) = below(sp, &v, block)?;
+        insert_leaf_after(sp, &parent, Some(atom), random_origin()?)?
     };
     match usual {
         Some(text) => insert_text(sp, &target, 0, &text)?,
         None => { insert_ref(sp, &target, 0, artifact)?; }
     }
     Ok(artifact)
+}
+
+/// What is written in a Markdown file, as if it were pasted: after `block`, or from there on if it is empty.
+fn insert_notes(sp: &mut SpaceState, page: &Id, block: &Id, notes: &str, typst: bool) -> HubResult<()> {
+    let v = view(sp, page)?;
+    let (parent, atom) = below(sp, &v, block)?;
+    let (mut at, mut after) = if len(sp, block)? == 0 { (*block, atom) } else { link_leaf_after(sp, &parent, Some(atom), random_origin()?)? };
+    if !typst {
+        let notes = crate::md::known_only(notes, |id| sp.web.kv(id).is_some());
+        return paste_markdown(sp, page, &at, 0, &crate::md::parse(&notes)).map(drop);
+    }
+    let blocks = crate::foreign::as_typst(notes)?;
+    let blocks = if blocks.is_empty() { vec![notes.trim().to_string()] } else { blocks };
+    for (i, text) in blocks.iter().enumerate() {
+        if i > 0 {
+            (at, after) = link_leaf_after(sp, &parent, Some(after), random_origin()?)?;
+        }
+        insert_text(sp, &at, 0, text)?;
+    }
+    Ok(())
 }
 
 /// Keeps a file for a Typst page: the name it has there, and how a document uses it.
@@ -882,8 +924,20 @@ pub(crate) fn keep_file(sp: &mut SpaceState, page: &Id, file: &Value, name: &str
     let artifact = sp.provide_value(file);
     let file = file_name(name, &kind, &artifact);
     put_ref(sp, page, &format!("{}{file}", kb::FILE), artifact)?;
-    let usual = use_of(&file, &kind);
+    let mut usual = use_of(&file, &kind);
+    if kind == "csv" && let Some(show) = std::str::from_utf8(bytes).ok().and_then(|text| table_of(&usual, text)) {
+        usual.push_str(&show);
+    }
     Ok((file, usual))
+}
+
+/// And as a table, if it is not too long to look at.
+fn table_of(named: &str, csv: &str) -> Option<String> {
+    let rows: Vec<&str> = csv.lines().filter(|l| !l.trim().is_empty()).collect();
+    let mut quoted = false;
+    let commas = rows.first()?.chars().filter(|c| { quoted ^= *c == '"'; *c == ',' && !quoted }).count();
+    let name = named.strip_prefix("#let ")?.split_once(' ')?.0;
+    ((1..12).contains(&commas) && rows.len() <= 60).then(|| format!("\n#table(columns: {}, ..{name}.flatten())", commas + 1))
 }
 
 /// What a file is by its name.
@@ -1101,11 +1155,11 @@ pub(crate) fn paste_markdown(sp: &mut SpaceState, page: &Id, block: &Id, caret16
         }
         return Ok(Focus { block: *block, caret: 0 });
     }
-    let mut prev_atom = cur.atom;
+    let (parent, mut prev_atom) = if rest.is_empty() { (cur.parent_obj, cur.atom) } else { below(sp, &v, block)? };
     let mut last = *block;
     for b in rest {
         let origin = random_origin()?;
-        let (leaf, atom) = link_leaf_after(sp, &cur.parent_obj, Some(prev_atom), origin)?;
+        let (leaf, atom) = link_leaf_after(sp, &parent, Some(prev_atom), origin)?;
         shape(sp, page, &leaf, &origin, b)?;
         prev_atom = atom;
         last = leaf;
@@ -1139,10 +1193,16 @@ pub(crate) fn reply_comment(sp: &mut SpaceState, tag: &Id, message: &str, author
     insert_text(sp, &thread, at, &format!("{lead}{sep}{author}{sep}{message}\n"))
 }
 
-pub(crate) fn resolve_comment(sp: &mut SpaceState, page: &Id, tag: &Id) -> HubResult<()> {
+/// The thread is settled, or `open` again. One that nothing was said in is gone.
+pub(crate) fn resolve_comment(sp: &mut SpaceState, page: &Id, tag: &Id, open: bool) -> HubResult<()> {
     let kind = format!("comment:{}", hex::encode(tag.0));
+    let said = !text(sp, &object_id(KIND_SEQ, tag)).unwrap_or_default().trim().is_empty();
     for (obj, s, e) in kb::comment_ranges(&sp.web, page, tag)? {
-        unmark(sp, &obj, s, e, &kind)?;
+        if said {
+            mark(sp, &obj, s, e, &kind, if open { "on" } else { kb::DONE }, false)?;
+        } else {
+            unmark(sp, &obj, s, e, &kind)?;
+        }
     }
     Ok(())
 }
@@ -1312,16 +1372,93 @@ pub(crate) fn create_typst(sp: &mut SpaceState, parent: Option<Id>, at: Option<(
     let is = |sp: &SpaceState, kind: &str| {
         kb::tree_walk(&sp.web).iter().any(|n| kb::page_kind(&sp.web, &n.obj).as_deref() == Some(kind))
     };
-    if !is(sp, kb::FORMATTING) {
+    let first = !is(sp, kb::FORMATTING);
+    let page = create_doc(sp, parent, at, actor)?;
+    put_string(sp, &page, "kind", kb::TYPST)?;
+    if first {
         let page = create_doc(sp, None, None, actor)?;
         put_string(sp, &page, "title", "Formatting")?;
         put_string(sp, &page, "kind", kb::FORMATTING)?;
         let block = kb::source(&sp.web, &page)[0].obj;
         insert_text(sp, &block, 0, FORMATTING)?;
     }
-    let page = create_doc(sp, parent, at, actor)?;
-    put_string(sp, &page, "kind", kb::TYPST)?;
     Ok(page)
+}
+
+/// A page with all that is on `page`, but the comments.
+pub(crate) fn copy_of(sp: &mut SpaceState, page: &Id, parent: Option<Id>, at: Option<(i32, i32)>, actor: &Actor) -> HubResult<Id> {
+    let render = kb::page_blocks(&sp.web, page)?;
+    let kind = kb::page_kind(&sp.web, page);
+    if kind.as_deref().is_some_and(|k| k != kb::TYPST) {
+        return Err(HubError::invalid("only a page can be copied"));
+    }
+    let v = view(sp, page)?;
+    let files = kb::files(&sp.web, page, &kb::source(&sp.web, page));
+    let new = if kind.is_some() { create_typst(sp, parent, at, actor)? } else { create_doc(sp, parent, at, actor)? };
+    if !render.title.is_empty() {
+        put_string(sp, &new, "title", &format!("{} copy", render.title))?;
+    }
+    for (name, artifact) in files {
+        put_ref(sp, &new, &format!("{}{name}", kb::FILE), artifact)?;
+    }
+    let first = view(sp, &new)?.leaves[0].clone();
+    let mut after = Some(first.atom);
+    for node in &v.tree {
+        let (origin, obj) = copy_node(sp, &new, &v, &render, node)?;
+        let slot = after.map_or(Ok(None), |a| position_of(sp, &first.parent_obj, &a))?.map_or(0, |i| i + 1);
+        let atom = insert_ref(sp, &first.parent_obj, slot, origin)?;
+        place(sp, &obj, atom)?;
+        after = Some(atom);
+    }
+    if !v.tree.is_empty() {
+        remove_block(sp, &first.obj)?;
+    }
+    Ok(new)
+}
+
+/// A copy of `node` for page `new`, on no page yet: its origin, and its object.
+fn copy_node(sp: &mut SpaceState, new: &Id, v: &PageView, render: &t::KbPageRender, node: &Node) -> HubResult<(Id, Id)> {
+    if let Some(children) = &node.children {
+        let children = children.iter().map(|n| Ok(copy_node(sp, new, v, render, n)?.0)).collect::<HubResult<Vec<_>>>()?;
+        let origin = make_container(sp, &children)?;
+        return Ok((origin, open_seq(sp, origin)));
+    }
+    let i = v.leaf_index(&node.obj)?;
+    let origin = random_origin()?;
+    let obj = open_seq(sp, origin);
+    if !v.leaves[i].kind.is_empty() {
+        put_string(sp, new, &kind_key(&origin), &v.leaves[i].kind)?;
+    }
+    let tables: Vec<Id> = render.leaves[i].embeds.iter().filter_map(|e| if let t::KbEmbed::Table(t) = e { Some(core_id(&t.payload)) } else { None }).collect();
+    let (mut run, mut n) = (String::new(), 0);
+    for (at, c) in text(sp, &node.obj)?.chars().enumerate() {
+        let Some(payload) = (c == crate::md::ATOM).then(|| payload_at(sp, &node.obj, at)).transpose()?.flatten() else {
+            run.push(c);
+            continue;
+        };
+        insert_text(sp, &obj, n, &run)?;
+        n = at;
+        run.clear();
+        let payload = if tables.contains(&payload) { copy_table(sp, &payload)? } else { payload };
+        insert_ref(sp, &obj, n, payload)?;
+        n += 1;
+    }
+    insert_text(sp, &obj, n, &run)?;
+    let marks: Vec<LiveMark> = live_marks(sp, &node.obj, 0, len(sp, &node.obj)?)?.into_iter().filter(|m| !m.kind.starts_with("comment:")).collect();
+    apply_marks(sp, &obj, 0, &marks)?;
+    Ok((origin, obj))
+}
+
+fn copy_table(sp: &mut SpaceState, table: &Id) -> HubResult<Id> {
+    let was = kb::table_cells(&sp.web, table);
+    let new = new_table(sp, was.len(), was.first().map_or(0, Vec::len))?;
+    let cells = kb::table_cells(&sp.web, &new);
+    for (from, to) in was.iter().flatten().zip(cells.iter().flatten()) {
+        let from = open_seq(sp, *from);
+        let (said, to) = (text(sp, &from)?, open_seq(sp, *to));
+        insert_text(sp, &to, 0, &said)?;
+    }
+    Ok(new)
 }
 
 /// A Typst document that says what `page` says.
@@ -1622,6 +1759,45 @@ mod tests {
     }
 
     #[test]
+    fn what_goes_below_in_a_row_stays_in_its_column() {
+        let mut sp = space::in_memory();
+        let page = create_doc(&mut sp, None, None, &ANA).unwrap();
+        let a = kb::source(&sp.web, &page)[0].obj;
+        insert_text(&mut sp, &a, 0, "one two").unwrap();
+        let b = open_block(&mut sp, &page, Some(a), random_origin().unwrap()).unwrap();
+        insert_text(&mut sp, &b, 0, "right").unwrap();
+        let v = view(&sp, &page).unwrap();
+        let origin = |b: &Id| v.leaves.iter().find(|l| l.obj == *b).unwrap().origin;
+        drop_block(&mut sp, &page, &origin(&b), &origin(&a), &t::KbDropBlockRequest_Dir::Right).unwrap();
+        fn sketch(sp: &SpaceState, nodes: &[Node]) -> String {
+            nodes.iter().map(|n| match &n.children { Some(c) => format!("[{}]", sketch(sp, c)), None => text(sp, &n.obj).unwrap() }).collect::<Vec<_>>().join("|")
+        }
+        assert_eq!(sketch(&sp, &view(&sp, &page).unwrap().tree), "[one two|right]");
+        split_block(&mut sp, &page, &a, None, 3, random_origin().unwrap()).unwrap();
+        assert_eq!(sketch(&sp, &view(&sp, &page).unwrap().tree), "[[one| two]|right]");
+        split_block(&mut sp, &page, &a, None, 1, random_origin().unwrap()).unwrap();
+        assert_eq!(sketch(&sp, &view(&sp, &page).unwrap().tree), "[[o|ne| two]|right]");
+        let c = open_block(&mut sp, &page, Some(b), random_origin().unwrap()).unwrap();
+        insert_text(&mut sp, &c, 0, "under").unwrap();
+        assert_eq!(sketch(&sp, &view(&sp, &page).unwrap().tree), "[[o|ne| two]|[right|under]]");
+    }
+
+    #[test]
+    fn a_markdown_file_becomes_notes() {
+        let mut sp = space::in_memory();
+        for (typst, said) in [(true, vec!["A.", "= Notes", "Some *bold* ones.", "B."]), (false, vec!["A.", "# Notes", "Some bold ones.", "B."])] {
+            let page = if typst { create_typst(&mut sp, None, None, &ANA) } else { create_doc(&mut sp, None, None, &ANA) }.unwrap();
+            let first = kb::source(&sp.web, &page)[0].obj;
+            insert_text(&mut sp, &first, 0, "A.").unwrap();
+            let last = open_block(&mut sp, &page, Some(first), random_origin().unwrap()).unwrap();
+            insert_text(&mut sp, &last, 0, "B.").unwrap();
+            insert_image(&mut sp, &page, &first, &Value::Bytes(b"# Notes\n\nSome **bold** ones.\n".to_vec()), "Old.md").unwrap();
+            let now: Vec<String> = kb::source(&sp.web, &page).iter().map(|b| b.text.to_string()).collect();
+            assert_eq!(now, said);
+        }
+    }
+
+    #[test]
     fn typst_documents_share_a_spaces_formatting() {
         let mut sp = space::in_memory();
         assert_eq!(kb::formatting(&sp.web), "");
@@ -1630,7 +1806,7 @@ mod tests {
         let b = create_typst(&mut sp, None, None, &ANA).unwrap();
         let kinds: Vec<_> = kb::tree_walk(&sp.web).iter().map(|n| kb::page_kind(&sp.web, &n.obj)).collect();
         let kind = |k: &str| Some(k.to_string());
-        assert_eq!(kinds, [kind(kb::FORMATTING), kind(kb::TYPST), kind(kb::TYPST)], "one formatting page");
+        assert_eq!(kinds, [kind(kb::TYPST), kind(kb::FORMATTING), kind(kb::TYPST)], "one formatting page");
         let block = kb::source(&sp.web, &a)[0].obj;
         edit(&mut sp, &block, 0, 0, "= A").unwrap();
         assert_eq!((kb::source(&sp.web, &a)[0].text.as_str(), kb::source(&sp.web, &a)[0].limit), ("= A", 3));
@@ -1641,7 +1817,7 @@ mod tests {
         assert_ne!(set(&sp, &a), was);
         edit(&mut sp, &block, 3, 1, "").unwrap();
         assert_eq!((set(&sp, &a), set(&sp, &b)), (was, other.clone()));
-        let formatting = kb::source(&sp.web, &kb::tree_walk(&sp.web)[0].obj)[0].obj;
+        let formatting = kb::source(&sp.web, &kb::tree_walk(&sp.web)[1].obj)[0].obj;
         edit(&mut sp, &formatting, 0, 0, " ").unwrap();
         assert_ne!(set(&sp, &b), other);
         // How long it may run is its own, and stays within reason.
@@ -1913,8 +2089,15 @@ mod tests {
             "one line per message, attributed when signed"
         );
         assert_eq!((threads[0].fragments[0].start, threads[0].fragments[0].end), (0, 1));
-        resolve_comment(&mut sp, &page, &tag).unwrap();
-        assert!(kb::comments(&sp.web, &page).unwrap().is_empty());
+        let resolved = |sp: &SpaceState| kb::comments(&sp.web, &page).unwrap().iter().map(|t| t.resolved).collect::<Vec<_>>();
+        resolve_comment(&mut sp, &page, &tag, false).unwrap();
+        assert_eq!(resolved(&sp), [true]);
+        resolve_comment(&mut sp, &page, &tag, true).unwrap();
+        assert_eq!(resolved(&sp), [false]);
+        // Nothing was said in this one.
+        let tag = add_comment(&mut sp, &f.block, 2, 3).unwrap();
+        resolve_comment(&mut sp, &page, &tag, false).unwrap();
+        assert_eq!(resolved(&sp).len(), 1);
     }
 
     #[test]
@@ -1989,6 +2172,8 @@ mod tests {
             assert!(blocks[1].text.starts_with(use_), "{}", blocks[1].text);
             assert!(kb::files(&sp.web, &page, &blocks).values().any(|a| *a == csv));
         }
+        insert_image(&mut sp, &page, &block, &Value::Bytes(b"run,\"a, b\"\n1,2\n".to_vec()), "runs.csv").unwrap();
+        assert!(kb::source(&sp.web, &page)[1].text.ends_with("\n#table(columns: 2, ..runs.flatten())"));
         // Copied to another page it is found there too.
         let other = create_typst(&mut sp, None, None, &actor).unwrap();
         let block = kb::source(&sp.web, &other)[0].obj;

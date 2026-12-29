@@ -142,6 +142,8 @@ pub struct Setter {
     at: fn(u128),
     /// The parts of the page that have run: the ink, the formatting, the paper, then the blocks.
     parts: Vec<Arc<Ran>>,
+    /// The last formatting that could be read: a page keeps it while the next is being written.
+    formatting: String,
     /// And those that are on it no more, or not yet again.
     spare: Vec<Arc<Ran>>,
     /// The part after them, by its name.
@@ -157,7 +159,7 @@ pub struct Setter {
 impl Default for Setter {
     fn default() -> Self {
         let (run_bench, lay_bench, seen) = Default::default();
-        Setter { failed: Failed::new(), files: Default::default(), at: |_| {}, parts: Vec::new(), spare: Vec::new(), running: None, doing: Default::default(), laying: None, laid: None, run_bench, lay_bench, seen }
+        Setter { failed: Failed::new(), files: Default::default(), at: |_| {}, parts: Vec::new(), formatting: String::new(), spare: Vec::new(), running: None, doing: Default::default(), laying: None, laid: None, run_bench, lay_bench, seen }
     }
 }
 
@@ -205,8 +207,13 @@ impl Setter {
             "#set page(width: {width}pt, height: auto, margin: 0pt, columns: 1, fill: none, numbering: none, header: none, \
              footer: none, background: none, foreground: none)"
         );
-        let formatting = if formatting.trim().is_empty() { "//" } else { formatting };
-        let own = [&*ink, formatting, &*paper].map(|text| Block { text, limit: LIMIT, written: None, width: None });
+        let unread = Ran::unread_in(formatting);
+        if unread.is_empty() || self.formatting.is_empty() {
+            self.formatting = formatting.into();
+        }
+        let kept = self.formatting != formatting;
+        let formatting = if self.formatting.trim().is_empty() { "//".into() } else { self.formatting.clone() };
+        let own = [&*ink, &*formatting, &*paper].map(|text| Block { text, limit: LIMIT, written: None, width: None });
         let texts: Vec<Block> = own.into_iter().chain(blocks.iter().copied()).collect();
         self.run(&texts, asked + soon);
         let all = self.parts.len() == texts.len();
@@ -243,6 +250,9 @@ impl Setter {
         if let Some(next) = drawn.get_mut(self.parts.len().saturating_sub(BLOCKS)) {
             next.took = self.running.as_ref().map_or(Duration::ZERO, |r| r.2.took());
             next.doing = Some(self.doing.lock().unwrap_or_else(|p| p.into_inner()).clone());
+        }
+        if kept {
+            wrong[1] = unread;
         }
         let laying = self.laying.as_ref().filter(|_| all).map(|l| l.1.took());
         let font = if self.parts.len() >= BLOCKS { run::font(&self.parts) } else { String::new() };

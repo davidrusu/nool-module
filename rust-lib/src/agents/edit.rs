@@ -30,6 +30,8 @@ struct Plan {
     here: Vec<Id>,
     theirs: HashMap<Id, String>,
     typst: bool,
+    /// Those that somebody's caret is in.
+    taken: HashSet<Id>,
     todo: Vec<Do>,
     /// Those whose text the steps change.
     touched: Vec<Id>,
@@ -55,6 +57,7 @@ impl Plan {
             here: now.iter().map(|b| b.obj).collect(),
             theirs: now.into_iter().filter(|b| had.get(&b.obj) != Some(&&b.text)).map(|b| (b.obj, b.text)).collect(),
             typst: is_typst(kb::page_kind(web, &known.page).as_deref()),
+            taken: known.taken.clone(),
             todo: Vec::new(),
             touched: Vec::new(),
             opened: Vec::new(),
@@ -138,8 +141,9 @@ impl Plan {
             None | Some("end") => (self.mine.len(), self.here.last().copied()),
             Some(b) => { let i = self.known(b)?; (i + 1, self.above(i, None)) }
         };
-        // One that is empty and all there is takes the first of them.
+        // One that is empty and all there is takes the first of them, if nobody is about to write in it.
         if let [only] = self.here[..]
+            && !self.taken.contains(&only)
             && !self.theirs.contains_key(&only)
             && let Some(i) = self.mine.iter().position(|b| b.0 == only && b.1.is_empty())
         {

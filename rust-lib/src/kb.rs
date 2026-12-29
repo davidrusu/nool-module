@@ -594,6 +594,7 @@ struct Frag {
     start16: usize,
     end16: usize,
     quote: String,
+    done: bool,
 }
 
 /// kb.js collectComments, hub-side: every `comment:<tag>` mark across the page's blocks,
@@ -605,6 +606,9 @@ fn comment_frags(web: &HashWeb, page_obj: &Id) -> HubResult<BTreeMap<Id, Vec<Fra
     let tree = body_origin_of(web, page_obj).map(|body| layout(web, &body)).unwrap_or_default();
     Ok(frags_in(web, &leaves_of(&tree)))
 }
+
+/// What the marks of a comment say once it is resolved.
+pub(crate) const DONE: &str = "done";
 
 /// Every thread's fragments across `flat`'s blocks, by tag.
 fn frags_in(web: &HashWeb, flat: &[&Shown]) -> BTreeMap<Id, Vec<Frag>> {
@@ -623,9 +627,10 @@ fn frags_in(web: &HashWeb, flat: &[&Shown]) -> BTreeMap<Id, Vec<Frag>> {
                 let Some(tag) = kind.strip_prefix("comment:").and_then(parse_tag) else {
                     continue; // not a thread-tagged comment
                 };
+                let done = lives.iter().any(|(_, v)| matches!(web.resolve(v), Some(Value::String(v)) if v == DONE));
                 let frags = by_tag.entry(tag).or_default();
                 match frags.last_mut() {
-                    Some(last) if last.obj == obj && last.end == pos => {
+                    Some(last) if last.obj == obj && last.end == pos && last.done == done => {
                         last.quote.push_str(&wire_text(text.clone()));
                         last.end = pos + n;
                         last.end16 = pos16 + n16;
@@ -638,6 +643,7 @@ fn frags_in(web: &HashWeb, flat: &[&Shown]) -> BTreeMap<Id, Vec<Frag>> {
                         start16: pos16,
                         end16: pos16 + n16,
                         quote: wire_text(text.clone()),
+                        done,
                     }),
                 }
             }
@@ -670,6 +676,7 @@ pub(crate) fn comments(web: &HashWeb, page_obj: &Id) -> HubResult<Vec<t::KbThrea
         .map(|(tag, frags)| {
             let thread_obj = object_id(KIND_SEQ, &tag);
             t::KbThread {
+                resolved: frags.iter().all(|f| f.done),
                 tag: wire_id(&tag),
                 thread_obj: wire_id(&thread_obj),
                 fragments: frags
@@ -1315,7 +1322,8 @@ fn page_summary(web: &HashWeb, page_obj: &Id) -> (Vec<t::KbOutlineLine>, u32, u3
     let tree = layout(web, &body);
     let flat = leaves_of(&tree);
     let outline = outline_tree(web, kv, &tree, 1, OUTLINE_LINES);
-    let comments = frags_in(web, &flat).len();
+    let said = |tag: &Id| text_of(web, &object_id(KIND_SEQ, tag)).trim() != "";
+    let comments = frags_in(web, &flat).iter().filter(|(tag, frags)| frags.iter().any(|f| !f.done) && said(tag)).count();
     (outline, wire_idx(flat.len()), wire_idx(comments))
 }
 
@@ -1436,7 +1444,13 @@ pub(crate) fn canvas_as_of(web: &HashWeb, committed: &HashMap<Id, Arc<AsOf>>) ->
 /// The board log, newest first, at most `limit` entries; unreadable lines are skipped.
 pub(crate) fn board_log(web: &HashWeb, limit: usize) -> Vec<t::KbBoardLogEntry> {
     let text = text_of(web, &object_id(KIND_SEQ, &board_log_origin()));
-    folded(text.split('\n').rev().filter_map(log_entry)).take(limit).collect()
+    let mut log: Vec<_> = folded(text.split('\n').rev().filter_map(log_entry)).take(limit).collect();
+    // A page is made before it is called anything.
+    for e in log.iter_mut().filter(|e| e.op == "create" && e.title.is_empty()) {
+        let now = web.kv(&crate::error::core_id(&e.node)).and_then(|kv| strings_of(web, kv, "title").into_iter().next());
+        e.title = wire_text(now.unwrap_or_default());
+    }
+    log
 }
 
 /// How long after a rename or a move the next one of the same thing still belongs to it.

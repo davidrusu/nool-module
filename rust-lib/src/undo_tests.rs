@@ -105,7 +105,7 @@ fn gesture(sp: &mut SpaceState, rng: &mut Rng, page: Id, other: Id) -> String {
         18 => insert_image(sp, &page, &b, &Value::Bytes(PNG.to_vec()), "").map(drop),
         19 => {
             let tag = kb::comments(&sp.web, &page)?.first().map(|c| core_id(&c.tag));
-            tag.map_or(Ok(()), |tag| resolve_comment(sp, &page, &tag))
+            tag.map_or(Ok(()), |tag| resolve_comment(sp, &page, &tag, false))
         }
         17 => insert_page_link(sp, &b, at, &other),
         _ => paste_markdown(sp, &page, &b, at, &md::parse(&format!("- one\n  - **two**\n\nthree [x](nool:{}) *y*\n\n# four", hex::encode(other.0)))).map(drop),
@@ -309,7 +309,26 @@ fn canvas_steps_undo() {
 }
 
 fn typed(sp: &mut SpaceState, page: Id, block: Id, at: usize, removed: usize, text: &str) {
-    step(sp, Scope::Page(page), Kind::Type(block), |sp| edit(sp, &block, at, removed, text)).unwrap();
+    step(sp, Scope::Page(page), Kind::Type(block), |sp| {
+        sp.undo.typing(at, removed, text.encode_utf16().count());
+        edit(sp, &block, at, removed, text)
+    })
+    .unwrap();
+}
+
+/// Typing goes on where it was: somewhere else it is another step.
+#[test]
+fn typing_elsewhere_is_another_step() {
+    let mut sp = space::in_memory();
+    let page = create_page(&mut sp, None).unwrap();
+    let block = leaves(&sp, &page)[0].0;
+    typed(&mut sp, page, block, 0, 0, "one");
+    typed(&mut sp, page, block, 3, 0, " two");
+    typed(&mut sp, page, block, 0, 0, "a");
+    typed(&mut sp, page, block, 1, 0, " ");
+    assert_eq!(leaves(&sp, &page)[0].2, "a one two");
+    back(&mut sp, Scope::Page(page), false);
+    assert_eq!(leaves(&sp, &page)[0].2, "one two");
 }
 
 /// What is typed over something is one step with what follows.
@@ -407,6 +426,35 @@ fn undo_of_a_typst_page_in_use() {
 }
 
 /// A long marked text comes back as it was.
+#[test]
+fn undo_of_a_board_in_use() {
+    let mut sp = space::in_memory();
+    let board = step(&mut sp, Scope::Canvas, Kind::Other, |sp| create_board(sp, None, Some((0, 0)), &ANN)).unwrap();
+    create_doc(&mut sp, Some(board), None, &ANN).unwrap();
+    sp.drain_deltas(MAX);
+    assert_eq!(back(&mut sp, Scope::Canvas, false), None);
+    let empty = step(&mut sp, Scope::Canvas, Kind::Other, |sp| create_board(sp, None, Some((9, 9)), &ANN)).unwrap();
+    assert!(back(&mut sp, Scope::Canvas, false).is_some());
+    assert!(!kb::tree_walk(&sp.web).iter().any(|n| n.obj == empty));
+}
+
+#[test]
+fn a_copy_of_a_page_says_the_same() {
+    let mut sp = space::in_memory();
+    for typst in [false, true] {
+        let page = if typst { create_typst(&mut sp, None, None, &ANN) } else { create_doc(&mut sp, None, None, &ANN) }.unwrap();
+        let mut rng = Rng(7);
+        let other = create_doc(&mut sp, None, None, &ANN).unwrap();
+        for _ in 0..if typst { 0 } else { 200 } {
+            gesture(&mut sp, &mut rng, page, other);
+        }
+        let new = step(&mut sp, Scope::Canvas, Kind::Other, |sp| copy_of(sp, &page, None, None, &ANN)).unwrap();
+        assert_eq!(look(&sp, &page), look(&sp, &new), "but for the title, which it has none of");
+        assert!(back(&mut sp, Scope::Canvas, false).is_some());
+        assert!(!kb::tree_walk(&sp.web).iter().any(|n| n.obj == new));
+    }
+}
+
 #[test]
 fn a_long_text_comes_back() {
     let mut sp = space::in_memory();

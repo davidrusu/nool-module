@@ -39,6 +39,10 @@ impl Here {
     }
 }
 
+fn no_packages() -> FileError {
+    FileError::Other(Some("packages cannot be loaded in Nool: use what Typst itself has, for plots its shapes".into()))
+}
+
 impl World for Here {
     fn library(&self) -> &LazyHash<Library> {
         &LIBRARY
@@ -49,12 +53,12 @@ impl World for Here {
     fn main(&self) -> FileId {
         unreachable!("only `typst::compile` asks")
     }
-    fn source(&self, _: FileId) -> FileResult<Source> {
-        Err(FileError::AccessDenied)
+    fn source(&self, id: FileId) -> FileResult<Source> {
+        Err(if id.root() == &VirtualRoot::Project { FileError::AccessDenied } else { no_packages() })
     }
     fn file(&self, id: FileId) -> FileResult<Bytes> {
         if id.root() != &VirtualRoot::Project {
-            return Err(FileError::AccessDenied);
+            return Err(no_packages());
         }
         let name = id.vpath().get_without_slash();
         self.read.lock().unwrap_or_else(|p| p.into_inner()).insert(name.into(), key(&self.files, name));

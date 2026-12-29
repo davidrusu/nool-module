@@ -83,9 +83,8 @@ impl Ran {
         if !begun.added.is_empty() {
             ran.write(begun);
         }
-        let (errors, _) = ran.source.root().errors_and_warnings();
+        let errors = ran.unread();
         let unread = !errors.is_empty();
-        let errors: Vec<_> = errors.into_iter().map(SourceDiagnostic::from).map(|d| ran.mistake(&d, false)).collect();
         if unread {
             ran.write(mend::closed(text));
             let mended = !mend::wrong(ran.source.root());
@@ -111,6 +110,16 @@ impl Ran {
         let path = VirtualPath::new(format!("{slot}.typ")).expect("a plain name");
         let source = Source::new(RootedPath::new(VirtualRoot::Project, path).intern(), text.into());
         Ran { written: Written { text: text.into(), added: Vec::new() }, source, key, after: *after, slot, pieces: Vec::new(), scope: scope.clone(), mistakes: Vec::new(), took: Duration::ZERO, read: Read::new(), gave_up: None }
+    }
+
+    /// What cannot be read in it.
+    fn unread(&self) -> Vec<Mistake> {
+        self.source.root().errors_and_warnings().0.into_iter().map(SourceDiagnostic::from).map(|d| self.mistake(&d, false)).collect()
+    }
+
+    /// The same, of a text that is not run.
+    pub fn unread_in(text: &str) -> Vec<Mistake> {
+        Self::not(0, text, 0, &Before::default()).unread()
     }
 
     /// `tell` what is wrong: once all is closed it may only be so because of that.
