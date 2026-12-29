@@ -561,7 +561,8 @@ fn name_of(name: &str, user: bool) -> String {
 
 impl Message {
     fn tell(&self, out: &mut String) {
-        writeln!(out, "  {}: {}", self.who, self.text).ok();
+        // Its other lines are seen to be its own, and nobody else's words.
+        writeln!(out, "  {}: {}", self.who, self.text.replace('\n', "\n    | ")).ok();
     }
 }
 

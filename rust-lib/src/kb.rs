@@ -658,12 +658,19 @@ fn frags_in(web: &HashWeb, flat: &[&Shown]) -> BTreeMap<Id, Vec<Frag>> {
 
 /// Splits a thread line's parts (see `kb_edit::reply_comment`).
 pub(crate) const AUTHOR_SEP: char = '\u{1F}';
+/// Where a message begins a new line: a line break would end it.
+pub(crate) const LINE_SEP: char = '\u{2028}';
+
+/// What is said, as a message has it.
+pub(crate) fn said(text: &str) -> String {
+    text.replace("\r\n", "\n").replace(['\r', AUTHOR_SEP], " ").trim().replace('\n', LINE_SEP.encode_utf8(&mut [0; 4]))
+}
 
 /// A thread line as a message: `<lead> U+001F <author> U+001F <text>`; before leads,
 /// `<author> U+001F <text>`, or unattributed text.
 pub(crate) fn message_of(line: &str) -> t::KbMessage {
     let mut parts = line.rsplitn(3, AUTHOR_SEP);
-    let text = parts.next().unwrap_or_default().to_string();
+    let text = parts.next().unwrap_or_default().replace(LINE_SEP, "\n");
     t::KbMessage { author: parts.next().unwrap_or_default().to_string(), text, lead: parts.next().map(Into::into) }
 }
 

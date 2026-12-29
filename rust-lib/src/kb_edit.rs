@@ -1246,12 +1246,12 @@ pub(crate) fn add_comment(sp: &mut SpaceState, page: &Id, block: &Id, start16: u
 /// as in `append_log`. Line breaks and separators inside either part would split or
 /// mis-attribute the line, so they become spaces.
 pub(crate) fn reply_comment(sp: &mut SpaceState, tag: &Id, message: &str, author: &str) -> HubResult<()> {
-    let flat = |s: &str| s.replace(['\n', '\r', kb::AUTHOR_SEP], " ").trim().to_string();
-    let message = flat(message);
+    let message = kb::said(message);
     if message.is_empty() {
         return Err(HubError::invalid("an empty message"));
     }
-    let (lead, author, sep) = (random_lead()?, flat(author), kb::AUTHOR_SEP);
+    let (lead, author, sep) = (random_lead()?, author.replace(['\n', '\r', kb::AUTHOR_SEP], " "), kb::AUTHOR_SEP);
+    let author = author.trim();
     let thread = open_seq(sp, *tag);
     let at = len(sp, &thread)?;
     insert_text(sp, &thread, at, &format!("{lead}{sep}{author}{sep}{message}\n"))
@@ -1259,19 +1259,19 @@ pub(crate) fn reply_comment(sp: &mut SpaceState, tag: &Id, message: &str, author
 
 /// The message of `author` that begins with `lead` says something else, or nothing: then it is gone.
 pub(crate) fn reword_comment(sp: &mut SpaceState, tag: &Id, lead: &str, message: &str, author: &str) -> HubResult<()> {
-    let flat = message.replace(['\n', '\r', kb::AUTHOR_SEP], " ");
+    let message = kb::said(message);
     let thread = object_id(KIND_SEQ, tag);
     let all = text(sp, &thread)?;
     let mut at = 0;
     for line in all.split_inclusive('\n') {
         let (said, long) = (kb::message_of(line.trim_end_matches('\n')), line.chars().count());
         if said.lead.as_deref() == Some(lead) && said.author == author {
-            if flat.trim().is_empty() {
+            if message.is_empty() {
                 return remove(sp, &thread, at, long);
             }
             let old = said.text.chars().count();
             let begin = at + long - usize::from(line.ends_with('\n')) - old;
-            insert_text(sp, &thread, begin + old, flat.trim())?;
+            insert_text(sp, &thread, begin + old, &message)?;
             return remove(sp, &thread, begin, old);
         }
         at += long;
@@ -2227,8 +2227,8 @@ mod tests {
             threads[0].messages.iter().map(|m| (m.author.as_str(), m.text.as_str())).collect();
         assert_eq!(
             msgs,
-            vec![("ana", "looks good"), ("", "two lines"), ("b o b", "sep in text")],
-            "one line per message, attributed when signed"
+            vec![("ana", "looks good"), ("", "two\nlines"), ("b o b", "sep in text")],
+            "each message is one, attributed when signed"
         );
         assert_eq!((threads[0].fragments[0].start, threads[0].fragments[0].end), (0, 1));
         // One says something else, by who wrote it, and then nothing.
@@ -2236,9 +2236,9 @@ mod tests {
         let said = |sp: &SpaceState| kb::comments(&sp.web, &page).unwrap()[0].messages.iter().map(|m| format!("{} {}", m.author, m.text)).collect::<Vec<_>>();
         assert!(reword_comment(&mut sp, &tag, &lead, "no", "").is_err());
         reword_comment(&mut sp, &tag, &lead, "looks\nbad ", "ana").unwrap();
-        assert_eq!(said(&sp), ["ana looks bad", " two lines", "b o b sep in text"]);
+        assert_eq!(said(&sp), ["ana looks\nbad", " two\nlines", "b o b sep in text"]);
         reword_comment(&mut sp, &tag, &lead, " ", "ana").unwrap();
-        assert_eq!(said(&sp), [" two lines", "b o b sep in text"]);
+        assert_eq!(said(&sp), [" two\nlines", "b o b sep in text"]);
         let resolved = |sp: &SpaceState| kb::comments(&sp.web, &page).unwrap().iter().map(|t| t.resolved).collect::<Vec<_>>();
         resolve_comment(&mut sp, &page, &tag, false).unwrap();
         assert_eq!(resolved(&sp), [true]);
@@ -2623,6 +2623,21 @@ mod tests {
         let old = kb::message_of("ana\u{1F}hi");
         assert_eq!((old.author.as_str(), old.text.as_str()), ("ana", "hi"));
         assert_eq!(kb::message_of("hi").text, "hi");
+    }
+
+    #[test]
+    fn a_comment_has_lines() {
+        let mut sp = space::in_memory();
+        let (page, a) = ws_page(&mut sp);
+        edit(&mut sp, &a, 0, 0, "text").unwrap();
+        let tag = add_comment(&mut sp, &page, &a, 0, 4).unwrap();
+        reply_comment(&mut sp, &tag, "one\r\ntwo\n", "ana").unwrap();
+        reply_comment(&mut sp, &tag, "yes", "bo").unwrap();
+        let said = |sp: &SpaceState| kb::comments(&sp.web, &page).unwrap().remove(0).messages;
+        let was = said(&sp);
+        assert_eq!(was.iter().map(|m| m.text.as_str()).collect::<Vec<_>>(), ["one\ntwo", "yes"]);
+        reword_comment(&mut sp, &tag, was[0].lead.as_deref().unwrap(), "one\n\nthree", "ana").unwrap();
+        assert_eq!(said(&sp).iter().map(|m| (m.author.as_str(), m.text.as_str())).collect::<Vec<_>>(), [("ana", "one\n\nthree"), ("bo", "yes")]);
     }
 
     #[test]
