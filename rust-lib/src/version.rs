@@ -529,12 +529,23 @@ pub(crate) fn words(old: &str, new: &str) -> Vec<t::KbChangePart> {
                 };
             }
         }
-        let (mut i, mut j) = (0, 0);
+        // With hardly a word kept it is another text, and read as one: the old, then the new.
+        let count = |all: &[&str]| all.iter().filter(|w| w.starts_with(char::is_alphanumeric)).count();
+        let (mut i, mut j, mut kept) = (0, 0, 0);
+        while i < ma.len() && j < mb.len() {
+            if ma[i] == mb[j] {
+                kept += count(&ma[i..=i]);
+                (i, j) = (i + 1, j + 1);
+            } else if common[(i + 1) * w + j] >= common[i * w + j + 1] { i += 1 } else { j += 1 }
+        }
+        let fewer = count(ma).min(count(mb));
+        let another = fewer > 2 && kept * 3 <= fewer;
+        (i, j) = (0, 0);
         while i < ma.len() || j < mb.len() {
-            if i < ma.len() && j < mb.len() && ma[i] == mb[j] {
+            if !another && i < ma.len() && j < mb.len() && ma[i] == mb[j] {
                 push(P::Same, ma[i]);
                 (i, j) = (i + 1, j + 1);
-            } else if j == mb.len() || (i < ma.len() && common[(i + 1) * w + j] >= common[i * w + j + 1]) {
+            } else if j == mb.len() || (i < ma.len() && (another || common[(i + 1) * w + j] >= common[i * w + j + 1])) {
                 push(P::Removed, ma[i]);
                 i += 1;
             } else {

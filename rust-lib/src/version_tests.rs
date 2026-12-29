@@ -180,6 +180,7 @@ fn words_keep_every_letter_of_both_texts() {
         assert_eq!((side(P::Added).as_str(), side(P::Removed).as_str()), (a, b));
     }
     assert_eq!(words("the quick fox", "the slow fox").len(), 4);
+    assert_eq!(words("One sigma, not two.", "The error bars show one sigma.").len(), 3, "old, new, and the dot");
 }
 
 #[test]

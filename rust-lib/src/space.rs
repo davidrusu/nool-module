@@ -281,6 +281,17 @@ fn log_path(dir: &Path, space: &str) -> PathBuf {
     dir.join(format!("{space}.log"))
 }
 
+/// What was written here (moved.rs): lost, only that is not known.
+fn own_path(dir: &Path, space: &str) -> PathBuf {
+    dir.join(format!("{space}.own"))
+}
+
+pub(crate) fn write_own(dir: &Path, space: &str, own: &[u8]) {
+    if let Err(e) = std::fs::write(own_path(dir, space), own) {
+        eprintln!("nool_module: what was written in {space:?} is not noted: {e}");
+    }
+}
+
 fn state_path(dir: &Path, space: &str) -> PathBuf {
     dir.join(format!("{space}.bin"))
 }
@@ -344,7 +355,11 @@ pub(crate) fn load_or_create(dir: &Path, space: &str) -> HubResult<SpaceState> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => HashWeb::new(),
         Err(e) => return Err(HubError::failed(format!("the saved space cannot be read: {e}"))),
     };
-    Ok(SpaceState { disk: Some(disk), ..SpaceState::new(web) })
+    let mut sp = SpaceState { disk: Some(disk), ..SpaceState::new(web) };
+    if let Ok(own) = std::fs::read(own_path(dir, space)) {
+        crate::moved::keep(&mut sp, &own);
+    }
+    Ok(sp)
 }
 
 /// The spaces persisted in `dir`, by their state files.

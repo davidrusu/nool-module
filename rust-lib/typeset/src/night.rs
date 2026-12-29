@@ -10,6 +10,8 @@ use typst::visualize::{Color, FixedStroke, Paint, ProcessColor};
 /// A ground at least this light is turned, and words and lines darker than `DARK`.
 const LIGHT: f32 = 0.65;
 const DARK: f32 = 0.62;
+/// As wide and high, in points, as a mark is at most.
+const MARK: f64 = 9.0;
 
 /// Whether what is written with this ink (`#rrggbb`) stands on a dark page.
 pub(crate) fn dark(ink: &str) -> bool {
@@ -30,7 +32,10 @@ fn turn(frame: &mut Frame) {
                 t.stroke.as_mut().into_iter().for_each(line);
             }
             FrameItem::Shape(s, _) => {
-                s.fill.as_mut().into_iter().for_each(ground);
+                // A small one is a mark, as a point of a plot is, with nothing written on it.
+                let size = s.geometry.bbox(None).size();
+                let mark = size.x.to_pt().max(size.y.to_pt()) < MARK;
+                s.fill.as_mut().into_iter().for_each(if mark { word } else { ground });
                 s.stroke.as_mut().into_iter().for_each(line);
             }
             _ => {}

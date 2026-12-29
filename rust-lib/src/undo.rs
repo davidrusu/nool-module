@@ -187,6 +187,8 @@ pub(crate) struct Undo {
     back: Vec<Focus>,
     /// Those that came back so: they may be anybody's words.
     again: HashSet<Id>,
+    /// By text, with its page: what was written here before the space was last opened.
+    before: HashMap<Id, (Id, HashSet<Id>)>,
     /// Steps are being made that go together: whether there is one yet.
     group: Option<bool>,
     /// What the last typing stood between, and whether what comes is somewhere else.
@@ -329,18 +331,42 @@ impl Undo {
     /// Those of them that are this hub's own words, and not text that it only moved or put back.
     pub(crate) fn worded(&self, obj: &Id) -> HashSet<Id> {
         let copies: HashSet<Id> = self.done.iter().flat_map(|s| &s.writes.carried).map(|c| self.now(c.1)).collect();
-        self.wrote(obj).into_iter().filter(|id| !copies.contains(id) && !self.again.contains(id)).collect()
+        let before = self.before.get(obj).into_iter().flat_map(|(_, ids)| ids).copied();
+        self.wrote(obj).into_iter().filter(|id| !copies.contains(id) && !self.again.contains(id)).chain(before).collect()
+    }
+
+    /// What is kept for the next time: by page and text, the last words last.
+    pub(crate) fn words(&self) -> Vec<(Id, Id, HashSet<Id>)> {
+        let mut all: Vec<(Id, Id)> = Vec::new();
+        for s in self.done.iter().rev() {
+            if let Scope::Page(p) | Scope::Agent(_, p) = s.scope {
+                for (obj, _) in &s.writes.inserted {
+                    if !all.contains(&(p, *obj)) { all.push((p, *obj)); }
+                }
+            }
+        }
+        for (obj, (p, _)) in &self.before {
+            if !all.contains(&(*p, *obj)) { all.push((*p, *obj)); }
+        }
+        all.into_iter().rev().map(|(p, obj)| (p, obj, self.worded(&obj))).collect()
+    }
+
+    /// As it was kept.
+    pub(crate) fn wrote_before(&mut self, page: Id, obj: Id, ids: Vec<Id>) {
+        self.before.entry(obj).or_insert_with(|| (page, HashSet::new())).1.extend(ids);
     }
 
     /// The texts of `page` that were written in here.
     pub(crate) fn written_on(&self, page: &Id) -> HashSet<Id> {
         let on = |s: &&Step| matches!(&s.scope, Scope::Page(p) | Scope::Agent(_, p) if p == page);
-        self.done.iter().filter(on).flat_map(|s| &s.writes.inserted).map(|(o, _)| *o).collect()
+        self.done.iter().filter(on).flat_map(|s| &s.writes.inserted).map(|(o, _)| *o)
+            .chain(self.before.iter().filter(|(_, (p, _))| p == page).map(|(o, _)| *o)).collect()
     }
 
     /// The pages something was written on here.
     pub(crate) fn pages(&self) -> HashSet<Id> {
-        self.done.iter().filter_map(|s| match s.scope { Scope::Page(p) | Scope::Agent(_, p) => Some(p), Scope::Canvas => None }).collect()
+        self.done.iter().filter_map(|s| match s.scope { Scope::Page(p) | Scope::Agent(_, p) => Some(p), Scope::Canvas => None })
+            .chain(self.before.values().map(|(p, _)| *p)).collect()
     }
 
     /// Elements of `from` are in `into` now, as others, and that is no step of its own.

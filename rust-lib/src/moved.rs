@@ -71,6 +71,35 @@ fn ids_of(seq: &HashSeq, stretches: &[[u8; STRETCH]], left: &mut usize) -> Optio
     Some(out)
 }
 
+/// What was written here, for the next time the space is opened: it still goes with the text around
+/// it then. A record is the page, the text and a stretch; the last `MAX_KEPT` of them.
+const RECORD: usize = 64 + STRETCH;
+const MAX_KEPT: usize = 512;
+
+pub(crate) fn kept(sp: &SpaceState) -> Vec<u8> {
+    let mut out: Vec<[u8; RECORD]> = Vec::new();
+    for (page, block, words) in sp.undo.words() {
+        let Some(seq) = sp.web.seq(&block) else { continue };
+        for (last, n) in stretches(seq, seq.iter_ids().filter(|id| words.contains(id))) {
+            let r = [&page.0[..], &block.0, &last.0, &n.to_le_bytes()].concat();
+            out.push(r.try_into().expect("a record"));
+        }
+    }
+    out.split_off(out.len().saturating_sub(MAX_KEPT)).concat()
+}
+
+pub(crate) fn keep(sp: &mut SpaceState, kept: &[u8]) {
+    let mut left = MAX_IDS;
+    for r in kept.as_chunks::<RECORD>().0 {
+        let id = |at: usize| Id(r[at..at + 32].try_into().expect("32 bytes"));
+        let (page, block) = (id(0), id(32));
+        let ids = sp.web.seq(&block).and_then(|seq| ids_of(seq, &[r[64..].try_into().expect("a stretch")], &mut left));
+        if let Some(ids) = ids {
+            sp.undo.wrote_before(page, block, ids);
+        }
+    }
+}
+
 fn key(block: &Id) -> String {
     format!("moved:{}:", hex::encode(block.0))
 }

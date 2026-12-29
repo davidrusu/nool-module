@@ -639,15 +639,16 @@ impl Shared {
         let (dir, taken) = {
             let mut st = self.lock();
             let Some(dir) = st.dir.clone() else { return };
-            let taken: Vec<(String, space::Save)> = st
+            let taken: Vec<(String, space::Save, Vec<u8>)> = st
                 .spaces
                 .iter_mut()
-                .filter_map(|(name, sp)| space::take_for_persist(sp).map(|b| (name.clone(), b)))
+                .filter_map(|(name, sp)| space::take_for_persist(sp).map(|b| (name.clone(), b, moved::kept(sp))))
                 .collect();
             (dir, taken)
         };
-        for (name, save) in taken {
+        for (name, save, own) in taken {
             let written = space::write_state(&dir, &name, &save);
+            space::write_own(&dir, &name, &own);
             if let Err(e) = &written {
                 eprintln!("nool_module: persisting {name:?} failed: {e}");
             }
@@ -668,13 +669,13 @@ impl Shared {
         // Written once whatever its state: a space joined and never edited is listed too.
         let mut written = false;
         loop {
-            let (dir, bytes) = {
+            let (dir, bytes, own) = {
                 let mut st = self.lock();
                 let dir = st.dir.clone();
                 let Some(sp) = st.spaces.get_mut(name) else { return Ok(None) };
                 match dir {
                     Some(dir) if sp.dirty || !written => {
-                        (dir, space::take_all(sp))
+                        (dir, space::take_all(sp), moved::kept(sp))
                     }
                     _ => {
                         let (topics, cipher) = st.spaces.remove(name).map_or_else(Default::default, |sp| (sp.topics(), sp.cipher));
@@ -683,6 +684,7 @@ impl Shared {
                     }
                 }
             };
+            space::write_own(&dir, name, &own);
             if let Err(e) = space::write_state(&dir, name, &bytes) {
                 if let Some(sp) = self.lock().spaces.get_mut(name) {
                     sp.not_saved();

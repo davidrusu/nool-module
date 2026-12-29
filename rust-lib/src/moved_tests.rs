@@ -640,3 +640,21 @@ fn an_undo_of_what_is_no_more_takes_nothing_else() {
     assert_eq!(went, Some(crate::undo::Went::Overruled));
     assert_eq!(leaves(&ann, &page)[0].1, "\u{2610} milk");
 }
+
+/// Quit in between, what was written meanwhile still goes with the words it was written in.
+#[test]
+fn words_of_before_a_restart_go_along_too() {
+    let (mut ann, mut bob, page, a) = two("Left at six. Home late.");
+    step(&mut bob, &page, |sp| edit(sp, &a, 23, 0, " Nobody sick.")).unwrap();
+    step(&mut ann, &page, |sp| enter(sp, &page, &a, 12)).unwrap();
+    let own = kept(&bob);
+    let mut again = space::in_memory();
+    hear(&mut again, &bob);
+    keep(&mut again, &own);
+    assert_eq!(kept(&again), own, "and the next time");
+    meet(&mut again, &mut ann);
+    let texts: Vec<String> = leaves(&ann, &page).into_iter().map(|l| l.1).collect();
+    assert_eq!(texts, ["Left at six.", " Home late. Nobody sick."]);
+    assert_eq!(leaves(&again, &page), leaves(&ann, &page));
+    keep(&mut again, &own[..50]);
+}
