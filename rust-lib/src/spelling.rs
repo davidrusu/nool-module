@@ -45,6 +45,9 @@ impl Spelling {
     pub(crate) fn offers(&self, word: &str) -> Vec<String> {
         let mut out = Vec::new();
         ENGLISH.suggest(word, &mut out);
+        // A word is seldom two, and seldom begun wrong.
+        let first = |w: &str| w.chars().next().map(|c| c.to_ascii_lowercase());
+        out.sort_by_key(|w| (w.contains([' ', '-']), first(w) != first(word)));
         out.truncate(OFFERS);
         out
     }
@@ -179,6 +182,7 @@ mod tests {
         let spelling = Spelling::new(file.clone());
         assert!(!spelling.knows("nool"));
         assert_eq!(spelling.offers("recieve")[0], "receive");
+        assert!(["weather", "whether"].contains(&spelling.offers("wheather")[0].as_str()));
         spelling.keep("nool", true).unwrap();
         let again = Spelling::new(file);
         assert!(again.knows("nool") && again.knows("Nool") && again.knows("Nool's"));

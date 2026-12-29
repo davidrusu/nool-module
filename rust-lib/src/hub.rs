@@ -84,6 +84,8 @@ pub(crate) struct Shared {
     chain: Mutex<ChainSetup>,
     /// `<state_dir>/chain`: λSQL's databases.
     chain_dir: Option<PathBuf>,
+    /// `<state_dir>/offline`: there while the user is, by choice.
+    offline: Option<PathBuf>,
     /// Held while state files are encoded and written (`space::write_state`); before `state`.
     writer: Mutex<()>,
     pub(crate) agents: Agents,
@@ -913,6 +915,9 @@ impl Provider for Hub {
                 Failure::new(ErrorCode::Module, format!("create {}: {e}", dir.display()))
             })?;
         }
+        // Who went offline is until they say otherwise.
+        let offline = state_dir.as_ref().map(|d| d.join("offline"));
+        let net = NetView { offline: offline.as_ref().is_some_and(|f| f.exists()), ..NetView::new() };
         let me = match &state_dir {
             Some(d) => Identity::load_or_create(d),
             None => Identity::fresh(),
@@ -929,7 +934,7 @@ impl Provider for Hub {
             state: Mutex::new(State {
                 dir,
                 spaces: HashMap::new(),
-                net: NetView::new(),
+                net,
                 presence: HashMap::new(),
                 secrets: HashMap::new(),
             }),
@@ -940,6 +945,7 @@ impl Provider for Hub {
             chain_tx,
             chain: Mutex::new(ChainSetup::default()),
             chain_dir,
+            offline,
             writer: Mutex::new(()),
             agents,
             spelling,
@@ -1327,6 +1333,12 @@ impl Provider for Hub {
             }
         }
         self.shared.set_net(|n| n.offline = request.offline);
+        if let Some(f) = &self.shared.offline {
+            let kept = if request.offline { std::fs::write(f, "") } else { std::fs::remove_file(f) };
+            if let Err(e) = kept.or_else(|e| if e.kind() == std::io::ErrorKind::NotFound { Ok(()) } else { Err(e) }) {
+                eprintln!("nool_module: whether this hub is offline is not kept: {e}");
+            }
+        }
         Ok(t::SetOfflineResponse { offline: request.offline })
     }
 
@@ -1979,7 +1991,9 @@ impl Provider for Hub {
 
     fn kb_set_title(&self, r: t::KbSetTitleRequest) -> Result<t::KbSetTitleResponse, Failure> {
         answer(self.author(&r.space, |sp| {
-            sp.undo.begin(if r.canvas == Some(true) { Scope::Canvas } else { Scope::Page(core_id(&r.page)) }, Kind::Nudge(core_id(&r.page)));
+            let page = core_id(&r.page);
+            let (scope, first) = (if r.canvas == Some(true) { Scope::Canvas } else { Scope::Page(page) }, kb::title_of(&sp.web, &page).is_empty());
+            sp.undo.begin(scope, if first && scope == Scope::Canvas { Kind::Name(page) } else { Kind::Nudge(page) });
             let actor = r.author.as_ref().map(|a| Actor { author: a.as_str(), at_ms: unix_ms() });
             kb_edit::set_title(sp, &core_id(&r.page), r.title.as_str(), actor.as_ref())?;
             Ok(t::KbSetTitleResponse::Map(t::KbSetTitleResponse_Map {}))

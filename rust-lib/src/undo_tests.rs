@@ -406,6 +406,18 @@ fn undo_of_a_split_and_of_a_page_in_use() {
     assert_eq!(kb::canvas(&sp.web).len(), 1);
 }
 
+/// A board goes with the name it was given when it was made.
+#[test]
+fn a_new_board_and_its_name_are_one_step() {
+    let mut sp = space::in_memory();
+    let board = step(&mut sp, Scope::Canvas, Kind::Other, |sp| create_board(sp, None, Some((0, 0)), &ANN)).unwrap();
+    step(&mut sp, Scope::Canvas, Kind::Name(board), |sp| set_title(sp, &board, "People", Some(&ANN))).unwrap();
+    back(&mut sp, Scope::Canvas, false);
+    assert!(kb::canvas(&sp.web).is_empty());
+    back(&mut sp, Scope::Canvas, true);
+    assert_eq!(kb::title_of(&sp.web, &board), "People");
+}
+
 /// Nor does one of Typst turn into a plain one, or lose the space's formatting.
 #[test]
 fn undo_of_a_typst_page_in_use() {

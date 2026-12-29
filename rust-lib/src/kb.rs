@@ -821,6 +821,11 @@ pub(crate) struct TreeNode {
     child: Option<PageChild>,
 }
 
+/// What a page or board is called; empty when it has no name.
+pub(crate) fn title_of(web: &HashWeb, page: &Id) -> String {
+    web.kv(page).and_then(|kv| strings_of(web, kv, "title").into_iter().next()).unwrap_or_default()
+}
+
 impl TreeNode {
     pub(crate) fn title(&self) -> String {
         self.titles.first().cloned().unwrap_or_default()
@@ -1358,7 +1363,7 @@ pub(crate) struct Card {
 }
 
 pub(crate) fn card(web: &HashWeb, page_obj: &Id) -> Card {
-    let title = web.kv(page_obj).and_then(|kv| strings_of(web, kv, "title").into_iter().next()).unwrap_or_default();
+    let title = title_of(web, page_obj);
     let (outline, blocks, _) = page_summary(web, page_obj);
     Card { title, outline, blocks }
 }

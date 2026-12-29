@@ -46,6 +46,8 @@ pub(crate) enum Kind {
     Split,
     /// A file put in a block: undone together with the making of that block, just before.
     Fill(Id),
+    /// The first name of what was made just before: undone together with that.
+    Name(Id),
     /// What is done to a block, wherever that is written.
     At(Id),
     /// A page taken out of the trash: undone, it goes back there, whatever is in it.
@@ -57,6 +59,7 @@ pub(crate) enum Kind {
 const PAUSE: Duration = Duration::from_millis(1000);
 const LATELY: Duration = Duration::from_secs(10);
 const FILLED: Duration = Duration::from_secs(3);
+const NAMED: Duration = Duration::from_secs(60);
 const MAX_STEPS: usize = 500;
 /// Elements all steps may name together: about 32 MB of ids.
 const MAX_ELEMENTS: usize = 1_000_000;
@@ -358,8 +361,12 @@ impl Undo {
 }
 
 fn makes_room(last: &Step, next: &Step) -> bool {
-    let Kind::Fill(block) = next.kind else { return false };
-    last.scope == next.scope && next.at.duration_since(last.at) < FILLED && (last.kind == Kind::Split || last.writes.places.iter().any(|p| p.key == block))
+    let (block, within) = match next.kind {
+        Kind::Fill(block) => (block, FILLED),
+        Kind::Name(node) => (node, NAMED),
+        _ => return false,
+    };
+    last.scope == next.scope && next.at.duration_since(last.at) < within && (last.kind == Kind::Split || last.writes.places.iter().any(|p| p.key == block))
 }
 
 fn goes_with(last: &Step, next: &Step) -> bool {

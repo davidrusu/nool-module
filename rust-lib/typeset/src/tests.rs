@@ -751,3 +751,19 @@ fn lists_beside_each_other_stay_apart() {
     assert!(tall[..5].iter().all(|h| (h - tall[0]).abs() < 3), "{tall:?}");
     assert!(same(&d[3], &d[4]) && same(&d[2], &d[6]), "numbered on from the block before, and from one after others");
 }
+
+/// A pale ground and dark words of a writer's choosing can be read on a dark page too.
+#[test]
+fn chosen_colors_turn_with_the_page() {
+    let block = "#rect(width: 100pt, height: 40pt, fill: rgb(\"#f3e5df\"), stroke: none)\n#rect(width: 100pt, height: 40pt, fill: rgb(\"#7a2f22\"), stroke: none)";
+    let seen = |ink: &str| {
+        let screen = Screen { width: 200.0, ink: ink.into(), scale: 1.0 };
+        let drawn = Setter::default().set(&screen, "", &whole(&[block]), &HashMap::new(), LONG).0;
+        let png = Pixmap::decode_png(&drawn[0].picture.as_ref().unwrap().png).unwrap();
+        let grey = |y: u32| { let p = png.pixel(50, y).unwrap(); (u32::from(p.red()) + u32::from(p.green()) + u32::from(p.blue())) / 3 };
+        (grey(30), grey(80))
+    };
+    let (day, night) = (seen("#222222"), seen("#eeeeee"));
+    assert!(day.0 > 200 && night.0 < 90, "{day:?} {night:?}");
+    assert_eq!(day.1, night.1, "a dark ground is one on either");
+}

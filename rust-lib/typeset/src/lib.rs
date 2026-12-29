@@ -10,6 +10,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
@@ -32,6 +33,7 @@ mod files;
 mod look;
 mod map;
 mod mend;
+mod night;
 pub mod process;
 mod run;
 mod says;
@@ -386,7 +388,11 @@ impl Laid {
         if let Some(page) = laid.document.clone() {
             laid.draw(&page, &parts, widths, screen);
         }
-        typst::comemo::evict(20);
+        // What took long is still known after some sentences elsewhere on the page.
+        static SETS: AtomicUsize = AtomicUsize::new(0);
+        if SETS.fetch_add(1, Ordering::Relaxed) % 10 == 9 {
+            typst::comemo::evict(20);
+        }
         laid
     }
 
@@ -425,10 +431,11 @@ impl Laid {
             }
             frames.push((i, frame));
         }
+        let dark = night::dark(&screen.ink);
         let pictures: Vec<_> = frames.into_par_iter().map(|(i, frame)| {
             let part = &parts[BLOCKS + i];
-            let from = hash128(&(&frame, screen.scale.to_bits(), part.text()));
-            let mut picture = self.pictures.get(&from).cloned().unwrap_or_else(|| picture(&frame, from, screen.scale, part, &place));
+            let from = hash128(&(&frame, screen.scale.to_bits(), dark, part.text()));
+            let mut picture = self.pictures.get(&from).cloned().unwrap_or_else(|| picture(&frame, from, screen.scale, dark, part, &place));
             // Where a link in the page goes depends on the rest of it.
             if picture.map.links.iter().any(|l| l.to.starts_with("y:")) {
                 picture.map = Arc::new(read(&frame, part, &place));
@@ -449,8 +456,8 @@ fn even(length: Abs) -> Abs {
     Abs::pt((length.to_pt() * 1024.0).round() / 1024.0)
 }
 
-fn picture(frame: &Frame, name: u128, scale: f32, part: &Ran, down: &dyn Fn(&Destination) -> Option<Abs>) -> Picture {
-    let png = drawn(frame.clone(), scale);
+fn picture(frame: &Frame, name: u128, scale: f32, dark: bool, part: &Ran, down: &dyn Fn(&Destination) -> Option<Abs>) -> Picture {
+    let png = drawn(if dark { night::turned(frame.clone()) } else { frame.clone() }, scale);
     Picture { name, top: -ROOM, width: frame.width().to_pt(), height: frame.height().to_pt(), png: Arc::new(png), map: Arc::new(read(frame, part, down)) }
 }
 

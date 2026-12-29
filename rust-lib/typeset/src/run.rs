@@ -310,7 +310,13 @@ fn run(source: &Source, before: Scope, doing: &Mutex<String>, here: &Here) -> Do
             }
             let name = errors.first().filter(|_| !states(node.kind())).and_then(|d| {
                 let at = range(source, d.span)?.start;
-                let span = LinkedNode::new(source.root()).leaf_at(at, Side::After)?.span();
+                let root = LinkedNode::new(source.root());
+                let leaf = root.leaf_at(at, Side::After)?;
+                // A word is no number to reckon with: ten times one is ten of them.
+                if matches!(leaf.parent_kind(), Some(SyntaxKind::Binary | SyntaxKind::Unary)) {
+                    return None;
+                }
+                let span = leaf.span();
                 Some((d.message.strip_prefix("unknown variable: ")?, span))
             });
             match name {
