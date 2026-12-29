@@ -2197,7 +2197,7 @@ dependencies = [
 [[package]]
 name = "hashseq"
 version = "0.1.0"
-source = "git+https://github.com/davidrusu/hashseq?rev=10779b52ad301cb6370235eec32e17d861e07126#10779b52ad301cb6370235eec32e17d861e07126"
+source = "git+https://github.com/davidrusu/hashseq?rev=fef5eaa58c67dead1a10c1425a889a944e4f7226#fef5eaa58c67dead1a10c1425a889a944e4f7226"
 dependencies = [
  "blake3",
  "getrandom 0.2.17",
