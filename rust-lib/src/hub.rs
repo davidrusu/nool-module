@@ -2181,9 +2181,10 @@ impl Provider for Hub {
             }
             self.author(&r.space, |sp| {
                 sp.undo.begin(Scope::Page(core_id(&r.page)), Kind::Fill(core_id(&r.block)));
-                let artifact = kb_edit::insert_image(sp, &core_id(&r.page), &core_id(&r.block), &image, r.name.as_deref().unwrap_or_default())?;
-                Ok(t::KbInsertImageResponse::MapArtifact(t::KbInsertImageResponse_MapArtifact {
+                let (artifact, last) = kb_edit::insert_image(sp, &core_id(&r.page), &core_id(&r.block), &image, r.name.as_deref().unwrap_or_default())?;
+                Ok(t::KbInsertImageResponse::MapArtifactLast(t::KbInsertImageResponse_MapArtifactLast {
                     artifact: wire_id(&artifact),
+                    last: wire_id(&last),
                 }))
             })
         })())

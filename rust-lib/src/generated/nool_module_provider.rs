@@ -2988,22 +2988,25 @@ unsafe fn c_out_logos_nool_Kb_heading_t<'v>(a__: &mut sdk__::arena::CallArena, f
 }
 
 #[rustfmt::skip]
-unsafe fn c_in_logos_nool_Kb_insert_image_response_AR_Map_artifact_t(f__: &mut sdk__::convert::InFrame, mut inc__: ::core::option::Option<sdk__::cbor::Value>) -> ::core::result::Result<sdk__::convert::InAction, ::std::string::String> {
+unsafe fn c_in_logos_nool_Kb_insert_image_response_AR_Map_artifact_last_t(f__: &mut sdk__::convert::InFrame, mut inc__: ::core::option::Option<sdk__::cbor::Value>) -> ::core::result::Result<sdk__::convert::InAction, ::std::string::String> {
     sdk__::convert::depth_check(f__.depth)?;
-    let s__ = unsafe { &*f__.src.cast::<t__::C::logos_nool_Kb_insert_image_response_AR_Map_artifact_t>() };
+    let s__ = unsafe { &*f__.src.cast::<t__::C::logos_nool_Kb_insert_image_response_AR_Map_artifact_last_t>() };
     loop { match f__.pc {
         0 => { f__.pc = 1; return ::core::result::Result::Ok(sdk__::convert::InAction::Push(sdk__::convert::InFrame::new(c_in_logos_nool_Id_t, (&raw const s__.artifact).cast(), f__.depth + 1))); }
         1 => { f__.entries.push((sdk__::cbor::Value::text("artifact"), inc__.take().unwrap())); f__.pc = 2; }
+        2 => { f__.pc = 3; return ::core::result::Result::Ok(sdk__::convert::InAction::Push(sdk__::convert::InFrame::new(c_in_logos_nool_Id_t, (&raw const s__.last).cast(), f__.depth + 1))); }
+        3 => { f__.entries.push((sdk__::cbor::Value::text("last"), inc__.take().unwrap())); f__.pc = 4; }
         _ => return ::core::result::Result::Ok(sdk__::convert::InAction::Done(sdk__::cbor::Value::Map(::core::mem::take(&mut f__.entries)))),
     } }
 }
 
 #[rustfmt::skip]
-unsafe fn c_out_logos_nool_Kb_insert_image_response_AR_Map_artifact_t<'v>(a__: &mut sdk__::arena::CallArena, f__: &mut sdk__::convert::OutFrame<'v>) -> ::core::result::Result<::core::option::Option<sdk__::convert::OutFrame<'v>>, ::std::string::String> {
+unsafe fn c_out_logos_nool_Kb_insert_image_response_AR_Map_artifact_last_t<'v>(a__: &mut sdk__::arena::CallArena, f__: &mut sdk__::convert::OutFrame<'v>) -> ::core::result::Result<::core::option::Option<sdk__::convert::OutFrame<'v>>, ::std::string::String> {
     sdk__::convert::depth_check(f__.depth)?;
-    let d__ = unsafe { &mut *f__.dst.cast::<t__::C::logos_nool_Kb_insert_image_response_AR_Map_artifact_t>() };
+    let d__ = unsafe { &mut *f__.dst.cast::<t__::C::logos_nool_Kb_insert_image_response_AR_Map_artifact_last_t>() };
     loop { match f__.pc {
         0 => { let fv__ = f__.v.get("artifact").ok_or_else(|| ::std::string::String::from("missing field"))?; f__.pc = 1; return ::core::result::Result::Ok(::core::option::Option::Some(sdk__::convert::OutFrame::new(c_out_logos_nool_Id_t, fv__, (&raw mut d__.artifact).cast(), f__.depth + 1))); }
+        1 => { let fv__ = f__.v.get("last").ok_or_else(|| ::std::string::String::from("missing field"))?; f__.pc = 2; return ::core::result::Result::Ok(::core::option::Option::Some(sdk__::convert::OutFrame::new(c_out_logos_nool_Id_t, fv__, (&raw mut d__.last).cast(), f__.depth + 1))); }
         _ => return ::core::result::Result::Ok(::core::option::Option::None),
     } }
 }
@@ -8189,7 +8192,7 @@ unsafe fn c_in_logos_nool_Kb_insert_image_response_t(f__: &mut sdk__::convert::I
     if f__.pc == 1 { return ::core::result::Result::Ok(sdk__::convert::InAction::Done(inc__.unwrap())); }
     let s__ = unsafe { &*f__.src.cast::<t__::C::logos_nool_Kb_insert_image_response_t>() };
     match s__.kind {
-        0 => { f__.pc = 1; ::core::result::Result::Ok(sdk__::convert::InAction::Push(sdk__::convert::InFrame::new(c_in_logos_nool_Kb_insert_image_response_AR_Map_artifact_t, (unsafe { &raw const s__.value.arm_Map_artifact }).cast(), f__.depth + 1))) }
+        0 => { f__.pc = 1; ::core::result::Result::Ok(sdk__::convert::InAction::Push(sdk__::convert::InFrame::new(c_in_logos_nool_Kb_insert_image_response_AR_Map_artifact_last_t, (unsafe { &raw const s__.value.arm_Map_artifact_last }).cast(), f__.depth + 1))) }
         1 => { f__.pc = 1; ::core::result::Result::Ok(sdk__::convert::InAction::Push(sdk__::convert::InFrame::new(c_in_logos_nool_Kb_insert_image_response_AR_Map_failure_t, (unsafe { &raw const s__.value.arm_Map_failure }).cast(), f__.depth + 1))) }
         k__ => ::core::result::Result::Err(::std::format!("invalid discriminant {k__} for logos_nool_Kb_insert_image_response_t")),
     }
@@ -8203,7 +8206,7 @@ unsafe fn c_out_logos_nool_Kb_insert_image_response_t<'v>(a__: &mut sdk__::arena
     let d__ = unsafe { &mut *f__.dst.cast::<t__::C::logos_nool_Kb_insert_image_response_t>() };
     let arm__ = sdk__::schema::select_arm(<t__::nool::KbInsertImageResponse as sdk__::typed::Typed>::schema(), f__.v).ok_or_else(|| ::std::string::String::from("no matching choice arm"))?;
     match arm__ {
-        1 => { d__.kind = 0; ::core::result::Result::Ok(::core::option::Option::Some(sdk__::convert::OutFrame::new(c_out_logos_nool_Kb_insert_image_response_AR_Map_artifact_t, f__.v, (unsafe { &raw mut d__.value.arm_Map_artifact }).cast(), f__.depth + 1))) }
+        1 => { d__.kind = 0; ::core::result::Result::Ok(::core::option::Option::Some(sdk__::convert::OutFrame::new(c_out_logos_nool_Kb_insert_image_response_AR_Map_artifact_last_t, f__.v, (unsafe { &raw mut d__.value.arm_Map_artifact_last }).cast(), f__.depth + 1))) }
         0 => { d__.kind = 1; ::core::result::Result::Ok(::core::option::Option::Some(sdk__::convert::OutFrame::new(c_out_logos_nool_Kb_insert_image_response_AR_Map_failure_t, f__.v, (unsafe { &raw mut d__.value.arm_Map_failure }).cast(), f__.depth + 1))) }
         _ => ::core::result::Result::Err(::std::string::String::from("unexpected choice arm")),
     }

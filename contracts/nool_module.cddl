@@ -1523,8 +1523,9 @@ nool.kb_insert_image_request = {
   ? name: tstr,
 }
 
+; `last`: the last block that came of it.
 nool.kb_insert_image_response =
-  { artifact: nool.id } /
+  { artifact: nool.id, last: nool.id } /
   { failure: nool.failure }
 
 ; A 2x2 table embedded at `pos`: a seq of row refs, each a seq of cell refs, each cell a text

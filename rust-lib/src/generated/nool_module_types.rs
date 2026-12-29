@@ -2042,11 +2042,11 @@ pub static S__KbInsertImageRequest: sdk__::schema::Node = sdk__::schema::Node::M
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KbInsertImageResponse {
     MapFailure(KbInsertImageResponse_MapFailure),
-    MapArtifact(KbInsertImageResponse_MapArtifact),
+    MapArtifactLast(KbInsertImageResponse_MapArtifactLast),
 }
-impl sdk__::typed::Encode for KbInsertImageResponse { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { match self { Self::MapFailure(x1__) => { sdk__::typed::Encode::encode(x1__, s__); } Self::MapArtifact(x1__) => { sdk__::typed::Encode::encode(x1__, s__); } } } }
-impl sdk__::typed::FromValid for KbInsertImageResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbInsertImageResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapFailure(<KbInsertImageResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapArtifact(<KbInsertImageResponse_MapArtifact as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
-impl sdk__::wipe::Wipe for KbInsertImageResponse { fn wipe(&mut self) { match self { Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapArtifact(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
+impl sdk__::typed::Encode for KbInsertImageResponse { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { match self { Self::MapFailure(x1__) => { sdk__::typed::Encode::encode(x1__, s__); } Self::MapArtifactLast(x1__) => { sdk__::typed::Encode::encode(x1__, s__); } } } }
+impl sdk__::typed::FromValid for KbInsertImageResponse { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { match sdk__::schema::select_arm(&S__KbInsertImageResponse, v__)? { 0 => ::core::option::Option::Some(Self::MapFailure(<KbInsertImageResponse_MapFailure as sdk__::typed::FromValid>::from_valid(v__)?)), 1 => ::core::option::Option::Some(Self::MapArtifactLast(<KbInsertImageResponse_MapArtifactLast as sdk__::typed::FromValid>::from_valid(v__)?)), _ => ::core::option::Option::None } } }
+impl sdk__::wipe::Wipe for KbInsertImageResponse { fn wipe(&mut self) { match self { Self::MapFailure(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } Self::MapArtifactLast(x1__) => { sdk__::wipe::Wipe::wipe(x1__); } }} }
 impl sdk__::typed::Typed for KbInsertImageResponse { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertImageResponse } }
 pub static S__KbInsertImageResponse: sdk__::schema::Node = sdk__::schema::Node::Choice(&I__479, &P__483);
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -2059,14 +2059,15 @@ impl sdk__::wipe::Wipe for KbInsertImageResponse_MapFailure { fn wipe(&mut self)
 impl sdk__::typed::Typed for KbInsertImageResponse_MapFailure { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertImageResponse_MapFailure } }
 static S__KbInsertImageResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node::Map(&F__484);
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct KbInsertImageResponse_MapArtifact {
+pub struct KbInsertImageResponse_MapArtifactLast {
     pub artifact: Id,
+    pub last: Id,
 }
-impl sdk__::typed::Encode for KbInsertImageResponse_MapArtifact { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_map_head(s__, 1usize); sdk__::cbor::write_text(s__, "artifact"); sdk__::typed::Encode::encode(&self.artifact, s__);  } }
-impl sdk__::typed::FromValid for KbInsertImageResponse_MapArtifact { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { artifact: <Id as sdk__::typed::FromValid>::from_valid(v__.get("artifact")?)?, }) } }
-impl sdk__::wipe::Wipe for KbInsertImageResponse_MapArtifact { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.artifact); } }
-impl sdk__::typed::Typed for KbInsertImageResponse_MapArtifact { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertImageResponse_MapArtifact } }
-static S__KbInsertImageResponse_MapArtifact: sdk__::schema::Node = sdk__::schema::Node::Map(&F__485);
+impl sdk__::typed::Encode for KbInsertImageResponse_MapArtifactLast { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_map_head(s__, 2usize); sdk__::cbor::write_text(s__, "last"); sdk__::typed::Encode::encode(&self.last, s__); sdk__::cbor::write_text(s__, "artifact"); sdk__::typed::Encode::encode(&self.artifact, s__);  } }
+impl sdk__::typed::FromValid for KbInsertImageResponse_MapArtifactLast { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { artifact: <Id as sdk__::typed::FromValid>::from_valid(v__.get("artifact")?)?, last: <Id as sdk__::typed::FromValid>::from_valid(v__.get("last")?)?, }) } }
+impl sdk__::wipe::Wipe for KbInsertImageResponse_MapArtifactLast { fn wipe(&mut self) { sdk__::wipe::Wipe::wipe(&mut self.artifact); sdk__::wipe::Wipe::wipe(&mut self.last); } }
+impl sdk__::typed::Typed for KbInsertImageResponse_MapArtifactLast { fn schema() -> &'static sdk__::schema::Node { &S__KbInsertImageResponse_MapArtifactLast } }
+static S__KbInsertImageResponse_MapArtifactLast: sdk__::schema::Node = sdk__::schema::Node::Map(&F__485);
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct KbInsertPageLinkRequest {
     pub base: ::core::option::Option<u64>,
@@ -6136,13 +6137,13 @@ static F__475: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "focus"
 static F__476: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
 static N__477: sdk__::schema::Node = sdk__::schema::Node::Bytes(sdk__::schema::Size { min: 1, max: 16777216 });
 static F__478: [sdk__::schema::Field; 5] = [sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "bytes", optional: false, node: &N__477 }, sdk__::schema::Field { name: "name", optional: true, node: &sdk__::schema::TSTR }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
-static I__479: [&sdk__::schema::Node; 2] = [&S__KbInsertImageResponse_MapFailure, &S__KbInsertImageResponse_MapArtifact];
+static I__479: [&sdk__::schema::Node; 2] = [&S__KbInsertImageResponse_MapFailure, &S__KbInsertImageResponse_MapArtifactLast];
 static P__480: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static P__481: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(1);
 static B__482: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__480) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__481) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
 static P__483: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "artifact", &B__482);
 static F__484: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__485: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "artifact", optional: false, node: &S__Id }];
+static F__485: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "artifact", optional: false, node: &S__Id }, sdk__::schema::Field { name: "last", optional: false, node: &S__Id }];
 static F__486: [sdk__::schema::Field; 6] = [sdk__::schema::Field { name: "base", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "pos", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "space", optional: false, node: &S__Space }, sdk__::schema::Field { name: "target", optional: false, node: &S__Id }];
 static I__487: [&sdk__::schema::Node; 2] = [&S__KbInsertPageLinkResponse_Map, &S__KbInsertPageLinkResponse_MapFailure];
 static P__488: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
@@ -7814,8 +7815,9 @@ pub struct logos_nool_Kb_heading_t {
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
-pub struct logos_nool_Kb_insert_image_response_AR_Map_artifact_t {
+pub struct logos_nool_Kb_insert_image_response_AR_Map_artifact_last_t {
     pub artifact: logos_nool_Id_t,
+    pub last: logos_nool_Id_t,
 }
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9502,12 +9504,12 @@ pub struct logos_nool_Kb_insert_block_response_t {
     pub value: logos_nool_Kb_insert_block_response_t_value,
 }
 pub type logos_nool_Kb_insert_image_response_KIND_t = u32;
-pub const LOGOS_ARM_nool_Kb_insert_image_response_CASE_Map_artifact: logos_nool_Kb_insert_image_response_KIND_t = 0;
+pub const LOGOS_ARM_nool_Kb_insert_image_response_CASE_Map_artifact_last: logos_nool_Kb_insert_image_response_KIND_t = 0;
 pub const LOGOS_ARM_nool_Kb_insert_image_response_CASE_Map_failure: logos_nool_Kb_insert_image_response_KIND_t = 1;
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub union logos_nool_Kb_insert_image_response_t_value {
-    pub arm_Map_artifact: logos_nool_Kb_insert_image_response_AR_Map_artifact_t,
+    pub arm_Map_artifact_last: logos_nool_Kb_insert_image_response_AR_Map_artifact_last_t,
     pub arm_Map_failure: logos_nool_Kb_insert_image_response_AR_Map_failure_t,
 }
 #[repr(C)]

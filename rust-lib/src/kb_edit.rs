@@ -918,14 +918,14 @@ pub(crate) fn make_region(sp: &mut SpaceState, page: &Id, block: &Id, kind: &str
 }
 
 /// Stores `image` (a Bytes value the caller sized against the frame cap) and embeds it as its
-/// own block. A Typst document takes any file that is text too, as something to compute with.
-pub(crate) fn insert_image(sp: &mut SpaceState, page: &Id, block: &Id, image: &Value, name: &str) -> HubResult<Id> {
+/// own block, or what is in it as blocks. With it, the last block that came. A Typst document takes any file that is text too, as something to compute with.
+pub(crate) fn insert_image(sp: &mut SpaceState, page: &Id, block: &Id, image: &Value, name: &str) -> HubResult<(Id, Id)> {
     let typst = kb::page_kind(&sp.web, page).is_some_and(|k| k == kb::TYPST || k == kb::FORMATTING);
     if [".md", ".markdown", ".txt"].iter().filter(|e| typst || **e != ".txt").any(|e| name.to_lowercase().ends_with(e))
         && let Some(notes) = match image { Value::Bytes(b) => std::str::from_utf8(b).ok(), Value::String(s) => Some(s.as_str()), _ => None }
     {
-        insert_notes(sp, page, block, notes, typst)?;
-        return Ok(sp.provide_value(image));
+        let last = insert_notes(sp, page, block, notes, typst)?;
+        return Ok((sp.provide_value(image), last));
     }
     if !typst && !matches!(image, Value::Bytes(b) if kb::sniff_image(b).is_some()) {
         return Err(HubError::invalid("not a PNG, JPEG, GIF or WebP image"));
@@ -943,17 +943,17 @@ pub(crate) fn insert_image(sp: &mut SpaceState, page: &Id, block: &Id, image: &V
         Some(text) => insert_text(sp, &target, 0, &text)?,
         None => { insert_ref(sp, &target, 0, artifact)?; }
     }
-    Ok(artifact)
+    Ok((artifact, target))
 }
 
 /// What is written in a Markdown file, as if it were pasted: after `block`, or from there on if it is empty.
-fn insert_notes(sp: &mut SpaceState, page: &Id, block: &Id, notes: &str, typst: bool) -> HubResult<()> {
+fn insert_notes(sp: &mut SpaceState, page: &Id, block: &Id, notes: &str, typst: bool) -> HubResult<Id> {
     let v = view(sp, page)?;
     let (parent, atom) = below(sp, &v, block)?;
     let (mut at, mut after) = if len(sp, block)? == 0 { (*block, atom) } else { link_leaf_after(sp, &parent, Some(atom), random_origin()?)? };
     if !typst {
         let notes = crate::md::known_only(notes, |id| sp.web.kv(id).is_some());
-        return paste_markdown(sp, page, &at, 0, &crate::md::parse(&notes)).map(drop);
+        return paste_markdown(sp, page, &at, 0, &crate::md::parse(&notes)).map(|f| f.block);
     }
     let blocks = crate::foreign::as_typst(notes)?;
     let blocks = if blocks.is_empty() { vec![notes.trim().to_string()] } else { blocks };
@@ -963,7 +963,7 @@ fn insert_notes(sp: &mut SpaceState, page: &Id, block: &Id, notes: &str, typst: 
         }
         insert_text(sp, &at, 0, text)?;
     }
-    Ok(())
+    Ok(at)
 }
 
 /// Keeps a file for a Typst page: the name it has there, and how a document uses it.
@@ -1892,9 +1892,10 @@ mod tests {
             insert_text(&mut sp, &first, 0, "A.").unwrap();
             let last = open_block(&mut sp, &page, Some(first), random_origin().unwrap()).unwrap();
             insert_text(&mut sp, &last, 0, "B.").unwrap();
-            insert_image(&mut sp, &page, &first, &Value::Bytes(b"# Notes\n\nSome **bold** ones.\n".to_vec()), "Old.md").unwrap();
+            let (_, end) = insert_image(&mut sp, &page, &first, &Value::Bytes(b"# Notes\n\nSome **bold** ones.\n".to_vec()), "Old.md").unwrap();
             let now: Vec<String> = kb::source(&sp.web, &page).iter().map(|b| b.text.to_string()).collect();
             assert_eq!(now, said);
+            assert_eq!(end, kb::source(&sp.web, &page)[2].obj, "the next file goes behind it");
         }
     }
 
@@ -2313,7 +2314,7 @@ mod tests {
         let page = create_typst(&mut sp, None, None, &actor).unwrap();
         let block = kb::source(&sp.web, &page)[0].obj;
         let png = Value::Bytes([&[0x89, b'P', b'N', b'G'][..], &[0; 32]].concat());
-        let artifact = insert_image(&mut sp, &page, &block, &png, "My boat (1).PNG").unwrap();
+        let (artifact, _) = insert_image(&mut sp, &page, &block, &png, "My boat (1).PNG").unwrap();
         let name = format!("My-boat-1-{}.png", hex::encode(&artifact.0[..4]));
         let blocks = kb::source(&sp.web, &page);
         assert_eq!(blocks[0].text, format!("#align(center, image(\"{name}\"))"));
@@ -2325,7 +2326,7 @@ mod tests {
             let csv = insert_image(&mut sp, &page, &block, &Value::Bytes(format!("a,{name}").into_bytes()), name).unwrap();
             let blocks = kb::source(&sp.web, &page);
             assert!(blocks[1].text.starts_with(use_), "{}", blocks[1].text);
-            assert!(kb::files(&sp.web, &page, &blocks).values().any(|a| *a == csv));
+            assert!(kb::files(&sp.web, &page, &blocks).values().any(|a| *a == csv.0));
         }
         insert_image(&mut sp, &page, &block, &Value::Bytes(b"run,\"a, b\"\n1,2\n".to_vec()), "runs.csv").unwrap();
         assert!(kb::source(&sp.web, &page)[1].text.ends_with("\n#table(columns: 2, table.header(..runs.first().map(strong)), ..runs.slice(1).flatten())"));
