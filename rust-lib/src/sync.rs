@@ -11,7 +11,7 @@
 //! object the sender holds in `[lo, hi]` (inclusive) and nothing else. A frame is therefore
 //! self-contained: an object in the range that it does not name is one the sender lacks.
 //!
-//! The answer to a range is what the asker lacks there, as 0xDF delta frames packed under the
+//! The answer to a range is what the asker lacks there, as 0xDB delta frames packed under the
 //! cap: the missing ops, each in the same frame as the small artifacts it names, with the large
 //! ones (pictures) in frames of their own ahead of their ops. The order is that of `steps`.
 //! When the asker may hold something the answerer lacks, the answerer gets its own frontier
@@ -21,13 +21,12 @@
 //! the artifacts its ops name and it lacks (`missing_artifacts`), and a peer answers the list
 //! with what it holds (`answer_want`).
 //!
-//! The frames are the hub's: hashseq's 0xC1 and 0xDF encodings are used as they are.
+//! The frames are the hub's: hashseq's 0xC1 and 0xDB encodings are used as they are.
 
 use std::collections::{BTreeSet, HashSet};
 
 use hashseq::encoding::{
-    DELTA_TAG, EncodableOp, FRONTIER_TAG, WIRE_ARTIFACT_MAX, decode_frontier, encode_id,
-    encode_id_set, encode_op, encode_varint, pack_ops,
+    FRONTIER_TAG, WIRE_ARTIFACT_MAX, decode_frontier, encode_frame, encode_group, encode_id, encode_id_set, encode_ops,
 };
 use hashseq::hash_node::{Op, Payload};
 use hashseq::hashweb::{DeltaGroup, HashWebClock};
@@ -47,8 +46,8 @@ const DIGEST: usize = 8;
 const RANGE_HEADER: usize = 1 + 32 + 32;
 /// A delta frame's own header, bounded: tag, artifact count (a varint under 2^21).
 const DELTA_HEADER_MAX: usize = 1 + 3;
-/// A delta group's header, bounded: kind, origin, node count (likewise).
-const GROUP_HEADER_MAX: usize = 1 + 32 + 3;
+/// A delta group's header, bounded: kind, origin, size (a varint under 2^28).
+const GROUP_HEADER_MAX: usize = 1 + 32 + 4;
 
 /// The largest artifact that rides in the delta naming it; a larger one gets its own frame.
 /// Far below the cap, so an op and its artifacts always fit a frame together.
@@ -270,8 +269,8 @@ pub(crate) fn answer(web: &HashWeb, lo: &Id, hi: &Id, theirs: &HashWebClock, cap
     frames
 }
 
-/// The most removes a frame may stand for. Spans pack thousands of them into a few dozen bytes,
-/// so a frame's size does not bound the memory it takes.
+/// The most removes a frame may stand for: any number of them pack into a few bytes, so a frame's
+/// size does not bound the memory it takes.
 pub(crate) const MAX_REMOVES: usize = 1 << 18;
 
 /// Room for one wanted artifact in a frame: the object that names it, and its id.
@@ -423,84 +422,76 @@ pub(crate) fn whole_frames(web: &HashWeb, groups: &[DeltaGroup]) -> Vec<Vec<u8>>
     frames
 }
 
-/// Delta groups as 0xDF frames within `cap`, entries in order: typing chains packed as runs,
-/// other nodes standalone (`pack_ops`), and with each entry the small artifacts it names that no
-/// earlier frame of this call carries. A group splits across frames between entries; a lost
-/// frame orphans what follows until a later answer fills the gap. An entry that alone overflows
-/// the cap goes out alone, for the cap check to count.
+/// Delta groups as 0xDB frames within `cap`, each group's ops as a bundle and with the small
+/// artifacts they name that no earlier frame of this call carries. A group is divided only where
+/// it fits no frame; a lost frame orphans what follows until a later answer fills the gap. An op
+/// too large for any frame goes out alone, for the cap check to count.
 pub(crate) fn delta_frames(web: &HashWeb, groups: &[DeltaGroup], cap: usize) -> Vec<Vec<u8>> {
     #[derive(Default)]
-    struct Frame {
-        artifacts: usize,
-        artifact_bytes: Vec<u8>,
-        groups: Vec<(u8, Id, usize, Vec<u8>)>,
+    struct Frame<'a> {
+        artifacts: Vec<&'a [u8]>,
+        groups: Vec<u8>,
         size: usize,
         removes: usize,
     }
-    impl Frame {
+    impl Frame<'_> {
         fn finish(self, out: &mut Vec<Vec<u8>>) {
-            if self.groups.is_empty() {
-                return;
+            if !self.groups.is_empty() {
+                let mut f = encode_frame(self.artifacts.into_iter());
+                f.extend(self.groups);
+                out.push(f);
             }
-            let mut f = vec![DELTA_TAG];
-            encode_varint(self.artifacts, &mut f);
-            f.extend_from_slice(&self.artifact_bytes);
-            for (kind, origin, n, entries) in self.groups {
-                f.push(kind);
-                encode_id(&origin, &mut f);
-                encode_varint(n, &mut f);
-                f.extend_from_slice(&entries);
-            }
-            out.push(f);
         }
     }
-    let counted = |bytes: &[u8], to: &mut Vec<u8>| {
-        encode_varint(bytes.len(), to);
-        to.extend_from_slice(bytes);
-    };
 
-    let mut out = Vec::new();
-    let mut frame = Frame { size: DELTA_HEADER_MAX, ..Frame::default() };
+    let room = cap.saturating_sub(DELTA_HEADER_MAX);
+    let (mut out, mut frame) = (Vec::new(), Frame::default());
     let mut sent: HashSet<Id> = HashSet::new();
     for (kind, origin, nodes) in groups {
         let obj = hashseq::object_id(*kind, origin);
-        let mut opened = false;
-        for op in pack_ops(nodes, web.seq(&obj)) {
-            let mut bytes = Vec::new();
-            encode_op(&op, &mut bytes);
-            let mut entry = Vec::with_capacity(bytes.len() + 3);
-            counted(&bytes, &mut entry);
-            let (mut names, mut named) = (Vec::new(), 0);
-            if let EncodableOp::Node(node) = &op {
-                for id in node.value_refs() {
-                    if let Some(b) = web.artifact_bytes_in(&obj, id)
-                        && b.len() <= inline_max(cap)
-                        && sent.insert(*id)
-                    {
-                        counted(b, &mut names);
-                        named += 1;
+        let (mut rest, mut n) = (&nodes[..], nodes.len());
+        while !rest.is_empty() {
+            // As many of the ops as fit a frame.
+            n = n.min(rest.len());
+            let (part, ids) = loop {
+                let ops = &rest[..n];
+                let mut part = Frame::default();
+                let mut ids = HashSet::new();
+                encode_group(*kind, origin, &encode_ops(ops, origin, web.seq(&obj)), &mut part.groups);
+                part.size = GROUP_HEADER_MAX + part.groups.len();
+                for op in ops {
+                    match &op.op {
+                        Op::Insert { payload: Payload::Char(_), .. } => continue,
+                        Op::Remove(_) => part.removes += 1,
+                        _ => {}
+                    }
+                    for id in op.value_refs().filter(|id| !sent.contains(*id)) {
+                        if let Some(b) = web.artifact_bytes_in(&obj, id)
+                            && b.len() <= inline_max(cap)
+                            && ids.insert(*id)
+                        {
+                            part.size += 3 + b.len();
+                            part.artifacts.push(b);
+                        }
                     }
                 }
+                let over = (part.size as f64 / room as f64).max(part.removes as f64 / MAX_REMOVES as f64);
+                if over <= 1.0 || n == 1 {
+                    break (part, ids);
+                }
+                n = ((n as f64 / over * 0.95) as usize).clamp(1, n - 1);
+            };
+            if frame.size + part.size > room || frame.removes + part.removes > MAX_REMOVES {
+                std::mem::take(&mut frame).finish(&mut out);
             }
-            let need = names.len() + entry.len() + if opened { 0 } else { GROUP_HEADER_MAX };
-            let removes = if let EncodableOp::Removes(span) = &op { span.count } else { 0 };
-            if (frame.size + need > cap || frame.removes + removes > MAX_REMOVES) && !frame.groups.is_empty() {
-                let next = Frame { size: DELTA_HEADER_MAX, ..Frame::default() };
-                std::mem::replace(&mut frame, next).finish(&mut out);
-                opened = false;
-            }
-            if !opened {
-                frame.groups.push((*kind, *origin, 0, Vec::new()));
-                frame.size += GROUP_HEADER_MAX;
-                opened = true;
-            }
-            frame.size += names.len() + entry.len();
-            frame.removes += removes;
-            frame.artifacts += named;
-            frame.artifact_bytes.extend_from_slice(&names);
-            let group = frame.groups.last_mut().expect("opened");
-            group.2 += 1;
-            group.3.extend_from_slice(&entry);
+            frame.artifacts.extend(part.artifacts);
+            frame.groups.extend(part.groups);
+            frame.size += part.size;
+            frame.removes += part.removes;
+            sent.extend(ids);
+            rest = &rest[n..];
+            // The next part is likely as dense.
+            n *= 2;
         }
     }
     frame.finish(&mut out);
@@ -511,7 +502,7 @@ pub(crate) fn delta_frames(web: &HashWeb, groups: &[DeltaGroup], cap: usize) -> 
 mod tests {
     use super::*;
     use crate::space::{self, Merged};
-    use hashseq::encoding::{encode_delta, encode_hashweb_ops};
+    use hashseq::encoding::{DELTA_TAG, encode_delta, encode_hashweb_ops};
     use hashseq::value::Value;
 
     fn seeded(tag: u8) -> Id {
@@ -562,8 +553,8 @@ mod tests {
         let names = web.artifacts_named(&groups, WIRE_ARTIFACT_MAX);
         assert_eq!(names.len(), 1, "the title");
         assert_eq!(delta_frames(&web, &groups, usize::MAX), vec![encode_delta(|o| web.seq(o), &names, &groups)]);
-        // Typing packs into runs, so a cap this small is what forces a split (an entry too big
-        // for any frame still goes out, alone).
+        // Typing packs into runs, so a cap this small is what forces a split (an op too big for
+        // any frame still goes out, alone).
         let small = delta_frames(&web, &groups, 120);
         assert!(small.len() >= 3, "{:?}", small.iter().map(Vec::len).collect::<Vec<_>>());
         let mut other = HashWeb::new();

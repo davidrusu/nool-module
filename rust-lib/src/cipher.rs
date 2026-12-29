@@ -33,7 +33,8 @@ use crate::error::{HubError, HubResult};
 pub(crate) type Secret = [u8; 32];
 
 const TAG: u8 = 0xC7;
-const VERSION: u8 = 1;
+/// Of what is inside. 2: ops as bundles.
+const VERSION: u8 = 2;
 const NONCE: usize = 24;
 const HEAD: usize = 2 + 4 + NONCE;
 const PAD: usize = 256;

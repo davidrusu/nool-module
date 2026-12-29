@@ -226,7 +226,7 @@ impl SpaceState {
         changed
     }
 
-    /// The ops authored since the last drain, as 0xDF delta frames within `cap`.
+    /// The ops authored since the last drain, as 0xDB delta frames within `cap`.
     /// Also queues them for the network (`take_net_frames`).
     pub(crate) fn drain_deltas(&mut self, cap: usize) -> Vec<Vec<u8>> {
         self.step_done();
@@ -251,7 +251,7 @@ impl SpaceState {
         frames
     }
 
-    /// Everything authored since the last take, as cap-sized 0xDF frames (noted for the echo
+    /// Everything authored since the last take, as cap-sized 0xDB frames (noted for the echo
     /// filter): what the network worker sends when it gets to this space's flush.
     pub(crate) fn take_net_frames(&mut self, cap: usize) -> Vec<Vec<u8>> {
         self.flush_queued = false;
@@ -306,6 +306,9 @@ pub(crate) fn in_memory_with(web: HashWeb) -> SpaceState {
     SpaceState::new(web)
 }
 
+/// What a `.bin` begins with that was written before 2026-12-29.
+const BEFORE_BUNDLES: &[u8] = b"HWB2";
+
 /// The space's replica from its state file, or a fresh one when there is no file. A file that
 /// cannot be read, or set aside when it does not decode, fails the join: starting empty beside
 /// it would have the next persist overwrite it.
@@ -330,6 +333,9 @@ pub(crate) fn load_or_create(dir: &Path, space: &str) -> HubResult<SpaceState> {
                     Err(e) => return Err(HubError::failed(format!("the saved space cannot be read: {e}"))),
                 }
                 web
+            }
+            Err(_) if bytes.starts_with(BEFORE_BUNDLES) => {
+                return Err(HubError::failed("this space was saved by an older Nool, whose files this one cannot read"));
             }
             Err(e) => {
                 // Never let the next persist overwrite evidence: set the undecodable file aside
@@ -446,15 +452,19 @@ pub(crate) fn take_for_persist(space: &mut SpaceState) -> Option<Save> {
     }
 }
 
-/// A space as one frame, pictures and all.
-pub(crate) fn whole(space: &mut SpaceState) -> Vec<u8> {
-    space.index.note_authored(&mut space.web);
-    encode_hashweb(&space.web)
+/// All `from` has that a replica lacks which holds `clock` and asks for the artifacts in `want`
+/// (`sync::want_body`), as frames of any size.
+pub(crate) fn beyond(from: &mut SpaceState, clock: &hashseq::HashWebClock, want: &[u8]) -> Vec<Vec<u8>> {
+    from.index.note_authored(&mut from.web);
+    let mut frames = sync::answer_want(&from.web, want, usize::MAX);
+    frames.extend(sync::whole_frames(&from.web, &from.web.deltas_for(clock)));
+    frames
 }
 
 /// To write the space under another name.
 pub(crate) fn copy(space: &mut SpaceState) -> Save {
-    Save::All(whole(space))
+    space.index.note_authored(&mut space.web);
+    Save::All(encode_hashweb(&space.web))
 }
 
 /// The whole space, whatever its log.
@@ -540,10 +550,6 @@ pub(crate) enum Merged {
     /// A delta or artifact merged: relay the raw frame onward. `gap`: it left ops waiting on
     /// ops this replica never received (a push was lost): time for a hello.
     Relay { gap: bool },
-    /// A snapshot taught us something: relay the merged snapshot locally AND broadcast it.
-    Learned(Vec<u8>),
-    /// A snapshot taught us nothing and its sender is strictly behind: answer with ours.
-    CatchUp(Vec<u8>),
     /// A peer's hello range: these frames answer it (what it lacks there, and our own
     /// frontier for the range when we may lack something it holds).
     Answer(Vec<Vec<u8>>),
@@ -590,7 +596,6 @@ impl SpaceState {
                 self.last_inbound = Some(now);
                 merge_frame(self, frame, cap).map(Heard::Merged)
             }
-            // Nor whole snapshots, which would merge anything at any size.
             _ => Ok(Heard::Ignored),
         }
     }
@@ -642,11 +647,12 @@ fn merge(space: &mut SpaceState, frame: &[u8], cap: usize) -> HubResult<Merged> 
                     Err(HubError::invalid(format!("a delta of {} removes", delta.removes())))
                 }
                 Ok(delta) => match delta.apply(&mut space.web) {
-                    0 => Ok(Merged::Quiet),
-                    _ => {
+                    Ok(0) => Ok(Merged::Quiet),
+                    Ok(_) => {
                         space.landed(frame);
                         Ok(Merged::Relay { gap: false }) // the caller counts
                     }
+                    Err(e) => Err(HubError::invalid(format!("bad delta ({} bytes): {e:?}", frame.len()))),
                 },
                 Err(e) => Err(HubError::invalid(format!(
                     "bad delta ({} bytes): {e:?}",
@@ -663,24 +669,7 @@ fn merge(space: &mut SpaceState, frame: &[u8], cap: usize) -> HubResult<Merged> 
             space.landed(frame);
             Ok(Merged::Relay { gap: false })
         }
-        // Anything else is a snapshot (hello, resync): merge and quiesce.
-        Some(_) => {
-            let theirs = decode_hashweb(frame).map_err(|e| {
-                HubError::invalid(format!("undecodable snapshot ({} bytes): {e:?}", frame.len()))
-            })?;
-            let theirs_ops = encode_hashweb_ops(&theirs);
-            let before = space.snapshot();
-            space.web.merge(theirs);
-            let merged = space.snapshot();
-            if merged != before {
-                space.not_saved(); // all of it, not as frames
-                Ok(Merged::Learned(merged))
-            } else if theirs_ops != merged {
-                Ok(Merged::CatchUp(merged))
-            } else {
-                Ok(Merged::Quiet)
-            }
-        }
+        Some(tag) => Err(HubError::invalid(format!("no frame begins with {tag:#x}"))),
         None => Err(HubError::invalid("empty frame")),
     }
 }
@@ -821,6 +810,11 @@ mod persist_tests {
 
         std::fs::write(d.join("bad~0123456789abcdef.bin"), b"not a space").unwrap();
         assert_eq!(load_or_create(&d, "bad~0123456789abcdef").unwrap().web.object_count(), 0);
+        // One of an older Nool is left as it is.
+        std::fs::write(d.join("past~0123456789abcdef.bin"), b"HWB2 and so on").unwrap();
+        assert!(load_or_create(&d, "past~0123456789abcdef").is_err());
+        assert_eq!(std::fs::read(d.join("past~0123456789abcdef.bin")).unwrap(), b"HWB2 and so on");
+        std::fs::remove_file(d.join("past~0123456789abcdef.bin")).unwrap();
         std::fs::write(d.join("older.bin"), b"no id").unwrap();
         let names: Vec<String> = std::fs::read_dir(&d).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
         assert!(names.iter().any(|n| n.starts_with("bad~0123456789abcdef.bin.corrupt-")), "set aside: {names:?}");

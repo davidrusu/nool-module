@@ -1245,18 +1245,25 @@ impl Provider for Hub {
             if into == from || id(into)? != id(from)? {
                 return Err(HubError::invalid("these two have nothing in common"));
             }
-            let all = sh.with_space(from, |sp| Ok(space::whole(sp)))?;
             let max = sh.max_frame();
-            let learned = sh.with_space(into, |sp| {
-                if !sp.access.may_edit() {
-                    return Err(HubError::read_only(into));
-                }
-                space::merge_frame(sp, &all, max)
+            let (clock, want) = sh.with_space(into, |sp| match sp.access.may_edit() {
+                true => Ok((sp.web.clock(), sync::want_body(&sp.index.lacking(&sp.web, |_| false, usize::MAX)))),
+                false => Err(HubError::read_only(into)),
             })?;
-            let Merged::Learned(now) = learned else {
+            let mut news = sh.with_space(from, |sp| Ok(space::beyond(sp, &clock, &want)))?;
+            sh.with_space(into, |sp| {
+                let mut merge = |f: &Vec<u8>| Ok(!matches!(space::merge_frame(sp, f, max)?, Merged::Quiet));
+                let new = news.iter().map(&mut merge).collect::<HubResult<Vec<bool>>>()?;
+                let mut new = new.into_iter();
+                news.retain(|_| new.next() == Some(true));
+                Ok(())
+            })?;
+            if news.is_empty() {
                 return Ok(t::SpaceMergeResponse::MapChanged(t::SpaceMergeResponse_MapChanged { changed: false }));
-            };
-            sh.emit_frame(into, &now);
+            }
+            for frame in &news {
+                sh.emit_frame(into, frame);
+            }
             sh.catch_up(into);
             // Whoever is there sees that this hub has more, and asks for it.
             sh.want_hello(into, Why::Gap);
@@ -1364,19 +1371,15 @@ impl Provider for Hub {
                 Merged::Relay { gap } => {
                     self.shared.emit_frame(name, frame);
                     self.shared.catch_up(name);
-                    self.shared.network_send(name, frame.to_vec());
-                    if gap {
+                    // A whole space is too much for one: peers ask for it in sized frames.
+                    let fits = frame.len() <= max;
+                    if fits {
+                        self.shared.network_send(name, frame.to_vec());
+                    }
+                    if gap || !fits {
                         self.shared.want_hello(name, Why::Gap);
                     }
                 }
-                // News for the network too: a hello lets peers ask for it in sized frames.
-                Merged::Learned(snapshot) => {
-                    self.shared.emit_frame(name, &snapshot);
-                    self.shared.want_hello(name, Why::Gap);
-                }
-                // The submitting peer is behind: catch every local peer up. Network peers did
-                // not ask; silence quiesces the exchange.
-                Merged::CatchUp(snapshot) => self.shared.emit_frame(name, &snapshot),
                 // A local peer's hello range: it hears the answer.
                 Merged::Answer(frames) => {
                     for f in frames {

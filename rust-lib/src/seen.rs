@@ -22,7 +22,7 @@ use hashseq::hash_node::{Anchor, Payload};
 use hashseq::hashseq::Loc;
 use hashseq::hashseq::ATOM_CHAR;
 use hashseq::value::TOMBSTONE;
-use hashseq::{Cursor, EncodableOp, HashNode, HashSeq, Id, InternedId, Op};
+use hashseq::{Cursor, HashNode, HashSeq, Id, InternedId, Op};
 
 /// Versions kept of one block: a view that shows an older one is that many foreign edits behind.
 const KEEP: usize = 64;
@@ -325,7 +325,9 @@ impl Seen {
                     rest = &rest[1..];
                 }
                 new.extend(run.elements.iter().copied());
-                seq.apply_op(EncodableOp::Run(run));
+                for (id, node) in run.elements.iter().zip(run.decompress()) {
+                    let _ = seq.apply_with_id(*id, node);
+                }
             } else {
                 let node = HashNode { pins: tips, op: Op::insert(anchor, *first) };
                 new.push(node.id());
