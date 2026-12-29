@@ -210,3 +210,21 @@ fn a_table_is_in_the_version_with_every_cell() {
     let told = told(&changes(Some(&was), &kb::page_blocks(&sp.web, &page).unwrap()));
     assert!(told.len() == 1 && told[0].ends_with("| -c8-+changed+"), "{told:?}");
 }
+
+/// What a document of Typst is set from: its text as it was then, and what was last committed.
+#[test]
+fn a_typst_page_is_set_as_it_was_committed() {
+    let mut sp = space::in_memory();
+    let page = kb_edit::create_typst(&mut sp, None, None, &ANN).unwrap();
+    let block = core_id(&kb::page_blocks(&sp.web, &page).unwrap().leaves[0].block.obj);
+    let texts = |s: &Shown| s.source.iter().map(|b| b.text.clone()).collect::<Vec<_>>();
+    kb_edit::edit(&mut sp, &block, 0, 0, "first").unwrap();
+    assert_eq!(last_commit(&sp.web, &page), None);
+    let one = commit(&mut sp, &page, None, MAX, &ANN, "").unwrap();
+    kb_edit::edit(&mut sp, &block, 5, 0, " and second").unwrap();
+    let two = commit(&mut sp, &page, None, MAX, &ANN, "").unwrap();
+    kb_edit::edit(&mut sp, &block, 0, 5, "later").unwrap();
+    assert_eq!(texts(&shown(&mut sp, &page, &one).unwrap()), ["first"]);
+    assert_eq!(texts(&shown(&mut sp, &page, &two).unwrap()), ["first and second"]);
+    assert_eq!(last_commit(&sp.web, &page), Some(two));
+}

@@ -176,6 +176,7 @@ failure_arms! {
     KbSpellingResponse => KbSpellingResponse_MapFailure,
     KbLookResponse => KbLookResponse_MapFailure,
     KbRemoveRefResponse => KbRemoveRefResponse_MapFailure,
+    KbKeepResponse => KbKeepResponse_MapFailure,
     KbTidyResponse => KbTidyResponse_MapFailure,
     KbReparentResponse => KbReparentResponse_MapFailure,
     KbReplyCommentResponse => KbReplyCommentResponse_MapFailure,

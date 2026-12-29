@@ -586,6 +586,8 @@ pub(crate) fn page_blocks(web: &HashWeb, page_obj: &Id) -> HubResult<t::KbPageRe
 /// A comment fragment: a contiguous run of one thread's mark within a block, in chars and in
 /// UTF-16 code units.
 struct Frag {
+    /// Which block of the page it is.
+    block: usize,
     obj: Id,
     start: usize,
     end: usize,
@@ -607,7 +609,7 @@ fn comment_frags(web: &HashWeb, page_obj: &Id) -> HubResult<BTreeMap<Id, Vec<Fra
 /// Every thread's fragments across `flat`'s blocks, by tag.
 fn frags_in(web: &HashWeb, flat: &[&Shown]) -> BTreeMap<Id, Vec<Frag>> {
     let mut by_tag: BTreeMap<Id, Vec<Frag>> = BTreeMap::new();
-    for c in flat {
+    for (block, c) in flat.iter().enumerate() {
         let obj = object_id(KIND_SEQ, &c.origin);
         let Some(seq) = web.seq(&obj) else { continue };
         let (mut pos, mut pos16) = (0usize, 0usize);
@@ -629,6 +631,7 @@ fn frags_in(web: &HashWeb, flat: &[&Shown]) -> BTreeMap<Id, Vec<Frag>> {
                         last.end16 = pos16 + n16;
                     }
                     _ => frags.push(Frag {
+                        block,
                         obj,
                         start: pos,
                         end: pos + n,
@@ -659,7 +662,10 @@ pub(crate) fn message_of(line: &str) -> t::KbMessage {
 /// The page's comment threads, with each thread's messages (the tag is the thread seq's
 /// origin; messages are its non-empty lines).
 pub(crate) fn comments(web: &HashWeb, page_obj: &Id) -> HubResult<Vec<t::KbThread>> {
-    Ok(comment_frags(web, page_obj)?
+    // As one comes to them down the page.
+    let mut threads: Vec<_> = comment_frags(web, page_obj)?.into_iter().collect();
+    threads.sort_by_key(|(_, frags)| frags.first().map(|f| (f.block, f.start)));
+    Ok(threads
         .into_iter()
         .map(|(tag, frags)| {
             let thread_obj = object_id(KIND_SEQ, &tag);
@@ -1003,6 +1009,7 @@ pub(crate) fn page_kind(web: &HashWeb, page: &Id) -> Option<String> {
 }
 
 /// A block of a Typst document.
+#[derive(Clone)]
 pub(crate) struct Source {
     pub obj: Id,
     pub text: String,
@@ -1010,6 +1017,8 @@ pub(crate) struct Source {
     pub limit: u32,
     /// Its part of the page's width, less so many points, as it may be beside others.
     pub share: (f64, f64),
+    /// Where it is among them: its place on the page, in the row there, in the column of that and so on.
+    pub within: Vec<usize>,
 }
 
 /// The seconds a block has to run, unless it says another number.
@@ -1022,27 +1031,28 @@ pub(crate) fn source(web: &HashWeb, page: &Id) -> Vec<Source> {
     let source = |c: &Shown| {
         let obj = object_id(KIND_SEQ, &c.origin);
         let limit = kv.and_then(|kv| own_kind(web, kv, &c.origin)?.strip_prefix("typst:")?.parse().ok());
-        Source { obj, text: text_of(web, &obj), limit: limit.unwrap_or(LIMIT).clamp(1, 60), share: (1.0, 0.0) }
+        Source { obj, text: text_of(web, &obj), limit: limit.unwrap_or(LIMIT).clamp(1, 60), share: (1.0, 0.0), within: Vec::new() }
     };
     let mut shares = Vec::new();
-    share(&shown, (1.0, 0.0), &mut shares);
-    leaves_of(&shown).into_iter().zip(shares).map(|(c, share)| Source { share, ..source(c) }).collect()
+    share(&shown, (1.0, 0.0), &[], &mut shares);
+    leaves_of(&shown).into_iter().zip(shares).map(|(c, (share, within))| Source { share, within, ..source(c) }).collect()
 }
 
 /// What the view has between two blocks side by side (Side.qml, `columnSpacing`), in points.
-const BETWEEN: f64 = 24.0;
+pub(crate) const BETWEEN: f64 = 24.0;
 
-/// The share of each block, in order, where all of `tree` has `of`: containers are rows and
+/// The share of each block and where it is, in order, where all of `tree` has `of`: containers are rows and
 /// columns by turns, and all in a row are as wide.
-fn share(tree: &[Shown], of: (f64, f64), out: &mut Vec<(f64, f64)>) {
-    for n in tree {
+fn share(tree: &[Shown], of: (f64, f64), within: &[usize], out: &mut Vec<((f64, f64), Vec<usize>)>) {
+    for (i, n) in tree.iter().enumerate() {
+        let within = [within, &[i]].concat();
         match &n.children {
             Some(all) if n.depth % 2 == 1 && !all.is_empty() => {
                 let count = all.len() as f64;
-                share(all, (of.0 / count, (of.1 + BETWEEN * (count - 1.0)) / count), out);
+                share(all, (of.0 / count, (of.1 + BETWEEN * (count - 1.0)) / count), &within, out);
             }
-            Some(all) => share(all, of, out),
-            None => out.push(of),
+            Some(all) => share(all, of, &within, out),
+            None => out.push((of, within)),
         }
     }
 }

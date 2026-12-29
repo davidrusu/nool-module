@@ -473,7 +473,8 @@ pub fn sheets(blocks: &[Drawn], width: f64, scale: f32, high: u32) -> Vec<(usize
             sheets.push((i, paper, pixels(ROOM)));
         }
         let Some((_, paper, y)) = sheets.last_mut() else { continue };
-        lay(paper, p, &drawn, *y + pixels(p.top), scale);
+        let left = (paper.width() as i32 - pixels(p.width)).max(0) / 2;
+        lay(paper, p, &drawn, (left, *y + pixels(p.top)), scale);
         *y += pixels(b.height);
     }
     let cut = |(first, paper, y): (usize, Pixmap, i32)| {
@@ -484,38 +485,55 @@ pub fn sheets(blocks: &[Drawn], width: f64, scale: f32, high: u32) -> Vec<(usize
 }
 
 /// Puts a block's picture on paper, `top` pixels down and in the middle.
-fn lay(paper: &mut Pixmap, p: &Picture, drawn: &Pixmap, top: i32, scale: f32) {
+fn lay(paper: &mut Pixmap, p: &Picture, drawn: &Pixmap, (left, top): (i32, i32), scale: f32) {
     let by = (p.width * f64::from(scale) / f64::from(drawn.width())) as f32;
-    let left = (paper.width() as f32 - drawn.width() as f32 * by) / 2.0;
     // Whole pixels, that letters stay sharp.
     let (by, how) = if (by - 1.0).abs() < 0.01 { (1.0, FilterQuality::Nearest) } else { (by, FilterQuality::Bilinear) };
-    let at = Transform::from_row(by, 0.0, 0.0, by, left.max(0.0).round(), top as f32);
+    let at = Transform::from_row(by, 0.0, 0.0, by, left as f32, top as f32);
     paper.draw_pixmap(0, 0, drawn.as_ref(), &PixmapPaint { quality: how, ..Default::default() }, at, None);
 }
 
-/// The top of a page as one picture, `high` points of it.
-pub fn face(blocks: &[Drawn], scale: f32, high: f64) -> Option<Picture> {
-    let mut y = 0.0;
-    let mut seen = Vec::new();
-    for b in blocks {
-        if y >= high {
-            break;
+/// Where the blocks of a page are on it, across and down. `within`: the place of each on the page,
+/// in the row that is there, in the column of that and so on; `between` two columns is so much.
+pub fn places(blocks: &[Drawn], within: &[&[usize]], width: f64, between: f64) -> Vec<(f64, f64)> {
+    fn go(of: &[(&Drawn, &[usize])], depth: usize, (x, y): (f64, f64), width: f64, between: f64, out: &mut Vec<(f64, f64)>) -> f64 {
+        let groups: Vec<_> = of.chunk_by(|a, b| a.1.get(depth) == b.1.get(depth)).collect();
+        let row = depth % 2 == 1;
+        let each = if row { (width - between * (groups.len() as f64 - 1.0)) / groups.len() as f64 } else { width };
+        let mut end = y;
+        for (i, g) in groups.into_iter().enumerate() {
+            let at = if row { (x + i as f64 * (each + between), y) } else { (x, end) };
+            let to = if g[0].1.len() > depth + 1 {
+                go(g, depth + 1, at, each, between, out)
+            } else {
+                out.push(at);
+                at.1 + g[0].0.height
+            };
+            end = end.max(to);
         }
-        seen.extend(b.picture.as_ref().map(|p| (y + p.top, p)));
-        y += b.height;
+        end
     }
-    let (first, _) = seen.first()?;
-    let top = first.min(0.0);
-    let end = seen.iter().map(|(y, p)| y + p.height).fold(0.0, f64::max).min(high);
-    let width = seen.iter().map(|s| s.1.width).fold(0.0, f64::max);
+    let mut out = Vec::new();
+    go(&blocks.iter().zip(within.iter().copied()).collect::<Vec<_>>(), 0, (0.0, 0.0), width, between, &mut out);
+    out
+}
+
+/// The top of a page as one picture, `high` points of it, with its blocks at these `places`.
+pub fn face(blocks: &[Drawn], places: &[(f64, f64)], scale: f32, high: f64) -> Option<Picture> {
+    let seen: Vec<_> = blocks.iter().zip(places).filter(|(_, at)| at.1 < high).filter_map(|(b, (x, y))| b.picture.as_ref().map(|p| (x + p.top, y + p.top, p))).collect();
+    // There is as much around a block on its left as above it.
+    let left = seen.iter().map(|s| s.0).fold(f64::INFINITY, f64::min);
+    let top = seen.iter().map(|s| s.1).fold(f64::INFINITY, f64::min).min(0.0);
+    let end = seen.iter().map(|(_, y, p)| y + p.height).fold(0.0, f64::max).min(high);
+    let width = seen.iter().map(|(x, _, p)| x - left + p.width).fold(0.0, f64::max);
     let pixels = |points: f64| (points * f64::from(scale)).round() as i32;
     let mut paper = Pixmap::new(pixels(width).max(1) as u32, pixels(end - top).max(1) as u32)?;
-    for (y, p) in &seen {
+    for (x, y, p) in &seen {
         if let Ok(drawn) = Pixmap::decode_png(&p.png) {
-            lay(&mut paper, p, &drawn, pixels(y - top), scale);
+            lay(&mut paper, p, &drawn, (pixels(x - left), pixels(y - top)), scale);
         }
     }
-    Some(Picture { name: seen[0].1.name, top, width, height: end - top, png: Arc::new(encoded(paper).ok()?), map: Arc::default() })
+    Some(Picture { name: seen.first()?.2.name, top, width, height: end - top, png: Arc::new(encoded(paper).ok()?), map: Arc::default() })
 }
 
 /// Quickly, rather than small: it is made anew for every letter written.

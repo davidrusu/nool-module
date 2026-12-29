@@ -1377,6 +1377,21 @@ pub(crate) fn tidy(sp: &mut SpaceState, board: Option<Id>, actor: &Actor) -> Hub
     }
 }
 
+/// Writes down where the view has the children of `board` that have no place of their own yet:
+/// nothing has moved, so the log has no line of it.
+pub(crate) fn keep_places(sp: &mut SpaceState, board: &Id, at: &[(Id, i32, i32)]) -> HubResult<()> {
+    let tree = kb::tree_walk(&sp.web);
+    let board = board_of(sp, &tree, Some(*board))?;
+    for (child, x, y) in at {
+        let n = find_node(&tree, child)?;
+        let key = kb::pos_key(&n.origin);
+        if n.parent.unwrap_or_else(kb::ws_obj) == board && kb::read_pos(&sp.web, &board, &key).is_none() {
+            put_pos(sp, &board, &key, *x, *y)?;
+        }
+    }
+    Ok(())
+}
+
 /// Puts `child` at (x, y) on `board`: its own position where it sits (its parent, or the root
 /// for an unplaced node), else its reference's.
 pub(crate) fn set_pos(sp: &mut SpaceState, board: &Id, child: &Id, x: i32, y: i32, actor: &Actor) -> HubResult<()> {

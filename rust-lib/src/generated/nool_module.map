@@ -51,6 +51,7 @@
     logos_nool_module_CALL_nool_Kb_insert_page_link;
     logos_nool_module_CALL_nool_Kb_insert_table;
     logos_nool_module_CALL_nool_Kb_join_block;
+    logos_nool_module_CALL_nool_Kb_keep;
     logos_nool_module_CALL_nool_Kb_look;
     logos_nool_module_CALL_nool_Kb_make_heading;
     logos_nool_module_CALL_nool_Kb_make_region;

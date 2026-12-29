@@ -283,14 +283,19 @@ impl Undo {
 }
 
 fn goes_with(last: &Step, next: &Step) -> bool {
-    let one_way = |w: &Writes| (w.inserted.is_empty(), w.gone.is_empty());
+    // More of the same: what is typed over something goes on as typing.
+    let more = |last: &Writes, next: &Writes| match (next.inserted.is_empty(), next.gone.is_empty()) {
+        (false, true) => !last.inserted.is_empty(),
+        (true, false) => last.inserted.is_empty(),
+        _ => false,
+    };
     last.scope == next.scope
         && last.kind == next.kind
         && matches!(next.kind, Kind::Type(_) | Kind::Nudge(_))
         && !last.whole
         && !next.whole
         && next.at.duration_since(last.at) < PAUSE
-        && (!matches!(next.kind, Kind::Type(_)) || (one_way(&last.writes) == one_way(&next.writes) && one_way(&next.writes) != (false, false)))
+        && (!matches!(next.kind, Kind::Type(_)) || more(&last.writes, &next.writes))
 }
 
 /// The (kind, value) marks at an element.
@@ -321,11 +326,13 @@ pub(crate) fn undo(sp: &mut SpaceState, scope: Scope, redo: bool, along: bool) -
         sp.undo.writes = Writes::default();
         sp.undo.open = Some((scope, step.kind, if redo { To::Redone(along) } else { To::Undone(along) }));
         let mut back = Back { redo, did: false, text: None, to: None };
-        back.elements(sp, &step)?;
-        back.places(sp, &step)?;
-        back.keys(sp, &step)?;
-        back.moves(sp, &step)?;
-        back.marks(sp, &step)?;
+        if redo || !lived_in(sp, &step) {
+            back.elements(sp, &step)?;
+            back.places(sp, &step)?;
+            back.keys(sp, &step)?;
+            back.moves(sp, &step)?;
+            back.marks(sp, &step)?;
+        }
         if back.did {
             sp.undo.group = None;
             if let Kind::At(block) = step.kind {
@@ -338,6 +345,21 @@ pub(crate) fn undo(sp: &mut SpaceState, scope: Scope, redo: bool, along: bool) -
             return Ok(None);
         }
     }
+}
+
+/// Whether a page made in the step has been written in since: then it is not to be unmade, nor what
+/// came with it (what kind it is, the space's formatting).
+fn lived_in(sp: &SpaceState, step: &Step) -> bool {
+    let made: HashSet<Id> = step.writes.inserted.iter().flat_map(|(_, ids)| ids.iter().map(|i| sp.undo.now(*i))).collect();
+    step.scope == Scope::Canvas
+        && step.writes.places.iter().filter(|p| p.was.is_none()).any(|p| {
+            kb::page_blocks(&sp.web, &p.key).is_ok_and(|page| {
+                page.leaves.iter().any(|l| {
+                    let Some(seq) = sp.web.seq(&core_id(&l.block.obj)) else { return false };
+                    (0..seq.len()).filter_map(|i| seq.id_at(i)).any(|id| !made.contains(&id))
+                })
+            })
+        })
 }
 
 fn blocks(sp: &SpaceState, scope: Scope) -> Vec<Id> {

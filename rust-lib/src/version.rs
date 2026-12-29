@@ -156,6 +156,8 @@ pub(crate) fn web_at(web: &HashWeb, version: &Id) -> HubResult<HashWeb> {
 pub(crate) struct Shown {
     pub render: t::KbPageRender,
     pub card: kb::Card,
+    /// Its text, for a document of Typst.
+    pub source: Vec<kb::Source>,
 }
 
 /// The versions read lately: replaying a long document takes a moment, and cards ask often.
@@ -171,7 +173,7 @@ pub(crate) fn shown(sp: &mut SpaceState, page: &Id, version: &Id) -> HubResult<A
     let web = web_at(&sp.web, version)?;
     let render = kb::page_blocks(&web, page)?;
     let whole = !render.leaves.iter().flat_map(|l| &l.embeds).any(is_pending);
-    let s = Arc::new(Shown { card: kb::card(&web, page), render });
+    let s = Arc::new(Shown { card: kb::card(&web, page), source: kb::source(&web, page), render });
     // A picture still on its way is looked for again.
     if whole {
         if sp.versions.0.len() >= VERSIONS_KEPT {
@@ -184,6 +186,10 @@ pub(crate) fn shown(sp: &mut SpaceState, page: &Id, version: &Id) -> HubResult<A
 
 fn is_pending(e: &t::KbEmbed) -> bool {
     matches!(e, t::KbEmbed::MapIndexKindPayload(e) if e.kind == t::KbEmbed_MapIndexKindPayload_Kind::Pending)
+}
+
+pub(crate) fn last_commit(web: &HashWeb, page: &Id) -> Option<Id> {
+    Some(reviews(web).get(page)?.commits.last()?.version)
 }
 
 /// Every committed document as of its committed version, as far as that is here.

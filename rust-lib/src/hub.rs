@@ -1717,10 +1717,13 @@ impl Provider for Hub {
     fn kb_typeset(&self, r: t::KbTypesetRequest) -> Result<t::KbTypesetResponse, Failure> {
         answer((|| {
             let page = core_id(&r.page);
-            let (formatting, blocks, files) = self.read(&r.space, |web| {
+            let (formatting, blocks, files) = self.with_space(&r.space, |sp| {
+                let last = r.committed.unwrap_or(false).then(|| version::last_commit(&sp.web, &page)).flatten();
+                let then = r.version.as_ref().map(core_id).or(last).map(|v| version::shown(sp, &page, &v)).transpose()?;
+                let web = &sp.web;
                 // The formatting itself is set as a document, so that it is told its own mistakes.
                 let its_own = kb::page_kind(web, &page).as_deref() == Some(kb::FORMATTING);
-                let blocks = kb::source(web, &page);
+                let blocks = then.map_or_else(|| kb::source(web, &page), |s| s.source.clone());
                 let files = kb::files(web, &page, &blocks);
                 Ok((if its_own { String::new() } else { kb::formatting(web) }, blocks, files))
             })?;
@@ -1741,8 +1744,7 @@ impl Provider for Hub {
                 }
             }
             // Off the space's lock: this can take a moment.
-            // On a card they are all one under the other.
-            let width = |(part, less): (f64, f64)| (part < 1.0 && r.face.is_none()).then(|| (screen.width * part - less).max(20.0));
+            let width = |(part, less): (f64, f64)| (part < 1.0).then(|| (screen.width * part - less).max(20.0));
             let programs: Vec<_> = blocks.iter().map(|b| nool_typeset::Block { text: &b.text, limit: Duration::from_secs(b.limit.into()), written: None, width: width(b.share) }).collect();
             let set = |programs: &[nool_typeset::Block]| self.typesetter.set(page, side, r.card == Some(true), &screen, &formatting, programs, &open, files.clone(), |file| {
                 let bytes = self.read(&r.space, |web| Ok(web.resolve(file)));
@@ -1754,7 +1756,8 @@ impl Provider for Hub {
                 None => (set(&programs), None),
             };
             if let Some(high) = r.face {
-                let face = nool_typeset::face(&drawn, screen.scale, f64::from(high) / 100.0);
+                let within: Vec<_> = blocks.iter().map(|b| b.within.as_slice()).collect();
+                let face = nool_typeset::face(&drawn, &nool_typeset::places(&drawn, &within, screen.width, kb::BETWEEN), screen.scale, f64::from(high) / 100.0);
                 drawn.iter_mut().for_each(|d| d.picture = None);
                 drawn.iter_mut().take(1).for_each(|d| d.picture.clone_from(&face));
             }
@@ -2290,6 +2293,15 @@ impl Provider for Hub {
             sp.undo.begin(Scope::Canvas, Kind::Nudge(core_id(&r.child)));
             kb_edit::set_pos(sp, &core_id(&r.board), &core_id(&r.child), r.x, r.y, &actor(&r.author))?;
             Ok(t::KbSetPosResponse::Map(t::KbSetPosResponse_Map {}))
+        }))
+    }
+
+    fn kb_keep(&self, r: t::KbKeepRequest) -> Result<t::KbKeepResponse, Failure> {
+        answer(self.author(&r.space, |sp| {
+            sp.undo.begin(Scope::Canvas, Kind::Other);
+            let at: Vec<_> = r.at.iter().map(|p| (core_id(&p.child), p.x, p.y)).collect();
+            kb_edit::keep_places(sp, &core_id(&r.board), &at)?;
+            Ok(t::KbKeepResponse::Map(t::KbKeepResponse_Map {}))
         }))
     }
 

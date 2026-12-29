@@ -312,6 +312,22 @@ fn typed(sp: &mut SpaceState, page: Id, block: Id, at: usize, removed: usize, te
     step(sp, Scope::Page(page), Kind::Type(block), |sp| edit(sp, &block, at, removed, text)).unwrap();
 }
 
+/// What is typed over something is one step with what follows.
+#[test]
+fn typing_over_a_word_undoes_at_once() {
+    let mut sp = space::in_memory();
+    let page = create_page(&mut sp, None).unwrap();
+    let block = leaves(&sp, &page)[0].0;
+    typed(&mut sp, page, block, 0, 0, "a cat");
+    typed(&mut sp, page, block, 2, 3, "d");
+    typed(&mut sp, page, block, 3, 0, "o");
+    typed(&mut sp, page, block, 4, 0, "g");
+    let read = |sp: &SpaceState| leaves(sp, &page)[0].2.clone();
+    assert_eq!(read(&sp), "a dog");
+    back(&mut sp, Scope::Page(page), false);
+    assert_eq!(read(&sp), "a cat");
+}
+
 /// A run of typing is one step, of deleting another; a line's end ends one. The caret goes to
 /// where the text changed.
 #[test]
@@ -370,6 +386,24 @@ fn undo_of_a_split_and_of_a_page_in_use() {
     assert_eq!(kb::canvas(&sp.web).len(), 1);
     back(&mut sp, Scope::Canvas, false);
     assert_eq!(kb::canvas(&sp.web).len(), 1);
+}
+
+/// Nor does one of Typst turn into a plain one, or lose the space's formatting.
+#[test]
+fn undo_of_a_typst_page_in_use() {
+    let mut sp = space::in_memory();
+    let page = step(&mut sp, Scope::Canvas, Kind::Other, |sp| create_typst(sp, None, Some((0, 0)), &ANN)).unwrap();
+    let block = leaves(&sp, &page)[0].0;
+    typed(&mut sp, page, block, 0, 0, "A morning of notes");
+    assert_eq!(back(&mut sp, Scope::Canvas, false), None);
+    assert_eq!(kb::page_kind(&sp.web, &page).as_deref(), Some(kb::TYPST));
+    assert_eq!(kb::canvas(&sp.web).len(), 2);
+    // An empty one goes, and comes back as what it was.
+    let empty = step(&mut sp, Scope::Canvas, Kind::Other, |sp| create_typst(sp, None, Some((9, 9)), &ANN)).unwrap();
+    assert!(back(&mut sp, Scope::Canvas, false).is_some());
+    assert_eq!(kb::canvas(&sp.web).len(), 2);
+    assert!(back(&mut sp, Scope::Canvas, true).is_some());
+    assert_eq!(kb::page_kind(&sp.web, &empty).as_deref(), Some(kb::TYPST));
 }
 
 /// A long marked text comes back as it was.

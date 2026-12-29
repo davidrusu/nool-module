@@ -932,7 +932,8 @@ nool.kb_set_block = {
 ; the page's top is one picture, the first block's, so many hundredths of a point high. With
 ; `since`, what an answer `said`, only the blocks that are not as they were in it, and those `gone`;
 ; without, or if there was another answer after that, all of them. `font`: the family its text begins in,
-; "" while that is not known.
+; "" while that is not known. `version`: as it was then, under the
+; formatting of today; `committed`: as it was last committed, if it was.
 nool.kb_open = { block: nool.id, path: tstr }
 ; The caret is in the formula that begins at `at`: its source is shown, and can be written in.
 nool.kb_writing = { block: nool.id, at: uint32 }
@@ -948,6 +949,8 @@ nool.kb_typeset_request = {
   ? card: bool,
   ? face: int32,
   ? side: uint32,
+  ? version: nool.id,
+  ? committed: bool,
 }
 nool.kb_typeset_response =
   { said: uint32, blocks: [* nool.kb_set_block], gone: [* nool.id], formatting: [* nool.kb_mistake], ? laying: uint32, font: tstr } /
@@ -1761,6 +1764,14 @@ nool.kb_add_ref_request = {
 }
 
 nool.kb_add_ref_response =
+  {} /
+  { failure: nool.failure }
+
+; The places the view has given children of `board` that have none of their own, to keep as they
+; are when the board is rearranged. Those that have one, or are not its children, are left out.
+nool.kb_kept = { child: nool.id, x: int32, y: int32 }
+nool.kb_keep_request = { space: nool.space, board: nool.id, at: [* nool.kb_kept] }
+nool.kb_keep_response =
   {} /
   { failure: nool.failure }
 

@@ -250,7 +250,8 @@ impl Place {
     /// Those that fit the `word`, the best first: as it begins, and what the page itself defines.
     fn pick(&self, all: Vec<Completion>, word: &str) -> Vec<Offer> {
         let low = word.trim_start_matches('"').to_lowercase();
-        let mut fit: Vec<_> = all.into_iter().filter_map(|c| {
+        // What the page is put together with is not for its writer.
+        let mut fit: Vec<_> = all.into_iter().filter(|c| c.kind != CompletionKind::Label || !c.label.starts_with("nool-")).filter_map(|c| {
             let label = c.label.trim_start_matches('"').to_lowercase();
             let rank = match label.find(&low)? { 0 => 0, _ => 1 };
             Some(((rank, !c.label.starts_with(word), self.scope.get(&c.label).is_none(), if low.is_empty() { 0 } else { label.len() }), c))
@@ -553,6 +554,16 @@ fn summary(docs: &str) -> String {
     let (mut out, mut it) = (String::new(), docs.split("\n\n").next().unwrap_or_default().chars().peekable());
     while let Some(c) = it.next() {
         match c {
+            // What a reference is called, or else the last of what it is to.
+            '@' => {
+                let mut to = String::new();
+                while let Some(c) = it.next_if(|c| c.is_alphanumeric() || matches!(c, '-' | '_' | '.' | ':')) { to.push(c) }
+                if it.peek() != Some(&'[') {
+                    let name = to.trim_end_matches(['.', ':']);
+                    out.push_str(name.rsplit(['.', ':']).next().unwrap_or_default());
+                    if to.len() > name.len() { return out + "."; }
+                }
+            }
             '[' => {}
             ']' => if let Some(end) = it.peek().and_then(|c| match c { '(' => Some(')'), '[' => Some(']'), _ => None }) {
                 it.by_ref().find(|c| *c == end);

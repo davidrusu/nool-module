@@ -628,16 +628,27 @@ fn sides(png: &[u8]) -> (u32, u32) {
 #[test]
 fn a_card_is_one_picture() {
     let (d, ..) = set("", &["#let a = 1", "One", "#rect(height: 100pt)", "Two", "#rect(height: 900pt)", "Three"]);
-    let it = face(&d, 2.0, 300.0).unwrap();
+    let within: Vec<_> = (0..d.len()).map(|i| [i]).collect();
+    let at = places(&d, &within.iter().map(|w| &w[..]).collect::<Vec<_>>(), 400.0, 24.0);
+    let it = face(&d, &at, 2.0, 300.0).unwrap();
     assert!((it.top + it.height - 300.0).abs() < 0.01, "it ends where it was told to: {} {}", it.top, it.height);
     let (w, h) = sides(&it.png);
     assert_eq!((f64::from(w), f64::from(h)), ((it.width * 2.0).round(), (it.height * 2.0).round()));
     // It begins as the first block does, letter for letter.
     let first = Pixmap::decode_png(&d[1].picture.as_ref().unwrap().png).unwrap();
     let paper = Pixmap::decode_png(&it.png).unwrap();
-    let left = (w - first.width()) / 2;
-    assert!((0..first.width()).all(|x| (0..20).all(|y| paper.pixel(x + left, y) == first.pixel(x, y))));
-    assert!(face(&d[..1], 2.0, 300.0).is_none());
+    let top = d.iter().filter_map(|b| Some(b.picture.as_ref()?.top)).fold(0.0, f64::min);
+    let left = ((d[1].picture.as_ref().unwrap().top - top) * 2.0).round() as u32;
+    assert!((0..first.width().min(w - left)).all(|x| (0..20).all(|y| paper.pixel(x + left, y) == first.pixel(x, y))));
+    assert!(face(&d[..1], &at, 2.0, 300.0).is_none());
+}
+
+#[test]
+fn blocks_in_a_row_are_beside_each_other() {
+    let d: Vec<_> = [10.0, 20.0, 5.0, 7.0, 30.0].map(|height| Drawn { height, ..Drawn::default() }).into();
+    // One; two columns, the second of two blocks; one more.
+    let within: [&[usize]; 5] = [&[0], &[1, 0], &[1, 1, 0], &[1, 1, 1], &[2]];
+    assert_eq!(places(&d, &within, 124.0, 24.0), [(0.0, 0.0), (0.0, 10.0), (74.0, 10.0), (74.0, 15.0), (0.0, 30.0)]);
 }
 
 #[test]

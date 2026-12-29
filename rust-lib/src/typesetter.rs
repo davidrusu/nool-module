@@ -219,8 +219,12 @@ pub(crate) fn map(text: (&str, &[Range<usize>]), map: &Map, files: &BTreeMap<Str
 }
 
 /// `mistakes` in the UTF-16 units of the block's text.
-pub(crate) fn mistakes(text: (&str, &[Range<usize>]), mistakes: Vec<Mistake>) -> Vec<t::KbMistake> {
+/// Each once, in the order of the text: one bracket that is missing makes many say the same.
+pub(crate) fn mistakes(text: (&str, &[Range<usize>]), mut mistakes: Vec<Mistake>) -> Vec<t::KbMistake> {
     let units = units(text);
+    let mut said = HashSet::new();
+    mistakes.sort_by_key(|m| m.at.start);
+    mistakes.retain(|m| said.insert(m.what.clone()));
     mistakes.into_iter().map(|m| t::KbMistake { start: units(m.at.start), end: units(m.at.end), what: m.what, hints: m.hints }).collect()
 }
 

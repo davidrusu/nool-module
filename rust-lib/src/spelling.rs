@@ -39,7 +39,7 @@ impl Spelling {
     }
 
     pub(crate) fn knows(&self, word: &str) -> bool {
-        ENGLISH.check(word) || self.is_own(word) || word.strip_suffix("'s").is_some_and(|w| self.knows(w))
+        ENGLISH.check(word) || self.is_own(word) || is_craft(word) || is_british(word) || word.strip_suffix("'s").is_some_and(|w| self.knows(w))
     }
 
     pub(crate) fn offers(&self, word: &str) -> Vec<String> {
@@ -73,8 +73,38 @@ impl Spelling {
             at16
         };
         let words = prose.into_iter().flat_map(|part| words(&text[part.clone()]).map(move |w| part.start + w.start..part.start + w.end));
-        words.filter(|w| !self.knows(&text[w.clone()].replace('\u{2019}', "'"))).map(|w| to16(w.start)..to16(w.end)).collect()
+        words.filter(|w| !is_unit(text, w) && !self.knows(&text[w.clone()].replace('\u{2019}', "'"))).map(|w| to16(w.start)..to16(w.end)).collect()
     }
+}
+
+/// What people who measure and program write, and the dictionary, which is small, does not have.
+const CRAFT: &str = "ok api apis app apps async autocomplete backend backends benchmark benchmarks blockchain boolean cli codebase codec config \
+    configs coroutine cpu crypto csv dataset datasets dev devnet diff diffs embeddings endpoint endpoints enum enums env frontend gossipsub gpu hashmap \
+    heatmap hostname hotfix html http https inline json kernel lifecycle localhost lookup lookups loopback mainnet mempool metadata middleware \
+    multicast mutex namespace offline online params peerstore plugin plugins pre preprint prod readme refactor refactored refactoring regex repo \
+    repos roadmap rollout rollup rollups runtime schema schemas screenshot screenshots scrollbar sdk serializer shader spec specs sql ssh \
+    stderr stdin stdout struct structs subnet subset subsets testbed testnet testnets thread throughput timestamp timestamps todo tooltip \
+    traceroute tuple tuples udp ui url urls validator validators vs wasm webhook webinar whitepaper widget wifi workflow workflows \
+    workspace workspaces yaml";
+
+fn is_craft(word: &str) -> bool {
+    let word = word.to_lowercase();
+    CRAFT.split_whitespace().any(|w| w == word)
+}
+
+/// Whether it is one of the dictionary's, which are American, as it is written in Britain.
+fn is_british(word: &str) -> bool {
+    const WAYS: &[(&str, &str)] = &[
+        ("our", "or"), ("ise", "ize"), ("isa", "iza"), ("isi", "izi"), ("yse", "yze"), ("ysi", "yzi"), ("tre", "ter"), ("lled", "led"), ("lling", "ling"),
+        ("ller", "ler"), ("ence", "ense"), ("ogue", "og"), ("ae", "e"), ("oe", "e"), ("mme", "m"), ("maths", "math"), ("grey", "gray"), ("ageing", "aging"), ("lment", "llment"),
+    ];
+    let low = word.to_lowercase();
+    WAYS.iter().any(|(ours, theirs)| low.match_indices(ours).any(|(i, _)| ENGLISH.check(&format!("{}{theirs}{}", &low[..i], &low[i + ours.len()..]))))
+}
+
+/// "150 ms": a short word after a number is what it counts.
+fn is_unit(text: &str, word: &Range<usize>) -> bool {
+    word.len() <= 4 && text[..word.start].trim_end_matches([' ', '\u{a0}', '~']).ends_with(|c: char| c.is_ascii_digit())
 }
 
 /// Those that a dictionary could have.
@@ -124,6 +154,13 @@ mod tests {
         // Names, addresses and other alphabets.
         assert_eq!(wrong("LIP-42 zkVM SNARKs x86 logos.co src/main.rs snake_case привет a@bcd.efg", false), [""; 0]);
         assert_eq!(wrong("wrnog/rihgt", false), ["wrnog", "rihgt"]);
+    }
+
+    #[test]
+    fn words_of_the_trade_and_of_britain() {
+        let fine = "Ok, 150 ms and 3 kPa at the centre: the coloured metres were analysed, organised and labelled by the maths programme. A testnet config, a repo and its metadata.";
+        assert_eq!(wrong(fine, false), [""; 0]);
+        assert_eq!(wrong("mss colur recieve thier wierd seperate occured untill", false), ["mss", "colur", "recieve", "thier", "wierd", "seperate", "occured", "untill"]);
     }
 
     #[test]
