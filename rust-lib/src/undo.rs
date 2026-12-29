@@ -476,7 +476,7 @@ pub(crate) fn undo(sp: &mut SpaceState, scope: Scope, redo: bool, along: bool) -
         // (A name given with it goes with it, or stays.)
         let made = matches!(step.kind, Kind::Name(_)) && step.joined;
         let made = made.then(|| sp.undo.done.iter().rfind(|s| s.scope == scope)).flatten();
-        if redo || !lived_in(sp, made.unwrap_or(&step)) {
+        if redo || !lived_in(sp, made.unwrap_or(&step), made.is_some()) {
             back.elements(sp, &step)?;
             back.places(sp, &step)?;
             back.keys(sp, &step)?;
@@ -503,8 +503,9 @@ pub(crate) fn undo(sp: &mut SpaceState, scope: Scope, redo: bool, along: bool) -
 
 /// Whether a page made in the step has been written in since: then it is not to be unmade, nor what
 /// came with it (what kind it is, the space's formatting). Nor a board that something was put on since.
-/// The files it was made for are no writing in it.
-fn lived_in(sp: &SpaceState, step: &Step) -> bool {
+/// The files it was made for are no writing in it, but a title that was given in it is (`named`: it got one
+/// where it was made, and that goes with it).
+fn lived_in(sp: &SpaceState, step: &Step, named: bool) -> bool {
     let files = sp.undo.done.iter().filter(|s| matches!(s.kind, Kind::Fill(_)) && s.at.duration_since(step.at) < LATELY);
     let made: HashSet<Id> = files.chain([step]).flat_map(|s| &s.writes.inserted).flat_map(|(_, ids)| ids.iter().map(|i| sp.undo.now(*i))).collect();
     let placed = |obj: &Id| step.writes.places.iter().any(|p| p.key == *obj);
@@ -512,7 +513,10 @@ fn lived_in(sp: &SpaceState, step: &Step) -> bool {
     let on_it = || kb::tree_walk(&sp.web).iter().any(|n| n.parent.is_some_and(|b| new(&b)) && !placed(&n.obj));
     step.scope == Scope::Canvas
         && (on_it() || step.writes.places.iter().filter(|p| p.was.is_none()).any(|p| {
-            kb::page_blocks(&sp.web, &p.key).is_ok_and(|page| {
+            let title = hashseq::Value::String("title".into()).value_id();
+            let given = step.writes.keys.iter().find(|k| k.key == (p.key, title)).map(|k| k.now);
+            let called = !named && !kb::title_of(&sp.web, &p.key).is_empty() && kb_edit::key_value(sp, &p.key, &title) != given;
+            called || kb::page_blocks(&sp.web, &p.key).is_ok_and(|page| {
                 page.leaves.iter().any(|l| {
                     let Some(seq) = sp.web.seq(&core_id(&l.block.obj)) else { return false };
                     (0..seq.len()).filter_map(|i| seq.id_at(i)).any(|id| !made.contains(&id))

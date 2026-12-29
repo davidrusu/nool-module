@@ -418,6 +418,16 @@ fn a_new_board_and_its_name_are_one_step() {
     assert_eq!(kb::title_of(&sp.web, &board), "People");
 }
 
+/// A page that was given a title in it stays, though nothing else is written there: nobody may be looking.
+#[test]
+fn undo_leaves_a_page_that_has_a_title() {
+    let mut sp = space::in_memory();
+    let page = step(&mut sp, Scope::Canvas, Kind::Other, |sp| create_typst(sp, None, Some((0, 0)), &ANN)).unwrap();
+    step(&mut sp, Scope::Page(page), Kind::Nudge(page), |sp| set_title(sp, &page, "On queues", Some(&ANN))).unwrap();
+    assert_eq!(back(&mut sp, Scope::Canvas, false), Some(Went::Overruled));
+    assert!(kb::tree_walk(&sp.web).iter().any(|n| n.obj == page));
+}
+
 /// Nor does one of Typst turn into a plain one, or lose the space's formatting.
 #[test]
 fn undo_of_a_typst_page_in_use() {
