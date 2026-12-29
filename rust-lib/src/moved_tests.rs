@@ -692,6 +692,46 @@ fn two_returns_are_undone_with_what_was_written_meanwhile() {
     }
 }
 
+/// The same, whenever each hears of the other.
+#[test]
+fn two_returns_are_undone_however_late_they_are_heard_of() {
+    for seed in 0..400u64 {
+        let mut rng = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1;
+        let mut one_in = |n: u64| {
+            rng ^= rng << 13;
+            rng ^= rng >> 7;
+            rng ^= rng << 17;
+            (rng >> 20).is_multiple_of(n)
+        };
+        let (mut pim, mut rae, page, a) = two("Small. It rocked.");
+        // What each has on screen: the block, its version, and where in it.
+        let mut writes = (a, shows(&mut pim, &a), 17);
+        let mut sees = (a, shows(&mut rae, &a), 6);
+        for (i, c) in " Now Pim writes on and on.".chars().enumerate() {
+            writes.1 = typed(&mut pim, &page, &writes.0, writes.1, writes.2, &c.to_string());
+            writes.2 += 1;
+            if one_in(2) { hears(&mut rae, &pim) }
+            if one_in(3) { hears(&mut pim, &rae) }
+            if one_in(2) && let Some((block, caret)) = at(&mut pim, &page, &writes.0, writes.1, writes.2) {
+                writes = (block, shows(&mut pim, &block), caret);
+            }
+            if one_in(4) { sees.1 = shows(&mut rae, &sees.0) }
+            if i == 5 || i == 15 {
+                let new = step(&mut rae, &page, |sp| split_block(sp, &page, &sees.0, Some(sees.1), sees.2, random_origin()?)).unwrap();
+                sees = (new.new, new.new_rev, 0);
+            }
+        }
+        meet(&mut pim, &mut rae);
+        for _ in 0..2 {
+            back(&mut rae, &page, false);
+            meet(&mut pim, &mut rae);
+        }
+        let texts: Vec<String> = leaves(&rae, &page).into_iter().map(|l| l.1).collect();
+        assert_eq!(texts, ["Small. It rocked. Now Pim writes on and on."], "{seed}");
+        assert_eq!(leaves(&rae, &page), leaves(&pim, &page));
+    }
+}
+
 /// A cell that a new row misses, for a column somebody else has added, goes with the row.
 #[test]
 fn a_mended_row_is_undone_whole() {

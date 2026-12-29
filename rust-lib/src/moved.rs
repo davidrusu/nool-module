@@ -331,8 +331,8 @@ pub(crate) fn written_on(sp: &mut SpaceState, page: &Id, from: &Id, into: &Id, p
             last = Some(id);
             continue;
         }
-        let on = match seq.node(&id).map(|n| n.op) {
-            Some(Op::Insert { at: Anchor::After(a) | Anchor::Before(a), payload: Payload::Char(_) }) => back.contains_key(&a) && !own.contains(&id),
+        let on = !own.contains(&id) && match seq.node(&id).map(|n| n.op) {
+            Some(Op::Insert { at: Anchor::After(a) | Anchor::Before(a), payload: Payload::Char(_) }) => stands_on(sp, seq, a, &back),
             _ => false,
         };
         let Some(after) = last.filter(|_| on) else { continue };
@@ -348,6 +348,20 @@ pub(crate) fn written_on(sp: &mut SpaceState, page: &Id, from: &Id, into: &Id, p
         out.extend(carry(sp, page, from, &ids, into, at + 1)?);
     }
     Ok(out)
+}
+
+/// Whether `by` is one of `text`, or, removed, stood behind one of it: as it was there, or as it came back.
+fn stands_on(sp: &SpaceState, seq: &HashSeq, mut by: Id, text: &HashMap<Id, Id>) -> bool {
+    for _ in 0..MAX_HOPS {
+        if text.contains_key(&by) || text.contains_key(&sp.undo.now(by)) {
+            return true;
+        }
+        match written(seq, &by) {
+            Some((Some(before), _)) if seq.is_removed_id(&by) => by = before,
+            _ => return false,
+        }
+    }
+    false
 }
 
 /// Elements `ids` of `from` go to `at` in `into`.

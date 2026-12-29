@@ -408,7 +408,7 @@ impl Undo {
     }
 
     /// What stands for an element now.
-    fn now(&self, id: Id) -> Id {
+    pub(crate) fn now(&self, id: Id) -> Id {
         let mut at = id;
         while let Some(next) = self.alias.get(&at) {
             at = *next;
