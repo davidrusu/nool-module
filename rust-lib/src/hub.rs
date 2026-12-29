@@ -2100,7 +2100,9 @@ impl Provider for Hub {
     fn kb_follow(&self, r: t::KbFollowRequest) -> Result<t::KbFollowResponse, Failure> {
         let follow = |sp: &mut SpaceState| {
             let f = moved::follow(sp, &core_id(&r.page), &core_id(&r.block), r.base, idx(r.caret))?;
-            let rev = f.and_then(|f| Some(sp.seen.current(f.block, sp.web.seq(&f.block)?)));
+            // The version it counts in: the view may not show that one yet.
+            let on = f.map_or(core_id(&r.block), |f| f.block);
+            let rev = sp.web.seq(&on).map(|seq| sp.seen.current(on, seq));
             let stays = match (f, sp.web.seq(&core_id(&r.block))) {
                 (None, Some(seq)) => Some(sp.seen.place(&core_id(&r.block), seq, Some(r.base), idx(r.caret)) as u32),
                 _ => None,
