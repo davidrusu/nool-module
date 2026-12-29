@@ -1452,9 +1452,8 @@ pub(crate) fn create_typst(sp: &mut SpaceState, parent: Option<Id>, at: Option<(
         kb::tree_walk(&sp.web).iter().any(|n| kb::page_kind(&sp.web, &n.obj).as_deref() == Some(kind))
     };
     let first = !is(sp, kb::FORMATTING);
-    let page = create_doc(sp, parent, at, actor)?;
-    put_string(sp, &page, "kind", kb::TYPST)?;
     if first {
+        // Before the page: in a new space it is then in the same place for both who begin apart.
         // (Unless there was one, that went to the trash.)
         let named = kb::formatting_origins();
         let page = if sp.web.kv(&object_id(KIND_KV, &named[0])).is_none() { create_page_as(sp, None, named)? } else { create_page(sp, None)? };
@@ -1464,6 +1463,8 @@ pub(crate) fn create_typst(sp: &mut SpaceState, parent: Option<Id>, at: Option<(
         let block = kb::source(&sp.web, &page)[0].obj;
         insert_text(sp, &block, 0, FORMATTING)?;
     }
+    let page = create_doc(sp, parent, at, actor)?;
+    put_string(sp, &page, "kind", kb::TYPST)?;
     Ok(page)
 }
 
@@ -1596,15 +1597,15 @@ pub(crate) fn tidy(sp: &mut SpaceState, board: Option<Id>, actor: &Actor) -> Hub
     }
 }
 
-/// Writes down where the view has the children of `board` that have no place of their own yet:
-/// nothing has moved, so the log has no line of it.
+/// Writes down where the view has the children of `board` that have no place of their own yet, or
+/// made room there for another: nothing has moved, so the log has no line of it.
 pub(crate) fn keep_places(sp: &mut SpaceState, board: &Id, at: &[(Id, i32, i32)]) -> HubResult<()> {
     let tree = kb::tree_walk(&sp.web);
     let board = board_of(sp, &tree, Some(*board))?;
     for (child, x, y) in at {
         let n = find_node(&tree, child)?;
         let key = kb::pos_key(&n.origin);
-        if n.parent.unwrap_or_else(kb::ws_obj) == board && kb::read_pos(&sp.web, &board, &key).is_none() {
+        if n.parent.unwrap_or_else(kb::ws_obj) == board {
             put_pos(sp, &board, &key, *x, *y)?;
         }
     }
@@ -1892,6 +1893,7 @@ mod tests {
         edit(&mut a, &text, 0, 0, "#let a = 1\n").unwrap();
         a.web.merge(b.web.clone());
         assert_eq!(formatting(&a), [page]);
+        assert!(kb::tree_walk(&a.web).iter().all(|n| !n.orphan && !n.conflicted), "nobody has to say where it goes");
         assert_eq!(kb::formatting(&a.web), format!("#let a = 1\n{FORMATTING}"));
         // One that was put away does not come back with what is next begun.
         delete_page(&mut a, &page, &ANA).unwrap();
@@ -1909,7 +1911,7 @@ mod tests {
         let b = create_typst(&mut sp, None, None, &ANA).unwrap();
         let kinds: Vec<_> = kb::tree_walk(&sp.web).iter().map(|n| kb::page_kind(&sp.web, &n.obj)).collect();
         let kind = |k: &str| Some(k.to_string());
-        assert_eq!(kinds, [kind(kb::TYPST), kind(kb::FORMATTING), kind(kb::TYPST)], "one formatting page");
+        assert_eq!(kinds, [kind(kb::FORMATTING), kind(kb::TYPST), kind(kb::TYPST)], "one formatting page");
         let block = kb::source(&sp.web, &a)[0].obj;
         edit(&mut sp, &block, 0, 0, "= A").unwrap();
         assert_eq!((kb::source(&sp.web, &a)[0].text.as_str(), kb::source(&sp.web, &a)[0].limit), ("= A", 3));
@@ -1920,7 +1922,7 @@ mod tests {
         assert_ne!(set(&sp, &a), was);
         edit(&mut sp, &block, 3, 1, "").unwrap();
         assert_eq!((set(&sp, &a), set(&sp, &b)), (was, other.clone()));
-        let formatting = kb::source(&sp.web, &kb::tree_walk(&sp.web)[1].obj)[0].obj;
+        let formatting = kb::source(&sp.web, &kb::tree_walk(&sp.web)[0].obj)[0].obj;
         edit(&mut sp, &formatting, 0, 0, " ").unwrap();
         assert_ne!(set(&sp, &b), other);
         // How long it may run is its own, and stays within reason.

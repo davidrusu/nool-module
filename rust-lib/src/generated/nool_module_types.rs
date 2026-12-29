@@ -1918,10 +1918,11 @@ static S__KbFollowResponse_MapFailure: sdk__::schema::Node = sdk__::schema::Node
 pub struct KbFollowResponse_Map {
     pub focus: ::core::option::Option<KbFocus>,
     pub rev: ::core::option::Option<u64>,
+    pub stays: ::core::option::Option<u32>,
 }
-impl sdk__::typed::Encode for KbFollowResponse_Map { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_map_head(s__, 0usize + usize::from(self.focus.is_some()) + usize::from(self.rev.is_some())); if let ::core::option::Option::Some(x1__) = &self.rev { sdk__::cbor::write_text(s__, "rev"); sdk__::cbor::write_uint(s__, *(x1__)); } if let ::core::option::Option::Some(x1__) = &self.focus { sdk__::cbor::write_text(s__, "focus"); sdk__::typed::Encode::encode(x1__, s__); }  } }
-impl sdk__::typed::FromValid for KbFollowResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { focus: match v__.get("focus") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<KbFocus as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, rev: match v__.get("rev") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_u64()?), ::core::option::Option::None => ::core::option::Option::None }, }) } }
-impl sdk__::wipe::Wipe for KbFollowResponse_Map { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.focus { sdk__::wipe::Wipe::wipe(x1__); } self.focus = ::core::option::Option::None; if let ::core::option::Option::Some(x1__) = &mut self.rev { sdk__::wipe::Wipe::wipe(x1__); } self.rev = ::core::option::Option::None; } }
+impl sdk__::typed::Encode for KbFollowResponse_Map { fn encode(&self, s__: &mut dyn sdk__::cbor::Sink) { sdk__::cbor::write_map_head(s__, 0usize + usize::from(self.focus.is_some()) + usize::from(self.rev.is_some()) + usize::from(self.stays.is_some())); if let ::core::option::Option::Some(x1__) = &self.rev { sdk__::cbor::write_text(s__, "rev"); sdk__::cbor::write_uint(s__, *(x1__)); } if let ::core::option::Option::Some(x1__) = &self.focus { sdk__::cbor::write_text(s__, "focus"); sdk__::typed::Encode::encode(x1__, s__); } if let ::core::option::Option::Some(x1__) = &self.stays { sdk__::cbor::write_text(s__, "stays"); sdk__::cbor::write_uint(s__, u64::from(*(x1__))); }  } }
+impl sdk__::typed::FromValid for KbFollowResponse_Map { fn from_valid(v__: &sdk__::cbor::Value) -> ::core::option::Option<Self> { ::core::option::Option::Some(Self { focus: match v__.get("focus") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<KbFocus as sdk__::typed::FromValid>::from_valid(x1__)?), ::core::option::Option::None => ::core::option::Option::None }, rev: match v__.get("rev") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some((x1__).as_u64()?), ::core::option::Option::None => ::core::option::Option::None }, stays: match v__.get("stays") { ::core::option::Option::Some(x1__) => ::core::option::Option::Some(<u32>::try_from((x1__).as_u64()?).ok()?), ::core::option::Option::None => ::core::option::Option::None }, }) } }
+impl sdk__::wipe::Wipe for KbFollowResponse_Map { fn wipe(&mut self) { if let ::core::option::Option::Some(x1__) = &mut self.focus { sdk__::wipe::Wipe::wipe(x1__); } self.focus = ::core::option::Option::None; if let ::core::option::Option::Some(x1__) = &mut self.rev { sdk__::wipe::Wipe::wipe(x1__); } self.rev = ::core::option::Option::None; if let ::core::option::Option::Some(x1__) = &mut self.stays { sdk__::wipe::Wipe::wipe(x1__); } self.stays = ::core::option::Option::None; } }
 impl sdk__::typed::Typed for KbFollowResponse_Map { fn schema() -> &'static sdk__::schema::Node { &S__KbFollowResponse_Map } }
 static S__KbFollowResponse_Map: sdk__::schema::Node = sdk__::schema::Node::Map(&F__456);
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -6110,7 +6111,7 @@ static P__452: sdk__::schema::Plan = sdk__::schema::Plan::Leaf(0);
 static B__453: [sdk__::schema::Branch; 3] = [sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Absent, next: ::core::option::Option::Some(&P__451) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::Other, next: ::core::option::Option::Some(&P__452) }, sdk__::schema::Branch { outcome: sdk__::schema::Outcome::NotApplicable, next: ::core::option::Option::None }];
 static P__454: sdk__::schema::Plan = sdk__::schema::Plan::Test(sdk__::schema::Test::FieldLiteral, "failure", &B__453);
 static F__455: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "failure", optional: false, node: &S__Failure }];
-static F__456: [sdk__::schema::Field; 2] = [sdk__::schema::Field { name: "focus", optional: true, node: &S__KbFocus }, sdk__::schema::Field { name: "rev", optional: true, node: &sdk__::schema::UINT64 }];
+static F__456: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "focus", optional: true, node: &S__KbFocus }, sdk__::schema::Field { name: "rev", optional: true, node: &sdk__::schema::UINT64 }, sdk__::schema::Field { name: "stays", optional: true, node: &sdk__::schema::UINT32 }];
 static F__457: [sdk__::schema::Field; 4] = [sdk__::schema::Field { name: "end", optional: false, node: &sdk__::schema::UINT32 }, sdk__::schema::Field { name: "obj", optional: false, node: &S__Id }, sdk__::schema::Field { name: "quote", optional: false, node: &sdk__::schema::TSTR }, sdk__::schema::Field { name: "start", optional: false, node: &sdk__::schema::UINT32 }];
 static F__458: [sdk__::schema::Field; 3] = [sdk__::schema::Field { name: "block", optional: false, node: &S__Id }, sdk__::schema::Field { name: "page", optional: false, node: &S__Id }, sdk__::schema::Field { name: "text", optional: false, node: &sdk__::schema::TSTR }];
 static F__459: [sdk__::schema::Field; 1] = [sdk__::schema::Field { name: "space", optional: false, node: &S__Space }];
@@ -8366,6 +8367,8 @@ pub struct logos_nool_Kb_follow_response_AR_Map_t {
     pub focus: logos_nool_Kb_focus_t,
     pub has_rev: bool,
     pub rev: u64,
+    pub has_stays: bool,
+    pub stays: u32,
 }
 #[repr(C)]
 #[derive(Clone, Copy)]

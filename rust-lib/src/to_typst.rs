@@ -169,7 +169,8 @@ fn rows(rows: &[Vec<t::KbCell>]) -> String {
 /// The first row says what the columns are.
 pub(crate) fn table(rows: &[Vec<String>]) -> String {
     let columns = rows.iter().map(Vec::len).max().unwrap_or(1);
-    let mut out = format!("#table(\n  columns: {columns},\n");
+    // Listed, not counted: two who add a column at once both get theirs.
+    let mut out = format!("#table(\n  columns: ({}{}),\n", vec!["auto"; columns].join(", "), if columns == 1 { "," } else { "" });
     for (i, row) in rows.iter().enumerate() {
         let cells: Vec<_> = (0..columns).map(|c| row.get(c).map_or(String::new(), |c| escaped(c))).map(|c| format!("[{c}]")).collect();
         let cells = if i == 0 { cells.iter().map(|c| if c == "[]" { c.clone() } else { format!("[*{}*]", &c[1..c.len() - 1]) }).collect() } else { cells };

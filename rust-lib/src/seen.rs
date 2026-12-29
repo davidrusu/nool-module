@@ -227,7 +227,8 @@ impl Seen {
     /// writing the same.
     pub(crate) fn takes_turn(&mut self, obj: &Id, seq: &HashSeq, base: Option<u64>) -> bool {
         let v = self.shown(obj, seq, base);
-        !self.ours.get(obj).is_some_and(|id| v.tips.contains(id) || (id == obj && v.elems.is_empty()))
+        // Only what is all of its end: a peer's beside it, and they stand where we do.
+        !self.ours.get(obj).is_some_and(|id| (v.tips.len() == 1 && v.tips.contains(id)) || (id == obj && v.elems.is_empty()))
     }
 
     /// Says so, by a mark on nothing of the kind `turn`, which is like no other: the version

@@ -4977,6 +4977,7 @@ unsafe fn c_in_logos_nool_Kb_follow_response_AR_Map_t(f__: &mut sdk__::convert::
         0 => { if !s__.has_focus { f__.pc = 2; continue; } f__.pc = 1; return ::core::result::Result::Ok(sdk__::convert::InAction::Push(sdk__::convert::InFrame::new(c_in_logos_nool_Kb_focus_t, (&raw const s__.focus).cast(), f__.depth + 1))); }
         1 => { f__.entries.push((sdk__::cbor::Value::text("focus"), inc__.take().unwrap())); f__.pc = 2; }
         2 => { if !s__.has_rev { f__.pc = 3; continue; } f__.entries.push((sdk__::cbor::Value::text("rev"), sdk__::cbor::Value::Uint(s__.rev))); f__.pc = 3; }
+        3 => { if !s__.has_stays { f__.pc = 4; continue; } f__.entries.push((sdk__::cbor::Value::text("stays"), sdk__::cbor::Value::Uint(u64::from(s__.stays)))); f__.pc = 4; }
         _ => return ::core::result::Result::Ok(sdk__::convert::InAction::Done(sdk__::cbor::Value::Map(::core::mem::take(&mut f__.entries)))),
     } }
 }
@@ -4988,6 +4989,7 @@ unsafe fn c_out_logos_nool_Kb_follow_response_AR_Map_t<'v>(a__: &mut sdk__::aren
     loop { match f__.pc {
         0 => { let ::core::option::Option::Some(fv__) = f__.v.get("focus") else { d__.has_focus = false; f__.pc = 1; continue; }; d__.has_focus = true; f__.pc = 1; return ::core::result::Result::Ok(::core::option::Option::Some(sdk__::convert::OutFrame::new(c_out_logos_nool_Kb_focus_t, fv__, (&raw mut d__.focus).cast(), f__.depth + 1))); }
         1 => { let ::core::option::Option::Some(fv__) = f__.v.get("rev") else { d__.has_rev = false; f__.pc = 2; continue; }; d__.has_rev = true; d__.rev = sdk__::convert::out_u64(fv__)?; f__.pc = 2; }
+        2 => { let ::core::option::Option::Some(fv__) = f__.v.get("stays") else { d__.has_stays = false; f__.pc = 3; continue; }; d__.has_stays = true; d__.stays = sdk__::convert::out_u32(fv__)?; f__.pc = 3; }
         _ => return ::core::result::Result::Ok(::core::option::Option::None),
     } }
 }

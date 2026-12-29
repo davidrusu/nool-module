@@ -1415,7 +1415,8 @@ nool.kb_join_block_response =
 ; as the view showed it, is now at `focus`, with the text it stood after. Absent when it stays, or
 ; that text went nowhere. A split, a join, and the undo of either note on the page which elements
 ; became which, for this. What the user wrote where that text was, not knowing it gone, goes along. `rev`: the
-; version of the block at `focus` that its caret counts in.
+; version of the block at `focus` that its caret counts in. `stays`: where it is in its own block, when
+; it stays: two may have written the same there, and the text alone does not tell whose is whose.
 nool.kb_follow_request = {
   space: nool.space,
   page: nool.id,
@@ -1425,7 +1426,7 @@ nool.kb_follow_request = {
 }
 
 nool.kb_follow_response =
-  { ? focus: nool.kb_focus, ? rev: uint64 } /
+  { ? focus: nool.kb_focus, ? rev: uint64, ? stays: uint32 } /
   { failure: nool.failure }
 
 ; Deletes a block with what is in it. A page keeps its last one.
@@ -1795,8 +1796,8 @@ nool.kb_add_ref_response =
   {} /
   { failure: nool.failure }
 
-; The places the view has given children of `board` that have none of their own, to keep as they
-; are when the board is rearranged. Those that have one, or are not its children, are left out.
+; Where the view shows children of `board` that have no place of their own, or that made room
+; for another, to keep as they are when the board is rearranged. What is not its child is left out.
 nool.kb_kept = { child: nool.id, x: int32, y: int32 }
 nool.kb_keep_request = { space: nool.space, board: nool.id, at: [* nool.kb_kept] }
 nool.kb_keep_response =

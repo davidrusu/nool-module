@@ -454,7 +454,7 @@ mod tests {
             "Some *bold*, #strike[no], $frac(1, 2)$ and #link(\"https://x.org/a_b\")[a link], `[x](https://y)`.",
             "- \u{2610} do\n- \u{2611} done",
             "#quote(block: true)[said]",
-            "#table(\n  columns: 2,\n  table.header([*a*], [*$alpha$*]),\n  [*1*], [2],\n)",
+            "#table(\n  columns: (auto, auto),\n  table.header([*a*], [*$alpha$*]),\n  [*1*], [2],\n)",
             "```py\n~~x~~ = 1\n```",
         ]);
     }
@@ -467,7 +467,7 @@ mod tests {
         assert_eq!(as_is("***both***\n\n---\n\nSo[^1] it is.\n\n[^1]: A note."), ["*_both_*", "#line(length: 100%)", "So#footnote[A note.] it is."]);
         assert_eq!(as_is("> l1\n> l2\n>\n> l3"), ["#quote(block: true)[l1 \\\nl2\n\nl3]"]);
         assert_eq!(as_is("![A bird](https://x.org/a.png)"), ["#link(\"https://x.org/a.png\")[A bird]"]);
-        assert_eq!(as_is("| a |\n|---|\n| x \\| `y_1`<br>*it* https://x.org/a_b |"), ["#table(\n  columns: 1,\n  table.header([*a*]),\n  [x | `y_1` \\ _it_ https://x.org/a_b],\n)"]);
+        assert_eq!(as_is("| a |\n|---|\n| x \\| `y_1`<br>*it* https://x.org/a_b |"), ["#table(\n  columns: (auto,),\n  table.header([*a*]),\n  [x | `y_1` \\ _it_ https://x.org/a_b],\n)"]);
         for (lang, text) in [
             ("sh", "#!/bin/bash\n# back up\ncp \"$f\" \"/backup/$(date +%F)_$f\""),
             ("sh", "# back up\nfor f in *.csv; do\n  cp \"$f\" /backup\ndone"),
@@ -502,15 +502,15 @@ mod tests {
 
     #[test]
     fn a_sheet_is_a_table() {
-        assert_eq!(as_typst("a\tb\n1\t#2\n").unwrap(), ["#table(\n  columns: 2,\n  table.header([*a*], [*b*]),\n  [1], [\\#2],\n)"]);
+        assert_eq!(as_typst("a\tb\n1\t#2\n").unwrap(), ["#table(\n  columns: (auto, auto),\n  table.header([*a*], [*b*]),\n  [1], [\\#2],\n)"]);
     }
 
     #[test]
     fn files_of_cells_and_latex_tables() {
-        assert_eq!(as_typst("a,b,c\n1,\"say \"\"hi\"\", 2\",3").unwrap(), ["#table(\n  columns: 3,\n  table.header([*a*], [*b*], [*c*]),\n  [1], [say \"hi\", 2], [3],\n)"]);
+        assert_eq!(as_typst("a,b,c\n1,\"say \"\"hi\"\", 2\",3").unwrap(), ["#table(\n  columns: (auto, auto, auto),\n  table.header([*a*], [*b*], [*c*]),\n  [1], [say \"hi\", 2], [3],\n)"]);
         assert_eq!(said("Dear Jo,\nyes, and no").unwrap(), ["Dear Jo, \\\nyes, and no"]);
         assert_eq!(said("\\begin{table}\n\\begin{tabular}{l|r}\n\\hline\nMedium & Rate \\\\ \\hline\n\\textbf{LB} & $x_1$ \\\\\n\\end{tabular}\n\\end{table}").unwrap(),
-            ["#table(\n  columns: 2,\n  table.header([*Medium*], [*Rate*]),\n  [*LB*], [$x_1$],\n)"]);
+            ["#table(\n  columns: (auto, auto),\n  table.header([*Medium*], [*Rate*]),\n  [*LB*], [$x_1$],\n)"]);
         assert_eq!(said("see https://x.org/a_b#c and <https://x.org/~d>.").unwrap(), ["see https://x.org/a_b#c and \\<https://x.org/~d>."]);
     }
 
@@ -527,7 +527,7 @@ mod tests {
         let one = |t: &str| as_typst(t).unwrap().join("|");
         assert_eq!(one("Thus $$ x = y $$ holds."), "Thus $ x = y $ holds.");
         assert_eq!(one("Sample $r \\xleftarrow{\\$} q$ and $R = g^r$."), "Sample $r limits(<--)^(\\$) q$ and $R = g^r$.");
-        assert_eq!(one("| **a** | b |\n|---|---|\n| **1** | 2 |"), "#table(\n  columns: 2,\n  table.header([*a*], [*b*]),\n  [*1*], [2],\n)");
+        assert_eq!(one("| **a** | b |\n|---|---|\n| **1** | 2 |"), "#table(\n  columns: (auto, auto),\n  table.header([*a*], [*b*]),\n  [*1*], [2],\n)");
         assert_eq!(shown("$a \\equiv b \\pmod q$"), "$ a equiv b quad \"(\"mod q\")\" $");
         assert_eq!(shown("$a \\foo b$"), "$ a upright(\"\\\\foo\") b $");
         assert!(formula("a \\foo b").is_none());

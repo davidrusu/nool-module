@@ -559,6 +559,31 @@ fn the_same_words_of_two_are_two() {
     }
 }
 
+/// So it is when both have written there by then, and each knows of the other's.
+#[test]
+fn the_same_letter_after_both_have_written() {
+    let (mut ann, mut bob) = (space::in_memory(), space::in_memory());
+    let page = create_page(&mut ann, None).unwrap();
+    ann.drain_deltas(MAX);
+    let block = leaves(&ann, &page)[0].0;
+    bob.web.merge(ann.web.clone());
+    bob.index.note_heard(&mut bob.web);
+    let meet = |ann: &mut space::SpaceState, bob: &mut space::SpaceState| {
+        ann.web.merge(bob.web.clone());
+        ann.index.note_heard(&mut ann.web);
+        bob.web.merge(ann.web.clone());
+        bob.index.note_heard(&mut bob.web);
+    };
+    typed(&mut ann, page, block, 0, 0, "x");
+    typed(&mut bob, page, block, 0, 0, "x");
+    meet(&mut ann, &mut bob);
+    typed(&mut ann, page, block, 2, 0, "b");
+    typed(&mut bob, page, block, 2, 0, "b");
+    meet(&mut ann, &mut bob);
+    assert_eq!(leaves(&ann, &page)[0].2, "xxbb");
+    assert_eq!(leaves(&bob, &page)[0].2, "xxbb");
+}
+
 /// A first name taken back says whose it was, as whoever has that page open shows it.
 #[test]
 fn undo_of_a_first_name_says_whose() {

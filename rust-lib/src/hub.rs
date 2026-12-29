@@ -2098,7 +2098,11 @@ impl Provider for Hub {
         let follow = |sp: &mut SpaceState| {
             let f = moved::follow(sp, &core_id(&r.page), &core_id(&r.block), r.base, idx(r.caret))?;
             let rev = f.and_then(|f| Some(sp.seen.current(f.block, sp.web.seq(&f.block)?)));
-            Ok(t::KbFollowResponse::Map(t::KbFollowResponse_Map { focus: f.map(wire_focus), rev }))
+            let stays = match (f, sp.web.seq(&core_id(&r.block))) {
+                (None, Some(seq)) => Some(sp.seen.place(&core_id(&r.block), seq, Some(r.base), idx(r.caret)) as u32),
+                _ => None,
+            };
+            Ok(t::KbFollowResponse::Map(t::KbFollowResponse_Map { focus: f.map(wire_focus), rev, stays }))
         };
         // Who only reads has written nothing that could go along.
         let writes = self.with_space(&r.space, |sp| Ok(sp.access.may_edit()));
